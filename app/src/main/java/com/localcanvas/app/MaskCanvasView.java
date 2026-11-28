@@ -17,17 +17,24 @@ import java.util.List;
  */
 public final class MaskCanvasView extends View {
     private static final int MAX_HISTORY = 128;
+    private static final long MAX_HISTORY_BYTES = 8L * 1024L * 1024L;
     private static final class Stroke {
         final Path path;
         final float width;
         final boolean erase;
-        Stroke(Path p, float w, boolean e) { path = p; width = w; erase = e; }
+        final int estimatedBytes;
+        Stroke(Path p, float w, boolean e, int points) {
+            path = p; width = w; erase = e;
+            estimatedBytes = Math.max(64, points * 16);
+        }
     }
 
     private Bitmap backgroundBitmap;
     private final List<Stroke> strokes = new ArrayList<>();
     private final List<Stroke> redoStack = new ArrayList<>();
     private Path currentPath;
+    private int currentPoints;
+    private long historyBytes;
     private float brushRadiusPx = 32f;
     private float brushOpacity = 1f;
     private boolean eraseMode = false;
@@ -51,6 +58,7 @@ public final class MaskCanvasView extends View {
         this.backgroundBitmap = bmp;
         strokes.clear();
         redoStack.clear();
+        historyBytes = 0;
         invalidate();
     }
 
@@ -78,6 +86,7 @@ public final class MaskCanvasView extends View {
     public void clearMask() {
         strokes.clear();
         redoStack.clear();
+        historyBytes = 0;
         invalidate();
     }
 
@@ -112,20 +121,29 @@ public final class MaskCanvasView extends View {
                 getParent().requestDisallowInterceptTouchEvent(true);
                 currentPath = new Path();
                 currentPath.moveTo(x, y);
+                currentPoints = 1;
                 invalidate();
                 return true;
             case MotionEvent.ACTION_MOVE:
                 if (currentPath != null) {
                     currentPath.lineTo(x, y);
+                    currentPoints++;
                     invalidate();
                 }
                 return true;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 if (currentPath != null) {
-                    strokes.add(new Stroke(currentPath, brushRadiusPx, eraseMode));
-                    if (strokes.size() > MAX_HISTORY) strokes.remove(0);
+                    Stroke stroke = new Stroke(currentPath, brushRadiusPx, eraseMode, currentPoints);
+                    for (Stroke old : redoStack) historyBytes -= old.estimatedBytes;
                     redoStack.clear();
+                    strokes.add(stroke);
+                    historyBytes += stroke.estimatedBytes;
+                    while ((strokes.size() > MAX_HISTORY || historyBytes > MAX_HISTORY_BYTES) && strokes.size() > 1) {
+                        Stroke old = strokes.remove(0);
+                        historyBytes -= old.estimatedBytes;
+                    }
+                    currentPoints = 0;
                     currentPath = null;
                     invalidate();
                 }
