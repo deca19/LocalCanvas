@@ -97,6 +97,7 @@ public final class V14Activity extends Activity {
     private float editDenoise = 0.65f;
     private boolean ipAdapterEnabled;
     private File ipAdapterReferenceFile;
+    private String activeCharacterLoraId = "";
 
     // Webtoon scene generation target
     private File activeWebtoonProject;
@@ -1363,6 +1364,13 @@ public final class V14Activity extends Activity {
     }
 
     private void enqueueGeneration(Bitmap initBmp, Bitmap maskBmp, Bitmap ctrlBmp, String ctrlType, float strength, float ctrlStrength) {
+        if (ipAdapterEnabled) {
+            List<LoraManager.LoraEntry> activeLoras = loras.activeLoras();
+            if (!activeLoras.isEmpty() || ctrlBmp != null || initBmp != null || prefs.getBoolean("hires", false)) {
+                Toast.makeText(this, "현재 IP-Adapter 그래프는 LoRA·ControlNet·Hires.fix·Img2Img와 함께 사용할 수 없습니다. 설정을 먼저 조정하세요.", Toast.LENGTH_LONG).show();
+                return;
+            }
+        }
         if (!engineReady()) {
             Toast.makeText(this, "네이티브 엔진(stable-diffusion.cpp)이 없는 APK입니다.", Toast.LENGTH_LONG).show();
             return;
@@ -1632,6 +1640,13 @@ public final class V14Activity extends Activity {
         new AlertDialog.Builder(this).setTitle("캐릭터 선택").setItems(a, (d, w) -> {
             CharacterStudio.CharacterProfile c = characters.get(a[w]);
             if (c != null) {
+                if (!activeCharacterLoraId.isEmpty() && !activeCharacterLoraId.equals(c.linkedLoraId)) {
+                    loras.updateState(activeCharacterLoraId, false, 0.8f, false);
+                }
+                activeCharacterLoraId = c.linkedLoraId == null ? "" : c.linkedLoraId;
+                ipAdapterEnabled = false;
+                ipAdapterReferenceFile = null;
+                prefs.edit().putBoolean("ip_adapter_enabled", false).remove("ip_adapter_reference").apply();
                 if (promptInput != null) {
                     promptInput.append((promptInput.length() == 0 ? "" : ", ") + c.prompt());
                 }
