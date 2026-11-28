@@ -1638,6 +1638,17 @@ public final class V14Activity extends Activity {
                 if (c.fixedSeed >= 0 && seedInput != null) {
                     seedInput.setText(String.valueOf(c.fixedSeed));
                 }
+                if (!c.refImagePath.isEmpty()) {
+                    File reference = new File(c.refImagePath);
+                    if (reference.isFile()) {
+                        ipAdapterReferenceFile = reference;
+                        ipAdapterEnabled = true;
+                        prefs.edit().putBoolean("ip_adapter_enabled", true)
+                                .putString("ip_adapter_reference", reference.getAbsolutePath()).apply();
+                    } else {
+                        Toast.makeText(this, "캐릭터 참조 이미지 파일을 찾을 수 없습니다.", Toast.LENGTH_LONG).show();
+                    }
+                }
                 if (!c.linkedLoraId.isEmpty()) {
                     loras.updateState(c.linkedLoraId, true, c.loraWeight, false);
                 }
