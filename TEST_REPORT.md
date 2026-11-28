@@ -43,4 +43,13 @@
 | Java/리소스/C++/JNI/Unit/Lint | 실제 실행 | `PASS` | 엔진 포함 로컬 검증 완료; Vulkan runtime은 별도 |
 | APK/SD1.5/Vulkan/LoRA | 실제 런타임 | `BLOCKED` | 설치 APK 및 Galaxy S26 Ultra 필요 |
 
+## 2026-11-28 UI feedback regression pass
+
+- `:app:compileDebugJavaWithJavac`: PASS
+- `:app:testDebugUnitTest`: PASS (24 tests)
+- `:app:lintDebug`: PASS
+- `:app:assembleDebug`: PASS
+- APK SHA-256: `CA3F1AACDF0E66A10F40CC55693ADDF079618E904FCE4E2FBE46E46DB17245D1`
+- Physical-device and runtime GPU checks: NOT RUN.
+
 
