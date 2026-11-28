@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 /**
  * Manages models, VAEs, ControlNets, and Upscalers in app-private storage.
@@ -105,6 +107,13 @@ public final class ModelManager {
     private final File baseDir;
     private final File root;
     private final boolean allowLocalhostForTest;
+    private final ConcurrentMap<String, CachedStatus> statusCache = new ConcurrentHashMap<>();
+
+    private static final class CachedStatus {
+        final long length, modified;
+        final ModelStatus status;
+        CachedStatus(long l, long m, ModelStatus s) { length = l; modified = m; status = s; }
+    }
 
     public ModelManager(Context c) {
         this.context = c.getApplicationContext();
@@ -231,19 +240,29 @@ public final class ModelManager {
         if (model == null || model.file == null) return ModelStatus.UNINSTALLED;
         File part = new File(model.file.getPath() + ".part");
         if (!model.file.isFile()) return part.isFile() ? ModelStatus.DOWNLOADING : ModelStatus.UNINSTALLED;
+        String cacheKey = model.file.getAbsolutePath();
+        CachedStatus cached = statusCache.get(cacheKey);
+        if (cached != null && cached.length == model.file.length() && cached.modified == model.file.lastModified()) {
+            return cached.status;
+        }
         try {
-            if (!DownloadValidator.isSupportedModel(model.file)) return ModelStatus.CORRUPT;
+            if (!DownloadValidator.isSupportedModel(model.file)) return rememberStatus(cacheKey, model.file, ModelStatus.CORRUPT);
             if (model.sha256 != null && !model.sha256.isEmpty()
-                    && !model.sha256.equalsIgnoreCase(hash(model.file))) return ModelStatus.HASH_MISMATCH;
+                    && !model.sha256.equalsIgnoreCase(hash(model.file))) return rememberStatus(cacheKey, model.file, ModelStatus.HASH_MISMATCH);
             for (String dependency : requiredDependencyIds(model.id)) {
                 Model dep = findCompatible(dependency);
-                if (dep == null || !dep.isInstalled()) return ModelStatus.DEPENDENCY_MISSING;
+                if (dep == null || !dep.isInstalled()) return rememberStatus(cacheKey, model.file, ModelStatus.DEPENDENCY_MISSING);
             }
-            return ModelStatus.READY;
+            return rememberStatus(cacheKey, model.file, ModelStatus.READY);
         } catch (Exception e) {
             DiagnosticsCenter.log("MODEL_INSPECT", model.id + ": " + e.getMessage());
-            return ModelStatus.CORRUPT;
+            return rememberStatus(cacheKey, model.file, ModelStatus.CORRUPT);
         }
+    }
+
+    private ModelStatus rememberStatus(String key, File file, ModelStatus status) {
+        statusCache.put(key, new CachedStatus(file.length(), file.lastModified(), status));
+        return status;
     }
 
     public static String statusLabel(ModelStatus status) {
@@ -284,6 +303,7 @@ public final class ModelManager {
                 validateFormat(part);
             }
             atomicReplace(part, dest);
+            statusCache.remove(dest.getAbsolutePath());
             return dest;
         } finally {
             part.delete();
@@ -431,6 +451,7 @@ public final class ModelManager {
                         validateFormat(part);
                     }
                     atomicReplace(part, dest);
+                    statusCache.remove(dest.getAbsolutePath());
                     meta.delete();
                     return dest;
                 } finally {
@@ -534,7 +555,9 @@ public final class ModelManager {
             if (NativeEngine.isNativeLibraryLoaded() && !NativeEngine.nativeUnload()) return false;
             File p = new File(f.getPath() + ".part");
             File meta = new File(f.getPath() + ".part.meta");
-            return (!f.exists() || f.delete()) && (!p.exists() || p.delete()) && (!meta.exists() || meta.delete());
+            boolean removed = (!f.exists() || f.delete()) && (!p.exists() || p.delete()) && (!meta.exists() || meta.delete());
+            if (removed) statusCache.remove(f.getAbsolutePath());
+            return removed;
         } finally {
             ModelLeaseManager.shared().releaseWrite(path);
         }
