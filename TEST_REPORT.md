@@ -54,6 +54,14 @@
 
 ## V19.0 continuous development pass
 
+- Native engine regression pass: RAII generation gate cleanup and VAE-tiling/Direct-Conv separation: PASS (ARM64 CMake build).
+- `:app:compileDebugJavaWithJavac`: PASS
+- `:app:testDebugUnitTest`: PASS (25 tests)
+- `:app:lintDebug`: PASS
+- `:app:assembleDebug`: PASS
+- APK SHA-256: `79EF9DD876B7DD95737A8F68873BDFBEA5E745DF4EF627B07F096B6DA8FE5AA2`
+- Physical-device/Vulkan runtime generation: NOT RUN by instruction.
+
 - Adaptive generation workspace, cursor autocomplete, model switching, adaptive gallery, and safe model replacement: source implemented.
 - `:app:compileDebugJavaWithJavac`: PASS
 - `:app:testDebugUnitTest`: PASS (24 tests)
