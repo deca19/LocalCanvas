@@ -12,7 +12,7 @@ public class ModelDependencyTest {
     public void referenceAndPreprocessorDependenciesAreExplicit() {
         File root = new File(System.getProperty("java.io.tmpdir"), "lc-deps-" + System.nanoTime());
         ModelManager manager = new ModelManager(root, false);
-        assertEquals(java.util.Collections.singletonList("clip-vit-h14"),
+        assertEquals(java.util.Collections.singletonList("clip-vision-h"),
                 manager.requiredDependencyIds("ip-adapter-sd15"));
         assertEquals(java.util.Collections.singletonList("midas-depth-small"),
                 manager.requiredDependencyIds("controlnet-sd15-depth"));
