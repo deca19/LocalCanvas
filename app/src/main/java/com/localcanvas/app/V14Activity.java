@@ -919,8 +919,9 @@ public final class V14Activity extends Activity {
                         if (dependency == null || !dependency.isInstalled()) missing.add(dep);
                     }
                     if (!missing.isEmpty()) {
-                        Toast.makeText(this, "필수 의존성을 먼저 설치하세요: " + String.join(", ", missing), Toast.LENGTH_LONG).show();
-                    } else showDownloadDialog(m.id, m.type, m.name, m.downloadUrl, m.sha256);
+                        Toast.makeText(this, "설치는 계속하지만 사용 전에 의존성을 설치하세요: " + String.join(", ", missing), Toast.LENGTH_LONG).show();
+                    }
+                    showDownloadDialog(m.id, m.type, m.name, m.downloadUrl, m.sha256);
                 }
             });
             select.setEnabled(m.isInstalled());
