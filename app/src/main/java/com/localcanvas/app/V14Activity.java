@@ -249,7 +249,7 @@ public final class V14Activity extends Activity {
 
     private void screen(String tabId, String title) {
         currentTab = tabId;
-        genStatusView = null; genProgressBar = null; genPreviewView = null; generateBtn = null; cancelBtn = null; generationDock = null;
+        genStatusView = null; genProgressBar = null; genPreviewView = null; genEmptyHintView = null; generateBtn = null; cancelBtn = null; generationDock = null;
         LinearLayout root = ui.col();
         root.setBackgroundColor(ui.bg);
         ui.applyEdgeToEdge(this, root);
@@ -318,6 +318,19 @@ public final class V14Activity extends Activity {
         return "이미지를 생성하지 못했습니다.\n" + hint;
     }
 
+    private Bitmap decodePreviewBitmap(String path, int maxWidth, int maxHeight) {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(path, bounds);
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+        int sample = 1;
+        while (bounds.outWidth / sample > maxWidth * 2 || bounds.outHeight / sample > maxHeight * 2) sample *= 2;
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inSampleSize = sample;
+        options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+        return BitmapFactory.decodeFile(path, options);
+    }
+
     private void showHome() {
         screen("home", "LocalCanvas V16.0");
         PerformanceMonitor.Snapshot perf = PerformanceMonitor.capture(this);
@@ -360,11 +373,17 @@ public final class V14Activity extends Activity {
         form.addView(genEmptyHintView, ui.lp(-1, ui.dp(48)));
         String lastGeneratedPath = prefs.getString("last_generated_path", "");
         if (!lastGeneratedPath.isEmpty()) {
+            final ImageView targetPreview = genPreviewView;
+            final TextView targetHint = genEmptyHintView;
             TaskRuntime.decodeExecutor().submit(() -> {
-                Bitmap restored = BitmapFactory.decodeFile(lastGeneratedPath);
+                Bitmap restored = decodePreviewBitmap(lastGeneratedPath, 1600, 1600);
                 if (restored != null) runOnUiThread(() -> {
-                    if (genPreviewView != null) genPreviewView.setImageBitmap(restored);
-                    if (genEmptyHintView != null) genEmptyHintView.setVisibility(View.GONE);
+                    if (genPreviewView == targetPreview && genEmptyHintView == targetHint) {
+                        targetPreview.setImageBitmap(restored);
+                        targetHint.setVisibility(View.GONE);
+                    } else {
+                        restored.recycle();
+                    }
                 });
             });
         }
