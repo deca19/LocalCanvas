@@ -284,6 +284,11 @@ Java_com_localcanvas_app_NativeEngine_nativeDglRun(JNIEnv* env, jclass, jstring 
         setError(sd_dgl_error());
         return nullptr;
     }
+    if (g_generating.exchange(true)) {
+        setError("DGL_BUSY: another generation is running");
+        return nullptr;
+    }
+    GenerationGuard generationGuard;
     sd_tensor_t* input = bitmapToRgbTensor(env, jInput);
     if (!input) return nullptr;
     std::lock_guard<std::mutex> lock(g_dgl_mutex);
