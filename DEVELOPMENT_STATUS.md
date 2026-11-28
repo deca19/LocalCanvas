@@ -38,6 +38,9 @@
 - New local APK SHA-256: `AB413A5F2F4938D5E201F76843A96544C397BCBE0BA60E779B3809DF068A0F14`.
 - APK contains `lib/arm64-v8a/liblocalcanvas_native.so`; this confirms packaging, not Vulkan runtime inference.
 - No physical Android device or connected GPU runtime was available, so model download, IP-Adapter output, Depth/OpenPose inference, Vulkan execution, and independent regional generation remain unverified.
+- GitHub Actions V16.2 run `46145415640` passed the full stable-diffusion.cpp ARM64 build, JNI, Vulkan linkage, APK archive, and SHA-256 gates for commit `8d62f3d88cd4d8f4edb6d102e4a4bc8c74d5c835`.
+- Actions APK SHA-256: `6f95ab752abb8bd56312a693e95cb1264049cb47edeff1456aece55daf11387b`.
+- Actions artifact: [localcanvas-v16.2-native-arm64-debug](https://github.com/deca19/LocalCanvas/actions/runs/46145415640/artifacts/15264250342).
 
 ## Resume point
 

@@ -19,6 +19,9 @@
 - Corrected OpenPose catalog metadata from ONNX to the actual PTH asset and updated its dependency ID.
 - Restored the selected reference image path and strength across app restarts.
 - Kept OpenPose runtime explicitly blocked until an Android-compatible preprocessor is bundled.
+- GitHub Actions V16.2 run `46145415640` for commit `8d62f3d88cd4d8f4edb6d102e4a4bc8c74d5c835`: PASS.
+- Actions APK SHA-256: `6f95ab752abb8bd56312a693e95cb1264049cb47edeff1456aece55daf11387b`.
+- Actions verified ARM64 ELF/JNI/Vulkan artifact: [localcanvas-v16.2-native-arm64-debug](https://github.com/deca19/LocalCanvas/actions/runs/46145415640/artifacts/15264250342).
 
 ## 2026-11-28 local verification
 

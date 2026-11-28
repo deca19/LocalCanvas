@@ -10,6 +10,8 @@
 - Model endpoint HEAD checks: PASS for IP-Adapter SD1.5, MiDaS Small ONNX, and OpenPose PTH.
 - APK ARM64 archive inspection: PASS (`lib/arm64-v8a/liblocalcanvas_native.so`).
 - Real model download, native image generation, device installation, Vulkan runtime, and GPU checks: NOT RUN; no physical Android device is connected.
+- GitHub Actions run `46145415640`: PASS for Java, resources, C++, JNI, JUnit, Lint, ARM64 ELF, JNI symbols, Vulkan linkage, APK archive, and SHA-256.
+- Actions APK SHA-256: `6f95ab752abb8bd56312a693e95cb1264049cb47edeff1456aece55daf11387b`.
 
 ## 2026-11-28 execution
 
