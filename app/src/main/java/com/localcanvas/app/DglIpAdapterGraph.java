@@ -1,0 +1,66 @@
+package com.localcanvas.app;
+
+import java.io.File;
+
+/** Builds the fixed SD1.5 IP-Adapter graph; user text is escaped as DGL string data. */
+final class DglIpAdapterGraph {
+    private DglIpAdapterGraph() {}
+
+    static String build(File model, File encoder, File adapter, String prompt, String negative,
+                        int width, int height, int steps, float cfg, long seed, float strength) {
+        require(model, "model");
+        require(encoder, "vision encoder");
+        require(adapter, "IP-Adapter");
+        if (width < 64 || height < 64 || steps < 1 || strength < 0f || strength > 2f) {
+            throw new IllegalArgumentException("Invalid IP-Adapter generation settings");
+        }
+        return "# version: 0.0.0\n" +
+                "var {\n" +
+                " weights = \"" + q(model.getAbsolutePath()) + "\"\n" +
+                " vision_encoder_path = \"" + q(encoder.getAbsolutePath()) + "\"\n" +
+                " ip_adapter_path = \"" + q(adapter.getAbsolutePath()) + "\"\n" +
+                " prompt = \"" + q(prompt == null ? "" : prompt) + "\"\n" +
+                " negative_prompt = \"" + q(negative == null ? "" : negative) + "\"\n" +
+                " width = " + width + "\n height = " + height + "\n steps = " + steps +
+                "\n cfg_scale = " + Float.toString(cfg) + "\n seed = " + seed +
+                "\n strength = " + Float.toString(strength) + "\n}\n" +
+                "fn main(image) {\n" +
+                " unet = load_unet(weights)\n" +
+                " text = load_text_encoder(weights)\n" +
+                " vae = load_vae(weights)\n" +
+                " vision = load_vision_encoder(vision_encoder_path)\n" +
+                " adapter = ip_adapter::load(ip_adapter_path, family = \"sd1\")\n" +
+                " embedding = encode_vision(vision, image, pooled = true)\n" +
+                " positive_image = ip_adapter::project(adapter, embedding)\n" +
+                " negative_image = ip_adapter::project(adapter, tensor::zeros_like(embedding))\n" +
+                " positive = ip_adapter::apply(encode_prompt(text, prompt, width = width, height = height), adapter, positive_image, strength = strength)\n" +
+                " negative = ip_adapter::apply(encode_prompt(text, negative_prompt, width = width, height = height), adapter, negative_image, strength = strength)\n" +
+                " pos = predictor(unet, positive, prediction = \"eps\")\n" +
+                " neg = predictor(unet, negative, prediction = \"eps\")\n" +
+                " base = tensor::zeros(latent_shape(vae, width = width, height = height))\n" +
+                " guided = cfg(pos, neg, scale = cfg_scale)\n" +
+                " sigmas = make_sigmas(guided, latent = base, scheduler = \"karras\", steps = steps)\n" +
+                " rng = make_rng(\"cpu\", seed = seed)\n" +
+                " start = add_noise(guided, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])\n" +
+                " latent = sample(start, sigmas, predict = guided, method = \"dpm++2m\", rng = rng)\n" +
+                " image = vae_decode(vae, unet_to_vae_latents(vae, latent))\n" +
+                " return { image = image }\n}\n";
+    }
+
+    private static void require(File f, String name) {
+        if (f == null || !f.isFile()) throw new IllegalArgumentException(name + " model is not installed");
+    }
+
+    private static String q(String value) {
+        StringBuilder out = new StringBuilder(value.length() + 8);
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '\\' || c == '"') out.append('\\');
+            if (c == '\n') out.append("\\n");
+            else if (c == '\r') out.append("\\r");
+            else out.append(c);
+        }
+        return out.toString();
+    }
+}
+
