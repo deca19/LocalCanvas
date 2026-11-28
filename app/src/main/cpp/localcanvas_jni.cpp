@@ -240,6 +240,21 @@ Java_com_localcanvas_app_NativeEngine_nativeBackendStatus(JNIEnv* env, jclass) {
 }
 
 extern "C" JNIEXPORT jstring JNICALL
+Java_com_localcanvas_app_NativeEngine_nativeDglCheck(JNIEnv* env, jclass, jstring jSource) {
+#if LOCALCANVAS_HAS_SDCPP
+    std::string source = jstrToStd(env, jSource);
+    if (source.empty()) return env->NewStringUTF("DGL_SOURCE_EMPTY");
+    sd_status_t status = sd_dgl_check(source.c_str(), false);
+    if (status == SD_STATUS_OK) return env->NewStringUTF("OK");
+    const char* error = sd_dgl_error();
+    std::string message = "DGL_CHECK_FAILED: " + std::string(error && *error ? error : "unknown DGL validation error");
+    return env->NewStringUTF(message.c_str());
+#else
+    return env->NewStringUTF("DGL_UNAVAILABLE: stable-diffusion.cpp is not linked");
+#endif
+}
+
+extern "C" JNIEXPORT jstring JNICALL
 Java_com_localcanvas_app_NativeEngine_nativeLastError(JNIEnv* env, jclass) {
     std::lock_guard<std::mutex> l(g_state_mutex);
     return env->NewStringUTF(g_last_error.c_str());
