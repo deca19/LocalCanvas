@@ -63,6 +63,12 @@
 
 The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native compilation, APK assembly, ELF/JNI/Vulkan checks, and uploads logs with `if: always()`. APK upload is allowed only after all gates pass.
 
+## V19.0 continuous development APK
+
+- Result: PASS
+- APK: `app/build/outputs/apk/debug/app-debug.apk`
+- SHA-256: `E19EE9E84BC02BEBB431B709C8C74A67DDE4C851319E9A1FC6D3DFA81FB1CC3D`
+
 ## Latest local incremental APK
 
 - Date: 2026-11-28
