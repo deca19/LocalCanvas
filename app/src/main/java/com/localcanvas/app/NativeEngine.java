@@ -26,6 +26,10 @@ public final class NativeEngine {
     public static native String nativeBackendStatus();
     /** Validates DGL syntax/types without loading models or executing inference. */
     public static native String nativeDglCheck(String source);
+    /** Executes a DGL graph that declares one named U8 RGB image tensor input. */
+    public static native Bitmap nativeDglRun(String source, Bitmap inputBitmap);
+    public static native void nativeDglCancel();
+    public static native void nativeDglRelease();
     public static native String nativeLastError();
     public static native String nativeLastGenInfo();
     public static native boolean nativeIsGenerating();
