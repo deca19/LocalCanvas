@@ -52,4 +52,14 @@
 - APK SHA-256: `CA3F1AACDF0E66A10F40CC55693ADDF079618E904FCE4E2FBE46E46DB17245D1`
 - Physical-device and runtime GPU checks: NOT RUN.
 
+## 2026-11-28 third UI pass
+
+- Duplicate generation action removed: PASS (source review)
+- Active model/status summary: PASS (Java compilation and lint)
+- `:app:compileDebugJavaWithJavac`: PASS
+- `:app:testDebugUnitTest`: PASS (24 tests)
+- `:app:lintDebug`: PASS
+- `:app:assembleDebug`: PASS
+- APK SHA-256: `0EC62FE9C7E53E1F7DE27DF7C9CEF0D55384EBCD1FD7DE34DD0CCE1055E892B2`
+
 
