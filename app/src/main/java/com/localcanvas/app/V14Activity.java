@@ -84,6 +84,7 @@ public final class V14Activity extends Activity {
     private ProgressBar genProgressBar;
     private ImageView genPreviewView;
     private TextView genEmptyHintView;
+    private LinearLayout generationDock;
     private Button generateBtn, cancelBtn;
 
     // Edit screen state
@@ -245,7 +246,7 @@ public final class V14Activity extends Activity {
 
     private void screen(String tabId, String title) {
         currentTab = tabId;
-        genStatusView = null; genProgressBar = null; genPreviewView = null; generateBtn = null; cancelBtn = null;
+        genStatusView = null; genProgressBar = null; genPreviewView = null; generateBtn = null; cancelBtn = null; generationDock = null;
         LinearLayout root = ui.col();
         root.setBackgroundColor(ui.bg);
         ui.applyEdgeToEdge(this, root);
@@ -271,6 +272,7 @@ public final class V14Activity extends Activity {
         if ("gen".equals(tabId)) {
             LinearLayout fixedActions = ui.col();
             fixedActions.setPadding(ui.dp(8), ui.dp(6), ui.dp(8), ui.dp(6));
+            generationDock = fixedActions;
             generateBtn = ui.accentButton("이미지 생성");
             generateBtn.setContentDescription("현재 설정으로 이미지 생성 또는 대기열 추가");
             generateBtn.setOnClickListener(v -> enqueueGeneration(null, null, null, "none", 0.75f, 0.8f));
@@ -508,10 +510,12 @@ public final class V14Activity extends Activity {
         genProgressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         genProgressBar.setMax(100);
         genProgressBar.setVisibility(View.GONE);
-        form.addView(genProgressBar);
+        if (generationDock != null) generationDock.addView(genProgressBar, ui.lp(-1, ui.dp(6)));
+        else form.addView(genProgressBar);
 
         genStatusView = ui.text("대기 중", 13, ui.muted);
-        form.addView(genStatusView);
+        if (generationDock != null) generationDock.addView(genStatusView, ui.lp(-1, -2));
+        else form.addView(genStatusView);
 
         cancelBtn = ui.button("현재 생성 중단 및 대기열 비우기");
         cancelBtn.setVisibility(generationQueue.currentJob() != null ? View.VISIBLE : View.GONE);
@@ -520,7 +524,8 @@ public final class V14Activity extends Activity {
             if (NativeEngine.isNativeLibraryLoaded()) NativeEngine.nativeCancel();
             genStatusView.setText("취소 요청됨");
         });
-        form.addView(cancelBtn, ui.lp(-1, ui.dp(46)));
+        if (generationDock != null) generationDock.addView(cancelBtn, ui.lp(-1, ui.dp(48)));
+        else form.addView(cancelBtn, ui.lp(-1, ui.dp(48)));
         ui.card(content, form);
     }
 
