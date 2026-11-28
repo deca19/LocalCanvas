@@ -20,9 +20,20 @@
 | 10.5. 다중 캐릭터 영역 | 장면별 독립 영역 데이터(프롬프트/네거티브/참조/LoRA/사각형) 저장·복제 | `DATA MODEL ONLY` | `ProjectManager.java` | stable-diffusion.cpp JNI 계약에 지역별 조건부 생성 입력이 없어 실제 독립 영역 생성은 미완료 |
 | 11. 대기열 | 단일 소비자, 일시정지/순서/취소, 디스크 영속화, ForegroundService 알림, 임시 파일 정리 | `IMPLEMENTED` | `GenerationQueue.java`, `GenerationForegroundService.java` | - |
 | 12. 갤러리 | 비동기 `LruCache`, 페이지네이션, 검색/즐겨찾기, PNG `tEXt` 메타데이터, 설정 복사/재생성, 공유, MediaStore | `IMPLEMENTED` | `GalleryRepository.java`, `ImageEditProcessor.java`, `V14Activity.java` | - |
-| 13. UI | Edge-to-Edge `WindowInsets`, 다크/라이트 테마, 반응형 레이아웃, 접근성 | `IMPLEMENTED` | `UiKit.java`, `V14Activity.java` | - |
+| 13. UI | Edge-to-Edge `WindowInsets`, 다크/라이트 테마, 600dp 실제 생성 2열/스마트폰 1열, 접근성 | `IMPLEMENTED` | `UiKit.java`, `V14Activity.java` | DeX/태블릿 실제 화면 검증은 미실행 |
 | 14. 성능/발열 | Vulkan+CPU 폴백, Thermal API(API 29+), 배터리/RAM 조절 | `IMPLEMENTED` | `PerformanceMonitor.java` | Adreno 840 실측 `BLOCKED` |
 | 15. 저장공간 | 카테고리 용량, 캐시/임시파일 정리, 중복 SHA-256, JSON 백업/복원, v14→v15 마이그레이션 | `IMPLEMENTED` | `StorageCenter.java` | - |
 | 16. 진단 | 링 버퍼 로그, 오류 안내, 개인정보 제외 리포트 | `IMPLEMENTED` | `DiagnosticsCenter.java` | - |
 | CI / APK | GitHub Actions V16.1 `46129902303` (`lint test assembleDebug` + ARM64/JNI/Vulkan 검사) | `PASS` | `.github/workflows/build-apk.yml` | [실행 기록](https://github.com/deca19/LocalCanvas/actions/runs/46129902303) |
+
+## V19.0 incremental status
+
+- Cursor-based autocomplete: `IMPLEMENTED` / Java compile verified.
+- Installed model switching: `IMPLEMENTED` / Java compile verified.
+- Adaptive gallery 2/3/4 columns: `IMPLEMENTED` / Java compile verified.
+- Preview restore downsampling and request guards: `IMPLEMENTED` / Java compile verified.
+- Independent regional generation: `PARTIAL` / engine contract does not expose regional conditioning.
+- Depth/OpenPose runtime preprocessing: `WIRING ONLY` / Android ONNX/PTH runtime not included.
+- Vulkan runtime image generation: `DEVICE_PENDING` / no physical device test by instruction.
+
 
