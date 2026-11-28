@@ -184,6 +184,16 @@ public final class ModelManager {
         return out;
     }
 
+    /** Returns explicit auxiliary assets required before a catalog item can be used. */
+    public List<String> requiredDependencyIds(String modelId) {
+        List<String> ids = new ArrayList<>();
+        if (modelId == null) return ids;
+        if (modelId.equals("ip-adapter-sd15")) ids.add("clip-vit-h14");
+        else if (modelId.equals("controlnet-sd15-depth")) ids.add("midas-depth-small");
+        else if (modelId.equals("controlnet-sd15-openpose")) ids.add("openpose-body-pth");
+        return ids;
+    }
+
     public Model find(String id) {
         if (id == null) return null;
         for (Model m : list()) {
