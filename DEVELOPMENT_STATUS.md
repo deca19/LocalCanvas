@@ -68,6 +68,12 @@
 
 ## V19.0 continuous development (2026-11-28)
 
+- Native engine hardening: generation-state RAII cleanup now covers early validation and Java-exception paths, and VAE tiling is no longer incorrectly mapped to Direct Conv. This reduces false "already running" lockouts and avoids enabling an unrelated backend-sensitive optimization.
+- Local commit: `6f0b0ac3a8c2c2adc689bede176873381f7988be`; remote source update: `7f72a16e8862b9d72c8cda5617130e7b872aab18`.
+- Latest local verification: Java compile, 25 unit tests, lint, ARM64 CMake/native build, and APK assembly PASS.
+- Latest local APK SHA-256: `79EF9DD876B7DD95737A8F68873BDFBEA5E745DF4EF627B07F096B6DA8FE5AA2`.
+- This verifies compilation and packaging only; CLIP/model/Vulkan runtime generation remains unverified because physical-device testing is excluded.
+
 - Added real wide-screen generation workspace split at 600dp+: preview column and settings column; phones retain one-column layout.
 - Added cursor-range prompt autocomplete, installed-model switching from the generation screen, adaptive 2/3/4-column gallery, horizontal suggestion tags, and preview restore request guards.
 - Model deletion now selects an actually installed checkpoint replacement instead of assuming `sd15`.
