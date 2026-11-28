@@ -29,25 +29,6 @@ public final class ProjectManager {
     private static final int MAX_STRIP_HEIGHT_PX = 16384;
 
     public static final class Scene {
-        public static final class Region {
-            public String id;
-            public String characterName = "";
-            public String prompt = "";
-            public String negative = "";
-            public String referenceImagePath = "";
-            public String loraPath = "";
-            public float left = 0f, top = 0f, right = 1f, bottom = 1f;
-            public float loraWeight = 0.8f;
-            public JSONObject toJson() {
-                JSONObject o = new JSONObject();
-                try { o.put("id", id); o.put("characterName", characterName); o.put("prompt", prompt); o.put("negative", negative); o.put("referenceImagePath", referenceImagePath); o.put("loraPath", loraPath); o.put("left", left); o.put("top", top); o.put("right", right); o.put("bottom", bottom); o.put("loraWeight", loraWeight); } catch (Exception ignored) {}
-                return o;
-            }
-            public static Region fromJson(JSONObject o) {
-                Region r = new Region();
-                r.id = o.optString("id", UUID.randomUUID().toString()); r.characterName = o.optString("characterName", ""); r.prompt = o.optString("prompt", ""); r.negative = o.optString("negative", ""); r.referenceImagePath = o.optString("referenceImagePath", ""); r.loraPath = o.optString("loraPath", ""); r.left = (float)o.optDouble("left", 0); r.top = (float)o.optDouble("top", 0); r.right = (float)o.optDouble("right", 1); r.bottom = (float)o.optDouble("bottom", 1); r.loraWeight = (float)o.optDouble("loraWeight", 0.8); return r;
-            }
-        }
         public final String id;
         public String title;
         public String prompt;
@@ -61,7 +42,6 @@ public final class ProjectManager {
         public float bubbleY = 0.18f;
         public float textSizeSp = 18f;
         public int spacingPx = 28;
-        public final List<Region> regions = new ArrayList<>();
 
         public Scene(String id, String title, String prompt) {
             this.id = id != null ? id : UUID.randomUUID().toString();
@@ -91,9 +71,6 @@ public final class ProjectManager {
                 o.put("bubbleY", bubbleY);
                 o.put("textSizeSp", textSizeSp);
                 o.put("spacingPx", spacingPx);
-                JSONArray regionArray = new JSONArray();
-                for (Region r : regions) regionArray.put(r.toJson());
-                o.put("regions", regionArray);
             } catch (Exception e) {
                 DiagnosticsCenter.log("PROJECT_ERR", "장면 직렬화 오류: " + e.getMessage());
             }
@@ -112,8 +89,6 @@ public final class ProjectManager {
             s.bubbleY = (float) o.optDouble("bubbleY", 0.18);
             s.textSizeSp = (float) o.optDouble("textSizeSp", 18.0);
             s.spacingPx = o.optInt("spacingPx", 28);
-            JSONArray regionArray = o.optJSONArray("regions");
-            if (regionArray != null) for (int i = 0; i < regionArray.length(); i++) { JSONObject region = regionArray.optJSONObject(i); if (region != null) s.regions.add(Region.fromJson(region)); }
             return s;
         }
     }
@@ -156,7 +131,9 @@ public final class ProjectManager {
         if (!manifest.isFile()) return out;
         try {
             String raw = new String(Files.readAllBytes(manifest.toPath()), StandardCharsets.UTF_8);
-            JSONArray arr = new JSONArray(raw);
+            JSONObject root = raw.trim().startsWith("{") ? new JSONObject(raw) : null;
+            JSONArray arr = root != null ? root.optJSONArray("scenes") : new JSONArray(raw);
+            if (arr == null) return out;
             for (int i = 0; i < arr.length(); i++) {
                 out.add(Scene.fromJson(arr.getJSONObject(i)));
             }
@@ -170,11 +147,103 @@ public final class ProjectManager {
         JSONArray arr = new JSONArray();
         for (Scene s : scenes) arr.put(s.toJson());
         File manifest = new File(project, "storyboard.json");
+        File temp = new File(project, "storyboard.json.tmp");
         try {
-            Files.write(manifest.toPath(), arr.toString(2).getBytes(StandardCharsets.UTF_8));
+            JSONObject root = new JSONObject();
+            root.put("schemaVersion", 1);
+            root.put("scenes", arr);
+            Files.write(temp.toPath(), root.toString(2).getBytes(StandardCharsets.UTF_8));
+            try {
+                Files.move(temp.toPath(), manifest.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.move(temp.toPath(), manifest.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (org.json.JSONException e) {
             throw new IOException("스토리보드 JSON 직렬화 실패", e);
+        } finally {
+            if (temp.isFile()) temp.delete();
         }
+    }
+
+    /** Exports memory-bounded PNG segments without allocating one full-height bitmap. */
+    public List<File> exportWebtoonSegments(File project, int targetWidth, int maxSegmentHeight) throws IOException {
+        List<Scene> scenes = loadScenes(project);
+        if (scenes.isEmpty()) throw new IOException("내보낼 장면이 없습니다");
+        int width = Math.max(400, Math.min(2160, targetWidth));
+        int limit = Math.max(1024, Math.min(16384, maxSegmentHeight));
+        List<File> outputs = new ArrayList<>();
+        List<Bitmap> panels = new ArrayList<>();
+        List<Integer> gaps = new ArrayList<>();
+        long segmentHeight = 0;
+        int part = 1;
+        try {
+            for (Scene scene : scenes) {
+                Bitmap panel = renderPanel(scene, width);
+                int spacing = Math.max(0, scene.spacingPx);
+                if (panel.getHeight() > limit) {
+                    panel.recycle();
+                    throw new IOException("한 컷이 분할 높이 제한보다 큽니다: " + scene.title);
+                }
+                if (!panels.isEmpty() && segmentHeight + spacing + panel.getHeight() > limit) {
+                    outputs.add(writeSegment(project, panels, gaps, width, (int) segmentHeight, part++));
+                    for (Bitmap old : panels) old.recycle();
+                    panels.clear();
+                    gaps.clear();
+                    segmentHeight = 0;
+                }
+                panels.add(panel);
+                gaps.add(spacing);
+                segmentHeight += panel.getHeight() + spacing;
+            }
+            if (!panels.isEmpty()) outputs.add(writeSegment(project, panels, gaps, width, (int) segmentHeight, part));
+            return outputs;
+        } finally {
+            for (Bitmap panel : panels) if (panel != null && !panel.isRecycled()) panel.recycle();
+        }
+    }
+
+    private static Bitmap renderPanel(Scene s, int width) throws IOException {
+        Bitmap src = (s.imagePath != null && new File(s.imagePath).isFile())
+                ? GalleryRepository.decodeDownsampled(new File(s.imagePath), width, width * 2) : null;
+        int panelH = src != null ? Math.max(200, (src.getHeight() * width) / Math.max(1, src.getWidth())) : (width * 3) / 4;
+        Bitmap panel = Bitmap.createBitmap(width, panelH, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(panel);
+        c.drawColor(Color.WHITE);
+        if (src != null) {
+            Bitmap scaled = Bitmap.createScaledBitmap(src, width, panelH, true);
+            c.drawBitmap(scaled, 0, 0, null);
+            if (scaled != src) scaled.recycle();
+            src.recycle();
+        } else {
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setColor(0xFF222233); c.drawRect(0, 0, width, panelH, p);
+            p.setColor(0xFFAAAABD); p.setTextSize(28f); p.setTextAlign(Paint.Align.CENTER);
+            c.drawText(s.title, width / 2f, panelH / 2f, p);
+        }
+        drawBubbleAndSfx(c, s, width, panelH);
+        return panel;
+    }
+
+    private static File writeSegment(File project, List<Bitmap> panels, List<Integer> gaps, int width, int height, int part) throws IOException {
+        if (project.getUsableSpace() < 16L * 1024L * 1024L) throw new IOException("분할 내보내기에 필요한 저장 공간이 부족합니다");
+        Bitmap segment = Bitmap.createBitmap(width, Math.max(1, height), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(segment); c.drawColor(Color.WHITE);
+        int y = 0;
+        for (int i = 0; i < panels.size(); i++) {
+            Bitmap panel = panels.get(i);
+            c.drawBitmap(panel, 0, y, null);
+            y += panel.getHeight() + (i < gaps.size() ? Math.max(0, gaps.get(i)) : 0);
+        }
+        File out = new File(project, String.format(java.util.Locale.US, "webtoon_part_%02d.png", part));
+        File temp = new File(out.getPath() + ".part");
+        try (BufferedOutputStream stream = new BufferedOutputStream(new FileOutputStream(temp))) {
+            if (!segment.compress(Bitmap.CompressFormat.PNG, 100, stream)) throw new IOException("PNG 인코딩 실패");
+        } finally { segment.recycle(); }
+        try {
+            Files.move(temp.toPath(), out.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } finally { if (temp.isFile()) temp.delete(); }
+        return out;
     }
 
     public void moveScene(File project, int fromIndex, int toIndex) throws IOException {
@@ -200,7 +269,6 @@ public final class ProjectManager {
         cloned.bubbleY = copy.bubbleY;
         cloned.textSizeSp = copy.textSizeSp;
         cloned.spacingPx = copy.spacingPx;
-        for (Scene.Region region : copy.regions) cloned.regions.add(Scene.Region.fromJson(region.toJson()));
         scenes.add(index + 1, cloned);
         saveScenes(project, scenes);
     }
