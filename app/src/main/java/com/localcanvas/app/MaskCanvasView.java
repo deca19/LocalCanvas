@@ -29,6 +29,7 @@ public final class MaskCanvasView extends View {
     private Path currentPath;
     private float brushRadiusPx = 32f;
     private boolean eraseMode = false;
+    private boolean inverted = false;
 
     private final Paint drawPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint previewPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -53,6 +54,7 @@ public final class MaskCanvasView extends View {
 
     public void setBrushSize(float px) { this.brushRadiusPx = Math.max(6f, Math.min(140f, px)); }
     public void setEraseMode(boolean erase) { this.eraseMode = erase; }
+    public void invertMask() { inverted = !inverted; invalidate(); }
     public boolean canUndo() { return !strokes.isEmpty(); }
     public boolean canRedo() { return !redoStack.isEmpty(); }
 
@@ -137,10 +139,12 @@ public final class MaskCanvasView extends View {
         c.drawColor(Color.BLACK);
         c.scale((float) targetW / vw, (float) targetH / vh);
         for (Stroke s : strokes) {
-            drawPaint.setColor(s.erase ? Color.BLACK : Color.WHITE);
+            boolean white = s.erase ? inverted : !inverted;
+            drawPaint.setColor(white ? Color.WHITE : Color.BLACK);
             drawPaint.setStrokeWidth(s.width);
             c.drawPath(s.path, drawPaint);
         }
         return out;
     }
 }
+
