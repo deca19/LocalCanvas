@@ -16,6 +16,7 @@ import java.util.List;
  * Interactive touch canvas for drawing Inpainting masks with brush/eraser, undo/redo, and clear.
  */
 public final class MaskCanvasView extends View {
+    private static final int MAX_HISTORY = 128;
     private static final class Stroke {
         final Path path;
         final float width;
@@ -28,6 +29,7 @@ public final class MaskCanvasView extends View {
     private final List<Stroke> redoStack = new ArrayList<>();
     private Path currentPath;
     private float brushRadiusPx = 32f;
+    private float brushOpacity = 1f;
     private boolean eraseMode = false;
     private boolean inverted = false;
 
@@ -53,6 +55,7 @@ public final class MaskCanvasView extends View {
     }
 
     public void setBrushSize(float px) { this.brushRadiusPx = Math.max(6f, Math.min(140f, px)); }
+    public void setBrushOpacity(float value) { this.brushOpacity = Math.max(0.05f, Math.min(1f, value)); invalidate(); }
     public void setEraseMode(boolean erase) { this.eraseMode = erase; }
     public void invertMask() { inverted = !inverted; invalidate(); }
     public boolean canUndo() { return !strokes.isEmpty(); }
@@ -87,12 +90,14 @@ public final class MaskCanvasView extends View {
             canvas.drawBitmap(backgroundBitmap, null, dst, null);
         }
         for (Stroke s : strokes) {
-            previewPaint.setColor(s.erase ? 0xAA000000 : 0xAAFFFFFF);
+            int alpha = Math.round(170f * brushOpacity);
+            previewPaint.setColor((alpha << 24) | (s.erase ? 0x000000 : 0xFFFFFF));
             previewPaint.setStrokeWidth(s.width);
             canvas.drawPath(s.path, previewPaint);
         }
         if (currentPath != null) {
-            previewPaint.setColor(eraseMode ? 0xAA000000 : 0xAAFFFFFF);
+            int alpha = Math.round(170f * brushOpacity);
+            previewPaint.setColor((alpha << 24) | (eraseMode ? 0x000000 : 0xFFFFFF));
             previewPaint.setStrokeWidth(brushRadiusPx);
             canvas.drawPath(currentPath, previewPaint);
         }
@@ -119,6 +124,7 @@ public final class MaskCanvasView extends View {
             case MotionEvent.ACTION_CANCEL:
                 if (currentPath != null) {
                     strokes.add(new Stroke(currentPath, brushRadiusPx, eraseMode));
+                    if (strokes.size() > MAX_HISTORY) strokes.remove(0);
                     redoStack.clear();
                     currentPath = null;
                     invalidate();
@@ -141,6 +147,7 @@ public final class MaskCanvasView extends View {
         for (Stroke s : strokes) {
             boolean white = s.erase ? inverted : !inverted;
             drawPaint.setColor(white ? Color.WHITE : Color.BLACK);
+            drawPaint.setAlpha(Math.round(255f * brushOpacity));
             drawPaint.setStrokeWidth(s.width);
             c.drawPath(s.path, drawPaint);
         }
