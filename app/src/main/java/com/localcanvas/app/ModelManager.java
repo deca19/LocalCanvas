@@ -188,10 +188,30 @@ public final class ModelManager {
     public List<String> requiredDependencyIds(String modelId) {
         List<String> ids = new ArrayList<>();
         if (modelId == null) return ids;
-        if (modelId.equals("ip-adapter-sd15")) ids.add("clip-vit-h14");
+        if (modelId.equals("ip-adapter-sd15")) ids.add("clip-vision-h");
         else if (modelId.equals("controlnet-sd15-depth")) ids.add("midas-depth-small");
         else if (modelId.equals("controlnet-sd15-openpose")) ids.add("openpose-body-pth");
         return ids;
+    }
+
+    /** Maps IDs used by older installs to the current catalog ID without deleting files. */
+    public String canonicalId(String id) {
+        if ("clip-vit-h14".equals(id)) return "clip-vision-h";
+        return id;
+    }
+
+    /** Finds a dependency under either its current ID or its legacy V16 ID. */
+    public Model findCompatible(String id) {
+        Model current = find(canonicalId(id));
+        if (current != null && current.file != null && current.file.exists()) return current;
+        if ("clip-vision-h".equals(canonicalId(id))) {
+            File legacy = fileFor("clip-vit-h14", AssetType.IMAGE_ENCODER);
+            if (legacy.exists()) {
+                return new Model(current.id, current.name, current.architecture, current.license,
+                        legacy.length(), current.downloadUrl, current.sha256, legacy, current.type);
+            }
+        }
+        return current;
     }
 
     public Model find(String id) {
