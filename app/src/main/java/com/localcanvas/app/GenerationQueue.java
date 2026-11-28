@@ -47,6 +47,7 @@ public final class GenerationQueue {
         public final File vae;
         public final File controlNet;
         public final File ipAdapter;
+        public final File imageEncoder;
         public final String[] loraPaths;
         public final float[] loraWeights;
         public final String prompt, negative, sampler, scheduler;
@@ -64,14 +65,14 @@ public final class GenerationQueue {
         public final long createdAt;
 
         public Job(File m, String p, String n, int w, int h, int s, float c, long sd, int th, String sm, String sc) {
-            this(UUID.randomUUID().toString(), m, null, null, null, null, null, p, n, w, h, s, c, sd,
+            this(UUID.randomUUID().toString(), m, null, null, null, null, null, null, p, n, w, h, s, c, sd,
                     1, 1, th, sm, sc, true, true, true, true, false,
                     false, 1.5f, 10, 0.5f, "latent",
                     null, null, 0.75f, null, "none", 0.8f, null, 0.8f,
                     System.currentTimeMillis());
         }
 
-        public Job(String id, File model, File vae, File controlNet, File ipAdapter,
+        public Job(String id, File model, File vae, File controlNet, File ipAdapter, File imageEncoder,
                    String[] loraPaths, float[] loraWeights,
                    String prompt, String negative, int width, int height, int steps, float cfg, long seed,
                    int batchCount, int clipSkip, int threads, String sampler, String scheduler,
@@ -85,6 +86,7 @@ public final class GenerationQueue {
             this.vae = vae;
             this.controlNet = controlNet;
             this.ipAdapter = ipAdapter;
+            this.imageEncoder = imageEncoder;
             this.loraPaths = loraPaths;
             this.loraWeights = loraWeights;
             this.prompt = prompt;
@@ -239,7 +241,15 @@ public final class GenerationQueue {
                 if (w.job.model == null || !w.job.model.isFile()) {
                     throw new IOException("모델 파일이 없습니다");
                 }
-                Bitmap[] images = NativeEngine.nativeGenerateEx(
+                Bitmap[] images;
+                if (w.job.ipAdapter != null && w.job.imageEncoder != null && ipaBmp != null) {
+                    String graph = DglIpAdapterGraph.build(w.job.model, w.job.imageEncoder, w.job.ipAdapter,
+                            w.job.prompt, w.job.negative, w.job.width, w.job.height, w.job.steps,
+                            w.job.cfg, w.job.seed, w.job.ipAdapterStrength);
+                    Bitmap dglImage = NativeEngine.nativeDglRun(graph, ipaBmp, commonRoot(w.job));
+                    if (dglImage == null) throw new IOException("IP-Adapter DGL 생성 실패: " + NativeEngine.nativeLastError());
+                    images = new Bitmap[]{dglImage};
+                } else images = NativeEngine.nativeGenerateEx(
                         w.job.model.getAbsolutePath(),
                         w.job.vae != null ? w.job.vae.getAbsolutePath() : null,
                         w.job.controlNet != null ? w.job.controlNet.getAbsolutePath() : null,
@@ -295,6 +305,23 @@ public final class GenerationQueue {
                 notifyQueueChanged();
             }
         }
+    }
+
+    private static String commonRoot(Job job) {
+        File root = job.model != null ? job.model.getParentFile() : null;
+        File[] files = {job.imageEncoder, job.ipAdapter, job.vae};
+        if (root == null) throw new IllegalArgumentException("DGL 모델 경로가 없습니다");
+        String base = root.getAbsolutePath();
+        for (File file : files) {
+            if (file == null) continue;
+            String path = file.getAbsolutePath();
+            while (!(path.equals(base) || path.startsWith(base + File.separator))) {
+                File parent = new File(base).getParentFile();
+                if (parent == null) throw new IllegalArgumentException("DGL 모델 경로가 공통 저장소 밖에 있습니다");
+                base = parent.getAbsolutePath();
+            }
+        }
+        return base;
     }
 
     private static void cleanupTempFile(File f) {
@@ -491,3 +518,4 @@ public final class GenerationQueue {
     private static void safeCompleted(Listener l, Bitmap b, int i) { try { l.completed(b, i); } catch (Throwable ignored) {} }
     private static void safeFailed(Listener l, String m, int i) { try { l.failed(m, i); } catch (Throwable ignored) {} }
 }
+
