@@ -19,7 +19,6 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Collections;
 import java.util.Locale;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -42,9 +41,8 @@ public final class ModelManager {
         VAE("vaes", ".vae"),
         CONTROLNET("controlnets", ".cn"),
         UPSCALER("upscalers", ".upscaler"),
-        IP_ADAPTER("ip_adapters", ".ipadapter"),
-        IMAGE_ENCODER("image_encoders", ".encoder"),
-        PREPROCESSOR("preprocessors", ".preprocessor");
+        IP_ADAPTER("ip-adapters", ".ipa"),
+        IMAGE_ENCODER("image-encoders", ".encoder");
 
         public final String dirName;
         public final String ext;
@@ -95,20 +93,8 @@ public final class ModelManager {
                     "https://huggingface.co/madebyollin/sdxl-vae-fp16-fix/resolve/main/sdxl.vae.safetensors", null, AssetType.VAE)
             ,new Spec("ip-adapter-sd15", "IP-Adapter SD1.5", "IP-Adapter/SD1.x", "Apache-2.0", 400000000L,
                     "https://huggingface.co/h94/IP-Adapter/resolve/main/models/ip-adapter_sd15.bin", null, AssetType.IP_ADAPTER)
-            ,new Spec("ip-adapter-plus-sdxl", "IP-Adapter Plus SDXL", "IP-Adapter/SDXL", "Apache-2.0", 700000000L,
-                    "https://huggingface.co/h94/IP-Adapter/resolve/main/sdxl_models/ip-adapter-plus_sdxl_vit-h.bin", null, AssetType.IP_ADAPTER)
-            ,new Spec("clip-vit-h14", "CLIP ViT-H/14 image encoder", "OpenCLIP ViT-H", "MIT", 2500000000L,
-                    "https://huggingface.co/laion/CLIP-ViT-H-14-laion2B-s32B-b79K/resolve/main/open_clip_pytorch_model.bin", null, AssetType.IMAGE_ENCODER)
-            ,new Spec("controlnet-sd15-canny", "ControlNet SD1.5 Canny", "ControlNet/SD1.x", "OpenRAIL", 1450000000L,
-                    "https://huggingface.co/lllyasviel/ControlNet-v1-1/resolve/main/control_v11p_sd15_canny.pth", null, AssetType.CONTROLNET)
-            ,new Spec("controlnet-sd15-depth", "ControlNet SD1.5 Depth", "ControlNet/SD1.x", "OpenRAIL", 1450000000L,
-                    "https://huggingface.co/lllyasviel/ControlNet-v1-1/resolve/main/control_v11f1p_sd15_depth.pth", null, AssetType.CONTROLNET)
-            ,new Spec("controlnet-sd15-openpose", "ControlNet SD1.5 OpenPose", "ControlNet/SD1.x", "OpenRAIL", 1450000000L,
-                    "https://huggingface.co/lllyasviel/ControlNet-v1-1/resolve/main/control_v11p_sd15_openpose.pth", null, AssetType.CONTROLNET)
-            ,new Spec("midas-depth-small", "MiDaS v2.1 small depth preprocessor", "MiDaS/ONNX", "MIT", 95000000L,
-                    "https://huggingface.co/Heliosoph/midas-small-onnx/resolve/main/midas_v21_small_256.onnx", null, AssetType.PREPROCESSOR)
-            ,new Spec("openpose-body-pth", "OpenPose body preprocessor weights", "OpenPose/PyTorch PTH", "Apache-2.0", 180000000L,
-                    "https://huggingface.co/lllyasviel/Annotators/resolve/main/body_pose_model.pth", null, AssetType.PREPROCESSOR)
+            ,new Spec("clip-vit-h14", "CLIP ViT-H/14 image encoder", "SD1.x/IP-Adapter", "MIT", 1700000000L,
+                    "https://huggingface.co/openai/clip-vit-large-patch14/resolve/main/pytorch_model.bin", null, AssetType.IMAGE_ENCODER)
     );
 
     private final Context context;
@@ -204,15 +190,6 @@ public final class ModelManager {
             if (id.equals(m.id)) return m;
         }
         return null;
-    }
-
-    /** Returns model IDs that must be installed before an asset can be used. */
-    public List<String> requiredDependencyIds(String id) {
-        if ("ip-adapter-sd15".equals(id)) return Collections.singletonList("clip-vit-h14");
-        if ("ip-adapter-plus-sdxl".equals(id)) return Collections.singletonList("clip-vit-h14");
-        if ("controlnet-sd15-depth".equals(id)) return Collections.singletonList("midas-depth-small");
-        if ("controlnet-sd15-openpose".equals(id)) return Collections.singletonList("openpose-body-pth");
-        return Collections.emptyList();
     }
 
     public File importFile(Uri uri, String id) throws IOException {
