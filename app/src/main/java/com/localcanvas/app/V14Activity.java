@@ -1071,6 +1071,16 @@ public final class V14Activity extends Activity {
         }));
         top.addView(addScene, ui.lp(0, ui.dp(44), 1));
         top.addView(exportBtn, ui.lp(0, ui.dp(44), 1));
+        Button splitExportBtn = ui.button("분할 PNG");
+        splitExportBtn.setOnClickListener(v -> TaskRuntime.fileExecutor().submit(() -> {
+            try {
+                List<File> parts = projects.exportWebtoonSegments(proj, 1080, 8192);
+                runOnUiThread(() -> Toast.makeText(this, "분할 내보내기 완료: " + parts.size() + "개 파일", Toast.LENGTH_LONG).show());
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }));
+        top.addView(splitExportBtn, ui.lp(0, ui.dp(44), 1));
         ui.card(content, top);
 
         for (int i = 0; i < scenes.size(); i++) {
