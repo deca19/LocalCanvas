@@ -66,4 +66,13 @@
 3. Add an ONNX Runtime/NCNN/TFLite preprocessor implementation and extend the native engine contract for multi-reference and regional conditioning; do not label the current data model as independent regional generation.
 4. Keep runtime/model/device evidence separate from compile-time evidence in the reports.
 
+## V19.0 continuous development (2026-11-28)
+
+- Added real wide-screen generation workspace split at 600dp+: preview column and settings column; phones retain one-column layout.
+- Added cursor-range prompt autocomplete, installed-model switching from the generation screen, adaptive 2/3/4-column gallery, horizontal suggestion tags, and preview restore request guards.
+- Model deletion now selects an actually installed checkpoint replacement instead of assuming `sd15`.
+- Latest local verification: Java compile, 24 unit tests, lint, ARM64 CMake, and APK assembly PASS.
+- Latest local APK SHA-256: `E19EE9E84BC02BEBB431B709C8C74A67DDE4C851319E9A1FC6D3DFA81FB1CC3D`.
+- Runtime image generation, Vulkan execution, and physical-device checks remain unverified by design.
+
 
