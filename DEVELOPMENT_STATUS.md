@@ -74,5 +74,6 @@
 - Latest local verification: Java compile, 24 unit tests, lint, ARM64 CMake, and APK assembly PASS.
 - Latest local APK SHA-256: `E19EE9E84BC02BEBB431B709C8C74A67DDE4C851319E9A1FC6D3DFA81FB1CC3D`.
 - Runtime image generation, Vulkan execution, and physical-device checks remain unverified by design.
+- Dependency installation now warns about missing prerequisites without blocking the target download; a new `ModelDependencyTest` covers IP-Adapter, Depth, OpenPose, and unknown-model dependency mappings.
 
 
