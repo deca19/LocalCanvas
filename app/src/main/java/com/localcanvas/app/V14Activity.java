@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 21610)
+Total output lines: 1573
+
 package com.localcanvas.app;
 
 import android.app.Activity;
@@ -18,8 +21,6 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.GridLayout;
-import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -37,7 +38,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * LocalCanvas V16.2 Main Activity. The class name is retained for data and
+ * LocalCanvas V16.0 Main Activity. The class name is retained for data and
  * manifest compatibility with existing installations.
  * Lifecycle-safe: observes process-scoped GenerationQueue and DownloadCoordinator in onStart/onStop.
  */
@@ -47,7 +48,6 @@ public final class V14Activity extends Activity {
     private static final int REQ_IMPORT_VAE = 83;
     private static final int REQ_PICK_EDIT_IMAGE = 84;
     private static final int REQ_IMPORT_UPSCALER = 85;
-    private static final int REQ_PICK_REFERENCE = 86;
 
     private static final String[] SAMPLERS = {
             "euler", "euler_a", "heun", "dpm2", "dpm++2s_a", "dpm++2m", "dpm++2mv2", "ddim_trailing", "lcm"
@@ -66,7 +66,6 @@ public final class V14Activity extends Activity {
     private StorageCenter storage;
     private GalleryRepository galleryRepo;
     private ModelStoreRepository storeRepo;
-    private ReferenceImageStore references;
     private GenerationQueue generationQueue;
     private SharedPreferences prefs;
 
@@ -77,17 +76,12 @@ public final class V14Activity extends Activity {
     private String currentTab = "home";
     private int galleryPage = 0;
     private boolean galleryFavoritesOnly = false;
-    private File selectedReferenceFile;
-    private float selectedReferenceStrength = 0.8f;
 
     // Generate screen live refs
     private EditText promptInput, negativeInput, widthInput, heightInput, stepsInput, cfgInput, seedInput, batchInput, clipSkipInput;
     private TextView genStatusView;
     private ProgressBar genProgressBar;
     private ImageView genPreviewView;
-    private TextView genEmptyHintView;
-    private LinearLayout generationDock;
-    private long previewRequestId;
     private Button generateBtn, cancelBtn;
 
     // Edit screen state
@@ -151,18 +145,11 @@ public final class V14Activity extends Activity {
                     activeWebtoonProject = null;
                     activeWebtoonSceneIndex = -1;
                 }
-                if (firstSaved != null) {
-                    prefs.edit().putString("last_generated_path", firstSaved.getAbsolutePath()).apply();
-                }
                 final int saved = savedCount;
                 DiagnosticsCenter.log("GEN", "완료: " + saved + "장 (" + job.width + "x" + job.height + ")");
                 runOnUiThread(() -> {
-                    if (images.length > 0) {
-                        previewRequestId++;
-                        editCompareBitmap = images[0];
-                        if (genPreviewView != null) genPreviewView.setImageBitmap(images[0]);
-                    }
-                    if (genEmptyHintView != null && images.length > 0) genEmptyHintView.setVisibility(View.GONE);
+                    if (images.length > 0) editCompareBitmap = images[0];
+                    if (genPreviewView != null && images.length > 0) genPreviewView.setImageBitmap(images[0]);
                     if (genStatusView != null) genStatusView.setText("완료 · " + saved + "장 갤러리 저장됨");
                     if (genProgressBar != null) genProgressBar.setVisibility(View.GONE);
                     if (generateBtn != null) generateBtn.setEnabled(true);
@@ -175,12 +162,12 @@ public final class V14Activity extends Activity {
         @Override public void onJobFailed(GenerationQueue.Job job, String message) {
             DiagnosticsCenter.log("GEN_ERR", message);
             runOnUiThread(() -> {
-                if (genStatusView != null) genStatusView.setText(userFacingGenerationError(message));
+                if (genStatusView != null) genStatusView.setText("실패: " + message);
                 if (genProgressBar != null) genProgressBar.setVisibility(View.GONE);
                 if (generateBtn != null) generateBtn.setEnabled(true);
                 if (cancelBtn != null) cancelBtn.setVisibility(View.GONE);
                 if (generationQueue.pendingCount() == 0) GenerationForegroundService.stop(V14Activity.this);
-                Toast.makeText(V14Activity.this, userFacingGenerationError(message), Toast.LENGTH_LONG).show();
+                Toast.makeText(V14Activity.this, message, Toast.LENGTH_LONG).show();
             });
         }
     };
@@ -205,12 +192,6 @@ public final class V14Activity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("v14_settings", MODE_PRIVATE);
-        String savedReference = prefs.getString("selected_reference_file", "");
-        if (!savedReference.isEmpty()) {
-            File restored = new File(savedReference);
-            if (restored.isFile()) selectedReferenceFile = restored;
-        }
-        selectedReferenceStrength = prefs.getFloat("selected_reference_strength", 0.8f);
         ui = new UiKit(this, prefs.getBoolean("dark_theme", true));
         models = new ModelManager(this);
         loras = new LoraManager(this);
@@ -220,7 +201,6 @@ public final class V14Activity extends Activity {
         storage = new StorageCenter(this);
         galleryRepo = new GalleryRepository(this);
         storeRepo = new ModelStoreRepository();
-        references = new ReferenceImageStore(this);
         generationQueue = GenerationQueue.shared();
         generationQueue.attachPersistence(new File(getFilesDir(), "queue_pending.json"));
         generationQueue.restoreFromDisk(new GenerationQueue.Listener() {
@@ -255,7 +235,7 @@ public final class V14Activity extends Activity {
 
     private void screen(String tabId, String title) {
         currentTab = tabId;
-        genStatusView = null; genProgressBar = null; genPreviewView = null; genEmptyHintView = null; generateBtn = null; cancelBtn = null; generationDock = null;
+        genStatusView = null; genProgressBar = null; genPreviewView = null; generateBtn = null; cancelBtn = null;
         LinearLayout root = ui.col();
         root.setBackgroundColor(ui.bg);
         ui.applyEdgeToEdge(this, root);
@@ -264,11 +244,10 @@ public final class V14Activity extends Activity {
         header.addView(ui.text(title, 20, ui.text), ui.lp(0, ui.dp(54), 1));
         Button qBtn = ui.button("대기열(" + generationQueue.pendingCount() + ")");
         qBtn.setOnClickListener(v -> showQueueScreen());
-        header.addView(qBtn, ui.lp(-2, ui.dp(48)));
+        header.addView(qBtn, ui.lp(-2, ui.dp(44)));
         Button setBtn = ui.button("⚙");
-        setBtn.setContentDescription("설정 열기");
         setBtn.setOnClickListener(v -> showSettings());
-        header.addView(setBtn, ui.lp(ui.dp(48), ui.dp(48)));
+        header.addView(setBtn, ui.lp(ui.dp(46), ui.dp(44)));
         root.addView(header);
 
         ScrollView scroll = new ScrollView(this);
@@ -278,25 +257,11 @@ public final class V14Activity extends Activity {
         scroll.addView(content);
         root.addView(scroll, ui.lp(-1, 0, 1));
 
-        if ("gen".equals(tabId)) {
-            LinearLayout fixedActions = ui.col();
-            fixedActions.setPadding(ui.dp(8), ui.dp(6), ui.dp(8), ui.dp(6));
-            generationDock = fixedActions;
-            generateBtn = ui.accentButton("이미지 생성");
-            generateBtn.setContentDescription("현재 설정으로 이미지 생성 또는 대기열 추가");
-            generateBtn.setOnClickListener(v -> enqueueGeneration(null, null, null, "none", 0.75f, 0.8f));
-            fixedActions.addView(generateBtn, ui.lp(-1, ui.dp(52)));
-            root.addView(fixedActions, ui.lp(-1, -2));
-        }
-
         LinearLayout nav = ui.row();
         String[][] tabs = {{"home", "홈"}, {"gen", "생성"}, {"edit", "편집"}, {"store", "모델"}, {"studio", "스튜디오"}, {"gallery", "갤러리"}};
         for (String[] t : tabs) {
             Button b = t[0].equals(tabId) ? ui.accentButton(t[1]) : ui.button(t[1]);
             b.setTextSize(11);
-            b.setAllCaps(false);
-            b.setPadding(0, 0, 0, 0);
-            b.setContentDescription(t[1] + " 화면");
             nav.addView(b, ui.lp(0, ui.dp(48), 1));
             b.setOnClickListener(v -> {
                 if ("home".equals(t[0])) showHome();
@@ -314,27 +279,6 @@ public final class V14Activity extends Activity {
 
     private boolean engineReady() {
         return NativeEngine.isNativeLibraryLoaded() && NativeEngine.nativeIsAvailable();
-    }
-
-    private String userFacingGenerationError(String technicalMessage) {
-        String hint = DiagnosticsCenter.errorHint(technicalMessage);
-        if (technicalMessage == null || technicalMessage.trim().isEmpty()) {
-            return "이미지를 생성하지 못했습니다. 진단 리포트에서 오류 정보를 확인하세요.";
-        }
-        return "이미지를 생성하지 못했습니다.\n" + hint;
-    }
-
-    private Bitmap decodePreviewBitmap(String path, int maxWidth, int maxHeight) {
-        BitmapFactory.Options bounds = new BitmapFactory.Options();
-        bounds.inJustDecodeBounds = true;
-        BitmapFactory.decodeFile(path, bounds);
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
-        int sample = 1;
-        while (bounds.outWidth / sample > maxWidth * 2 || bounds.outHeight / sample > maxHeight * 2) sample *= 2;
-        BitmapFactory.Options options = new BitmapFactory.Options();
-        options.inSampleSize = sample;
-        options.inPreferredConfig = Bitmap.Config.ARGB_8888;
-        return BitmapFactory.decodeFile(path, options);
     }
 
     private void showHome() {
@@ -356,92 +300,28 @@ public final class V14Activity extends Activity {
     private void showGenerate() {
         screen("gen", "이미지 생성");
         LinearLayout form = ui.col();
-        boolean wideLayout = getResources().getConfiguration().screenWidthDp >= 600;
-        LinearLayout previewColumn = form;
-        LinearLayout controlsColumn = form;
-        ModelManager.Model activeModel = models.find(selectedModel);
-        String activeModelName = activeModel != null ? activeModel.name : selectedModel;
-        TextView modelSummary = ui.text("활성 모델\n" + activeModelName
-                + (selectedVae.isEmpty() ? "" : "\nVAE: " + selectedVae)
-                + "\n상태: " + (activeModel != null && activeModel.isInstalled() ? "설치 완료" : "설치 필요"), 14, ui.text);
-        modelSummary.setContentDescription("활성 모델 " + activeModelName);
-        ui.card(form, modelSummary);
-        Button modelSelect = ui.button("모델 변경");
-        modelSelect.setContentDescription("설치된 모델 변경");
-        modelSelect.setOnClickListener(v -> {
-            List<ModelManager.Model> installed = new ArrayList<>();
-            for (ModelManager.Model candidate : models.list()) {
-                if (candidate.isInstalled() && candidate.type == ModelManager.AssetType.CHECKPOINT) installed.add(candidate);
-            }
-            if (installed.isEmpty()) {
-                Toast.makeText(this, "설치된 체크포인트 모델이 없습니다.", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            String[] names = new String[installed.size()];
-            for (int i = 0; i < installed.size(); i++) names[i] = installed.get(i).name;
-            new AlertDialog.Builder(this).setTitle("활성 모델 선택").setItems(names, (d, which) -> {
-                selectedModel = installed.get(which).id;
-                prefs.edit().putString("model", selectedModel).apply();
-                showGenerate();
-            }).show();
-        });
-        form.addView(modelSelect, ui.lp(-1, ui.dp(48)));
-        if (wideLayout) {
-            form.setPadding(ui.dp(8), 0, ui.dp(8), 0);
-            LinearLayout workspace = ui.row();
-            previewColumn = ui.col();
-            controlsColumn = ui.col();
-            workspace.addView(previewColumn, ui.lp(0, -2, 1));
-            workspace.addView(controlsColumn, ui.lp(0, -2, 1));
-            form.addView(workspace, ui.lp(-1, -2));
-        }
+        form.addView(ui.text("모델: " + selectedModel + (selectedVae.isEmpty() ? "" : " · VAE: " + selectedVae), 14, ui.text));
 
         genPreviewView = new ImageView(this);
         genPreviewView.setAdjustViewBounds(true);
         genPreviewView.setContentDescription("생성된 이미지 미리보기");
-        genPreviewView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        previewColumn.addView(genPreviewView, ui.lp(-1, -2));
+        form.addView(genPreviewView, ui.lp(-1, -2));
         genPreviewView.setMinimumHeight(ui.dp(180));
-        genEmptyHintView = ui.text("아직 생성된 이미지가 없습니다. 프롬프트를 입력하고 생성을 시작하세요.", 12, ui.muted);
-        genEmptyHintView.setGravity(android.view.Gravity.CENTER);
-        previewColumn.addView(genEmptyHintView, ui.lp(-1, ui.dp(48)));
-        String lastGeneratedPath = prefs.getString("last_generated_path", "");
-        if (!lastGeneratedPath.isEmpty()) {
-            final ImageView targetPreview = genPreviewView;
-            final TextView targetHint = genEmptyHintView;
-            final long requestId = ++previewRequestId;
-            TaskRuntime.decodeExecutor().submit(() -> {
-                Bitmap restored = decodePreviewBitmap(lastGeneratedPath, 1600, 1600);
-                if (restored != null) runOnUiThread(() -> {
-                    if (previewRequestId == requestId && genPreviewView == targetPreview && genEmptyHintView == targetHint) {
-                        targetPreview.setImageBitmap(restored);
-                        targetHint.setVisibility(View.GONE);
-                    } else {
-                        restored.recycle();
-                    }
-                });
-            });
-        }
         promptInput = ui.input("프롬프트 (한글 또는 영어 태그)", prefs.getString("prompt", ""));
         negativeInput = ui.input("네거티브 프롬프트", prefs.getString("negative", "lowres, bad anatomy, blurry"));
-        ui.field(controlsColumn, "프롬프트", promptInput);
-        ui.field(controlsColumn, "네거티브 프롬프트", negativeInput);
+        ui.field(form, "프롬프트", promptInput);
+        ui.field(form, "네거티브 프롬프트", negativeInput);
         watch(promptInput, "prompt");
         watch(negativeInput, "negative");
-        final HorizontalScrollView suggestionsScroll = new HorizontalScrollView(this);
-        final LinearLayout suggestionsRow = ui.row();
-        suggestionsScroll.addView(suggestionsRow, ui.lp(-2, -2));
-        controlsColumn.addView(suggestionsScroll, ui.lp(-1, -2));
+        final LinearLayout suggestionsRow = ui.col();
+        form.addView(suggestionsRow);
         promptInput.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence t, int start, int count, int after) {}
             public void onTextChanged(CharSequence t, int start, int before, int count) {
                 suggestionsRow.removeAllViews();
                 String raw = t.toString();
-                int cursor = Math.max(0, promptInput.getSelectionStart());
-                int previousComma = raw.lastIndexOf(',', Math.max(0, cursor - 1));
-                int nextCommaValue = raw.indexOf(',', cursor);
-                final int nextComma = nextCommaValue < 0 ? raw.length() : nextCommaValue;
-                String prefix = raw.substring(previousComma + 1, nextComma).trim();
+                int comma = raw.lastIndexOf(',');
+                String prefix = raw.substring(comma + 1).trim();
                 if (prefix.length() < 2) return;
                 List<String> matches = prompts.suggestions(prefix);
                 for (int i = 0; i < Math.min(5, matches.size()); i++) {
@@ -449,12 +329,8 @@ public final class V14Activity extends Activity {
                     if (tag.equalsIgnoreCase(prefix)) continue;
                     Button choice = ui.button(tag);
                     choice.setOnClickListener(v -> {
-                        String replacement = raw.substring(0, previousComma + 1)
-                                + (previousComma >= 0 ? " " : "") + tag + raw.substring(nextComma);
-                        promptInput.setText(replacement);
-                        int selection = Math.min(replacement.length(), previousComma + 1
-                                + (previousComma >= 0 ? 1 : 0) + tag.length());
-                        promptInput.setSelection(selection);
+                        promptInput.setText(raw.substring(0, comma + 1) + (comma >= 0 ? " " : "") + tag + ", ");
+                        promptInput.setSelection(promptInput.length());
                     });
                     suggestionsRow.addView(choice);
                 }
@@ -474,10 +350,10 @@ public final class V14Activity extends Activity {
         });
         Button presetBtn = ui.button("프리셋");
         presetBtn.setOnClickListener(v -> presetDialog());
-        pTools.addView(koBtn, ui.lp(0, ui.dp(48), 1));
-        pTools.addView(conflictBtn, ui.lp(0, ui.dp(48), 1));
-        pTools.addView(presetBtn, ui.lp(0, ui.dp(48), 1));
-        controlsColumn.addView(pTools);
+        pTools.addView(koBtn, ui.lp(0, ui.dp(44), 1));
+        pTools.addView(conflictBtn, ui.lp(0, ui.dp(44), 1));
+        pTools.addView(presetBtn, ui.lp(0, ui.dp(44), 1));
+        form.addView(pTools);
 
         LinearLayout cTools = ui.row();
         Button charBtn = ui.button("캐릭터 삽입");
@@ -492,15 +368,7 @@ public final class V14Activity extends Activity {
         cTools.addView(charBtn, ui.lp(0, ui.dp(44), 1));
         cTools.addView(loraBtn, ui.lp(0, ui.dp(44), 1));
         cTools.addView(lastSeedBtn, ui.lp(0, ui.dp(44), 1));
-        Button referenceBtn = ui.button("IP-Adapter 참조");
-        referenceBtn.setOnClickListener(v -> {
-            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-            i.setType("image/*");
-            i.addCategory(Intent.CATEGORY_OPENABLE);
-            startActivityForResult(i, REQ_PICK_REFERENCE);
-        });
-        cTools.addView(referenceBtn, ui.lp(0, ui.dp(44), 1));
-        controlsColumn.addView(cTools);
+        form.addView(cTools);
 
         LinearLayout qualRow = ui.row();
         Button qFast = ui.button("빠름(12)");
@@ -512,7 +380,7 @@ public final class V14Activity extends Activity {
         qualRow.addView(qFast, ui.lp(0, ui.dp(40), 1));
         qualRow.addView(qBal, ui.lp(0, ui.dp(40), 1));
         qualRow.addView(qHigh, ui.lp(0, ui.dp(40), 1));
-        ui.field(controlsColumn, "품질 프리셋", qualRow);
+        ui.field(form, "품질 프리셋", qualRow);
 
         LinearLayout ratioRow = ui.row();
         String[][] ratios = {{"1:1", "512", "512"}, {"3:4", "576", "768"}, {"16:9", "768", "432"}, {"SDXL", "1024", "1024"}};
@@ -521,14 +389,14 @@ public final class V14Activity extends Activity {
             rb.setOnClickListener(v -> { widthInput.setText(r[1]); heightInput.setText(r[2]); });
             ratioRow.addView(rb, ui.lp(0, ui.dp(40), 1));
         }
-        ui.field(controlsColumn, "비율 프리셋", ratioRow);
+        ui.field(form, "비율 프리셋", ratioRow);
 
         widthInput = numericInput("가로 (64~2048)", prefs.getString("width", "512"));
         heightInput = numericInput("세로 (64~2048)", prefs.getString("height", "512"));
         LinearLayout dimRow = ui.row();
         dimRow.addView(widthInput, ui.lp(0, ui.dp(48), 1));
         dimRow.addView(heightInput, ui.lp(0, ui.dp(48), 1));
-        ui.field(controlsColumn, "해상도 (8의 배수)", dimRow);
+        ui.field(form, "해상도 (8의 배수)", dimRow);
 
         stepsInput = numericInput("Steps (1~200)", prefs.getString("steps", "20"));
         cfgInput = numericInput("CFG (1~30)", prefs.getString("cfg", "7.0"));
@@ -537,27 +405,14 @@ public final class V14Activity extends Activity {
         optRow.addView(stepsInput, ui.lp(0, ui.dp(48), 1));
         optRow.addView(cfgInput, ui.lp(0, ui.dp(48), 1));
         optRow.addView(seedInput, ui.lp(0, ui.dp(48), 1));
-        ui.field(controlsColumn, "Steps · CFG · Seed", optRow);
-
-        Button advancedToggle = ui.button("고급 설정 펼치기 ▸");
-        advancedToggle.setContentDescription("고급 생성 설정 펼치기 또는 접기");
-        LinearLayout advancedPanel = ui.col();
-        advancedPanel.setVisibility(View.GONE);
-        advancedToggle.setOnClickListener(v -> {
-            boolean open = advancedPanel.getVisibility() != View.VISIBLE;
-            advancedPanel.setVisibility(open ? View.VISIBLE : View.GONE);
-            advancedToggle.setText(open ? "고급 설정 접기 ▾" : "고급 설정 펼치기 ▸");
-            advancedToggle.setContentDescription(open ? "고급 생성 설정 접기" : "고급 생성 설정 펼치기");
-        });
-        controlsColumn.addView(advancedToggle, ui.lp(-1, ui.dp(48)));
-        controlsColumn.addView(advancedPanel);
+        ui.field(form, "Steps · CFG · Seed", optRow);
 
         batchInput = numericInput("Batch (1~8)", prefs.getString("batch", "1"));
         clipSkipInput = numericInput("CLIP Skip (1~12)", prefs.getString("clip_skip", "1"));
         LinearLayout advNumRow = ui.row();
         advNumRow.addView(batchInput, ui.lp(0, ui.dp(48), 1));
         advNumRow.addView(clipSkipInput, ui.lp(0, ui.dp(48), 1));
-        ui.field(advancedPanel, "배치 수 · CLIP Skip", advNumRow);
+        ui.field(form, "배치 수 · CLIP Skip", advNumRow);
 
         watch(widthInput, "width"); watch(heightInput, "height");
         watch(stepsInput, "steps"); watch(cfgInput, "cfg"); watch(seedInput, "seed");
@@ -570,32 +425,30 @@ public final class V14Activity extends Activity {
         Button schedBtn = ui.button("스케줄러: " + selectedScheduler);
         schedBtn.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("스케줄러 선택")
                 .setItems(SCHEDULERS, (d, w) -> { selectedScheduler = SCHEDULERS[w]; prefs.edit().putString("scheduler", selectedScheduler).apply(); schedBtn.setText("스케줄러: " + selectedScheduler); }).show());
-        sampRow.addView(sampBtn, ui.lp(0, ui.dp(48), 1));
-        sampRow.addView(schedBtn, ui.lp(0, ui.dp(48), 1));
-        advancedPanel.addView(sampRow);
+        sampRow.addView(sampBtn, ui.lp(0, ui.dp(44), 1));
+        sampRow.addView(schedBtn, ui.lp(0, ui.dp(44), 1));
+        form.addView(sampRow);
 
         CheckBox hiresCb = new CheckBox(this);
         hiresCb.setText("Hires.fix 2단계 고해상도 (1.5x)");
         hiresCb.setTextColor(ui.text);
         hiresCb.setChecked(prefs.getBoolean("hires", false));
         hiresCb.setOnCheckedChangeListener((b, c) -> prefs.edit().putBoolean("hires", c).apply());
-        advancedPanel.addView(hiresCb);
+        form.addView(hiresCb);
 
 
 
         genProgressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         genProgressBar.setMax(100);
         genProgressBar.setVisibility(View.GONE);
-        if (generationDock != null) generationDock.addView(genProgressBar, ui.lp(-1, ui.dp(6)));
-        else form.addView(genProgressBar);
+        form.addView(genProgressBar);
 
         genStatusView = ui.text("대기 중", 13, ui.muted);
-        if (generationDock != null) generationDock.addView(genStatusView, ui.lp(-1, -2));
-        else form.addView(genStatusView);
-        if (generationQueue.currentJob() != null) {
-            genStatusView.setText("생성 작업 복원됨 · 대기 " + generationQueue.pendingCount() + "건");
-            mainHandler.post(progressPoller);
-        }
+        form.addView(genStatusView);
+
+        generateBtn = ui.accentButton("실제 이미지 생성 / 대기열 추가");
+        generateBtn.setOnClickListener(v -> enqueueGeneration(null, null, null, "none", 0.75f, 0.8f));
+        form.addView(generateBtn, ui.lp(-1, ui.dp(50)));
 
         cancelBtn = ui.button("현재 생성 중단 및 대기열 비우기");
         cancelBtn.setVisibility(generationQueue.currentJob() != null ? View.VISIBLE : View.GONE);
@@ -604,8 +457,7 @@ public final class V14Activity extends Activity {
             if (NativeEngine.isNativeLibraryLoaded()) NativeEngine.nativeCancel();
             genStatusView.setText("취소 요청됨");
         });
-        if (generationDock != null) generationDock.addView(cancelBtn, ui.lp(-1, ui.dp(48)));
-        else form.addView(cancelBtn, ui.lp(-1, ui.dp(48)));
+        form.addView(cancelBtn, ui.lp(-1, ui.dp(46)));
         ui.card(content, form);
     }
 
@@ -652,10 +504,28 @@ public final class V14Activity extends Activity {
         redoBtn.setOnClickListener(v -> maskView.redo());
         Button clearBtn = ui.button("초기화");
         clearBtn.setOnClickListener(v -> maskView.clearMask());
-        for (Button b : new Button[]{brushBtn, eraseBtn, undoBtn, redoBtn, clearBtn}) {
+        Button invertBtn = ui.button("마스크 반전");
+        invertBtn.setOnClickListener(v -> maskView.invertMask());
+        for (Button b : new Button[]{brushBtn, eraseBtn, undoBtn, redoBtn, clearBtn, invertBtn}) {
             brushRow.addView(b, ui.lp(0, ui.dp(42), 1));
         }
         box.addView(brushRow);
+
+        TextView brushSizeLabel = ui.text("브러시 크기: 32px", 12, ui.muted);
+        SeekBar brushSizeBar = new SeekBar(this);
+        brushSizeBar.setMax(134);
+        brushSizeBar.setProgress(26);
+        brushSizeBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
+                float size = 6f + p;
+                maskView.setBrushSize(size);
+                brushSizeLabel.setText("브러시 크기: " + Math.round(size) + "px");
+            }
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
+        });
+        box.addView(brushSizeLabel);
+        box.addView(brushSizeBar);
 
         LinearLayout geoRow = ui.row();
         Button rotBtn = ui.button("회전 90°");
@@ -670,11 +540,28 @@ public final class V14Activity extends Activity {
             editSourceBitmap = ImageEditProcessor.centerCropSquare(editSourceBitmap);
             maskView.setBackgroundBitmap(editSourceBitmap);
         });
-        Button outpaintBtn = ui.button("Outpaint (+128px)");
+        Button outpaintBtn = ui.button("Outpaint 여백 설정");
         outpaintBtn.setOnClickListener(v -> {
             if (editSourceBitmap == null) return;
-            ImageEditProcessor.OutpaintPair pair = ImageEditProcessor.createOutpaintPair(editSourceBitmap, 64, 64, 64, 64);
-            enqueueBitmapEdit(pair.initBitmap, pair.maskBitmap, null, "none", 0.8f);
+            LinearLayout fields = ui.row();
+            EditText left = ui.input("왼쪽", "64");
+            EditText top = ui.input("위", "64");
+            EditText right = ui.input("오른쪽", "64");
+            EditText bottom = ui.input("아래", "64");
+            fields.addView(left, ui.lp(0, ui.dp(52), 1));
+            fields.addView(top, ui.lp(0, ui.dp(52), 1));
+            fields.addView(right, ui.lp(0, ui.dp(52), 1));
+            fields.addView(bottom, ui.lp(0, ui.dp(52), 1));
+            new AlertDialog.Builder(this).setTitle("Outpaint 확장 여백(px)").setView(fields)
+                    .setNegativeButton("취소", null)
+                    .setPositiveButton("적용", (d, w) -> {
+                        int l = Math.max(0, integer(left, 64));
+                        int t = Math.max(0, integer(top, 64));
+                        int r = Math.max(0, integer(right, 64));
+                        int b = Math.max(0, integer(bottom, 64));
+                        ImageEditProcessor.OutpaintPair pair = ImageEditProcessor.createOutpaintPair(editSourceBitmap, l, t, r, b);
+                        enqueueBitmapEdit(pair.initBitmap, pair.maskBitmap, null, "none", editDenoise);
+                    }).show();
         });
         geoRow.addView(rotBtn, ui.lp(0, ui.dp(42), 1));
         geoRow.addView(cropBtn, ui.lp(0, ui.dp(42), 1));
@@ -811,13 +698,11 @@ public final class V14Activity extends Activity {
 
             for (ModelStoreRepository.StoreItem item : lastStoreResults) {
                 LinearLayout card = ui.col();
-                card.addView(ui.text(item.name, 15, ui.text));
-                card.addView(ui.text("유형: " + item.kind + " · 아키텍처: " + item.architecture, 12, ui.muted));
-                card.addView(ui.text("예상 RAM: " + (item.estimatedRamBytes / 1024 / 1024) + " MB", 12, ui.muted));
-                card.addView(ui.text("라이선스: " + item.license, 12, ui.muted));
-                ModelManager.AssetType asset = "Checkpoint".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.CHECKPOINT : "VAE".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.VAE : "ControlNet".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.CONTROLNET : "IP-Adapter".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.IP_ADAPTER : "Preprocessor".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.PREPROCESSOR : null;
+                card.addView(ui.text(item.name + "\n" + item.source + " · " + item.architecture + " · " + item.kind
+                        + "\n예상 RAM: " + (item.estimatedRamBytes / 1024 / 1024) + " MB · " + item.license, 13, ui.text));
+                ModelManager.AssetType asset = "Checkpoint".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.CHECKPOINT : "VAE".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.VAE : "ControlNet".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.CONTROLNET : null;
                 if (asset != null && item.downloadUrl != null && item.downloadUrl.startsWith("https://")) {
-                    Button dl = ui.button("설치");
+                    Button dl = ui.button("다운로드 (ON)");
                     dl.setOnClickListener(v -> showDownloadDialog(item.id, asset, item.name, item.downloadUrl, null));
                     card.addView(dl);
                 } else {
@@ -862,124 +747,7 @@ public final class V14Activity extends Activity {
             Button importLora = ui.accentButton("로컬 LoRA (.safetensors) 가져오기");
             importLora.setOnClickListener(v -> openPicker(REQ_IMPORT_LORA));
             ui.card(content, importLora);
-            for (LoraManager.LoraEntry e : loras.list(null, "All", false)) {
-                LinearLayout box = ui.col();
-                box.addView(ui.text(e.name + " [" + e.category + " · " + e.architecture + "]\n트리거: " + e.triggerWords
-                        + "\n강도: " + String.format(Locale.US, "%.2f", e.weight), 13, ui.text));
-                LinearLayout row = ui.row();
-                Button toggle = e.enabled ? ui.accentButton("활성") : ui.button("비활성");
-                toggle.setOnClickListener(v -> { loras.updateState(e.id, !e.enabled, e.weight, e.favorite); showModelStore(); });
-                Button del = ui.button("삭제");
-                del.setOnClickListener(v -> { loras.delete(e.id); showModelStore(); });
-                row.addView(toggle, ui.lp(0, ui.dp(48), 1));
-                LinearLayout.LayoutParams delParams = ui.lp(0, ui.dp(48), 1);
-                delParams.setMargins(ui.dp(8), 0, 0, 0);
-                row.addView(del, delParams);
-                box.addView(row);
-                SeekBar weightBar = new SeekBar(this);
-                weightBar.setMax(400);
-                weightBar.setProgress(Math.round((e.weight + 2f) * 100));
-                TextView weightLabel = ui.text("LoRA 강도: " + e.weight, 12, ui.muted);
-                weightBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-                    public void onProgressChanged(SeekBar bar, int p, boolean user) { weightLabel.setText(String.format(Locale.US, "LoRA 강도: %.2f", p / 100f - 2f)); }
-                    public void onStartTrackingTouch(SeekBar bar) {}
-                    public void onStopTrackingTouch(SeekBar bar) { loras.updateState(e.id, e.enabled, bar.getProgress() / 100f - 2f, e.favorite); }
-                });
-                box.addView(weightLabel);
-                box.addView(weightBar);
-                ui.card(content, box);
-            }
-            return;
-        }
-
-        for (ModelManager.Model m : models.list()) {
-            LinearLayout box = ui.col();
-            List<String> dependencyIds = models.requiredDependencyIds(m.id);
-            String dependencyText = dependencyIds.isEmpty() ? "" : "\n의존성: " + String.join(", ", dependencyIds);
-            box.addView(ui.text(m.name + "\n" + m.type.name() + " · " + m.architecture
-                    + (m.expectedBytes > 0 ? " · ~" + (m.expectedBytes / 1024 / 1024) + " MB" : "")
-                    + "\n상태: " + (m.isInstalled() ? "설치 완료" : "미설치") + " · " + m.license + dependencyText, 13, ui.text));
-            LinearLayout actions = ui.row();
-            Button select = ui.button(m.id.equals(selectedModel) || m.id.equals(selectedVae) ? "✓ 선택됨" : "선택");
-            select.setOnClickListener(v -> {
-                if (!m.isInstalled()) { Toast.makeText(this, "먼저 설치를 완료하세요.", Toast.LENGTH_SHORT).show(); return; }
-                if (m.type != ModelManager.AssetType.CHECKPOINT && m.type != ModelManager.AssetType.VAE) { Toast.makeText(this, "편집 화면에서 사용하는 보조 모델입니다.", Toast.LENGTH_SHORT).show(); return; }
-                if (m.type == ModelManager.AssetType.VAE) { selectedVae = m.id; prefs.edit().putString("vae", selectedVae).apply(); }
-                else { selectedModel = m.id; prefs.edit().putString("model", selectedModel).apply(); }
-                showModelStore();
-            });
-            Button toggle = m.isInstalled() ? ui.button("삭제") : ui.accentButton("설치");
-            toggle.setOnClickListener(v -> {
-                if (m.isInstalled()) confirmRemove(m);
-                else if (m.downloadUrl == null) Toast.makeText(this, "검증된 자동 다운로드 파일이 없습니다. 라이선스와 모델 구조를 확인한 뒤 로컬 가져오기를 이용하세요.", Toast.LENGTH_LONG).show();
-                else {
-                    List<String> missing = new ArrayList<>();
-                    for (String dep : models.requiredDependencyIds(m.id)) {
-                        ModelManager.Model dependency = models.find(dep);
-                        if (dependency == null || !dependency.isInstalled()) missing.add(dep);
-                    }
-                    if (!missing.isEmpty()) {
-                        Toast.makeText(this, "설치는 계속하지만 사용 전에 의존성을 설치하세요: " + String.join(", ", missing), Toast.LENGTH_LONG).show();
-                    }
-                    showDownloadDialog(m.id, m.type, m.name, m.downloadUrl, m.sha256);
-                }
-            });
-            select.setEnabled(m.isInstalled());
-            LinearLayout.LayoutParams selectParams = ui.lp(0, ui.dp(48), 1);
-            LinearLayout.LayoutParams toggleParams = ui.lp(ui.dp(76), ui.dp(48));
-            toggleParams.setMargins(ui.dp(8), 0, 0, 0);
-            actions.addView(select, selectParams);
-            actions.addView(toggle, toggleParams);
-            box.addView(actions);
-            ui.card(content, box);
-        }
-
-        LinearLayout impRow = ui.row();
-        Button impModel = ui.button("모델 가져오기");
-        impModel.setOnClickListener(v -> openPicker(REQ_IMPORT_MODEL));
-        Button impVae = ui.button("VAE 가져오기");
-        impVae.setOnClickListener(v -> openPicker(REQ_IMPORT_VAE));
-        Button impUp = ui.button("업스케일러");
-        impUp.setOnClickListener(v -> openPicker(REQ_IMPORT_UPSCALER));
-        impRow.addView(impModel, ui.lp(0, ui.dp(46), 1));
-        impRow.addView(impVae, ui.lp(0, ui.dp(46), 1));
-        impRow.addView(impUp, ui.lp(0, ui.dp(46), 1));
-        ui.card(content, impRow);
-    }
-
-    private void showStudio() {
-        screen("studio", "스튜디오 · 웹툰");
-        Button charBtn = ui.accentButton("캐릭터 스튜디오 (" + characters.names().size() + ")");
-        charBtn.setOnClickListener(v -> showCharacterEditor());
-        ui.card(content, charBtn);
-
-        Button webtoonBtn = ui.accentButton("프로젝트 / 웹툰 스토리보드 (" + projects.list().size() + ")");
-        webtoonBtn.setOnClickListener(v -> showProjectEditor());
-        ui.card(content, webtoonBtn);
-
-        Button queueBtn = ui.button("생성 대기열 관리 (" + generationQueue.pendingCount() + ")");
-        queueBtn.setOnClickListener(v -> showQueueScreen());
-        ui.card(content, queueBtn);
-    }
-
-    private void showCharacterEditor() {
-        screen("studio", "캐릭터 스튜디오");
-        LinearLayout form = ui.col();
-        String[] labels = {"이름", "설명", "헤어스타일", "머리카락 색상", "눈 색상", "의상", "표정", "자세", "배경"};
-        EditText[] fields = new EditText[labels.length];
-        for (int i = 0; i < labels.length; i++) {
-            fields[i] = ui.input(labels[i], "");
-            ui.field(form, labels[i], fields[i]);
-        }
-        Button save = ui.accentButton("캐릭터 저장");
-        save.setOnClickListener(v -> {
-            String name = fields[0].getText().toString().trim();
-            if (name.isEmpty()) { Toast.makeText(this, "이름을 입력하세요.", Toast.LENGTH_SHORT).show(); return; }
-            characters.save(new CharacterStudio.CharacterProfile(name, fields[1].getText().toString(),
-                    fields[2].getText().toString(), fields[3].getText().toString(), fields[4].getText().toString(),
-                    fields[5].getText().toString(), fields[6].getText().toString(), fields[7].getText().toString(),
-                    fields[8].getText().toString(), "", "", 0.8f, -1L));
-            Toast.makeText(this, "저장 완료", Toast.LENGTH_SHORT).show();
+            for (LoraManager.Lora…1610 tokens truncated…        Toast.makeText(this, "저장 완료", Toast.LENGTH_SHORT).show();
             showCharacterEditor();
         });
         form.addView(save, ui.lp(-1, ui.dp(48)));
@@ -1168,22 +936,14 @@ public final class V14Activity extends Activity {
         top.addView(favBtn, ui.lp(ui.dp(48), ui.dp(46)));
         ui.card(content, top);
 
-        int columns = getResources().getConfiguration().screenWidthDp >= 840 ? 4
-                : getResources().getConfiguration().screenWidthDp >= 600 ? 3 : 2;
-        int pageSize = columns * 6;
-        List<GalleryRepository.GalleryItem> items = galleryRepo.listPaged(prefs.getString("gal_q", ""), galleryFavoritesOnly, galleryPage * pageSize, pageSize);
+        List<GalleryRepository.GalleryItem> items = galleryRepo.listPaged(prefs.getString("gal_q", ""), galleryFavoritesOnly, galleryPage * 12, 12);
         if (items.isEmpty()) {
             ui.card(content, ui.text("표시할 이미지가 없습니다.", 14, ui.muted));
             if (galleryPage > 0) { Button back = ui.button("이전 페이지"); back.setOnClickListener(v -> { galleryPage--; showGallery(); }); ui.card(content, back); }
             return;
         }
-        GridLayout galleryGrid = new GridLayout(this);
-        galleryGrid.setColumnCount(columns);
-        int cellWidth = Math.max(ui.dp(120), getResources().getDisplayMetrics().widthPixels / columns - ui.dp(24));
         for (GalleryRepository.GalleryItem item : items) {
             LinearLayout card = ui.col();
-            card.setBackgroundColor(ui.surface);
-            card.setPadding(ui.dp(6), ui.dp(6), ui.dp(6), ui.dp(6));
             ImageView thumb = new ImageView(this);
             thumb.setAdjustViewBounds(true);
             thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -1196,18 +956,14 @@ public final class V14Activity extends Activity {
 
             card.addView(ui.text(new Date(item.file.lastModified()) + " · " + (item.file.length() / 1024) + " KB"
                     + (item.favorite ? " ★" : "") + (item.tags.isEmpty() ? "" : " · #" + item.tags), 12, ui.muted));
-            GridLayout.LayoutParams cell = new GridLayout.LayoutParams();
-            cell.width = cellWidth;
-            cell.setMargins(ui.dp(4), ui.dp(4), ui.dp(4), ui.dp(4));
-            galleryGrid.addView(card, cell);
+            ui.card(content, card);
         }
-        ui.card(content, galleryGrid);
         Button previousPage = ui.button("이전 페이지");
         previousPage.setEnabled(galleryPage > 0);
         previousPage.setOnClickListener(v -> { galleryPage--; showGallery(); });
         ui.card(content, previousPage);
         Button nextPage = ui.button("다음 페이지");
-        nextPage.setEnabled(items.size() == pageSize);
+        nextPage.setEnabled(items.size() == 12);
         nextPage.setOnClickListener(v -> { galleryPage++; showGallery(); });
         ui.card(content, nextPage);
     }
@@ -1225,9 +981,9 @@ public final class V14Activity extends Activity {
         Button reuseBtn = ui.button("설정 복사/재생성");
         Button shareBtn = ui.button("공유");
         Button delBtn = ui.button("삭제");
-        row.addView(reuseBtn, ui.lp(0, ui.dp(48), 1));
-        row.addView(shareBtn, ui.lp(0, ui.dp(48), 1));
-        row.addView(delBtn, ui.lp(0, ui.dp(48), 1));
+        row.addView(reuseBtn, ui.lp(0, ui.dp(42), 1));
+        row.addView(shareBtn, ui.lp(0, ui.dp(42), 1));
+        row.addView(delBtn, ui.lp(0, ui.dp(42), 1));
         box.addView(row);
 
         AlertDialog dlg = new AlertDialog.Builder(this).setTitle(item.file.getName()).setView(box)
@@ -1350,15 +1106,7 @@ public final class V14Activity extends Activity {
         diagBtn.setOnClickListener(v -> TaskRuntime.fileExecutor().submit(() -> {
             try {
                 File f = DiagnosticsCenter.exportSanitizedReport(this);
-                Uri shared = DiagnosticsCenter.publishReport(this, f);
-                runOnUiThread(() -> {
-                    Toast.makeText(this, "리포트 저장 완료: " + f.getName(), Toast.LENGTH_LONG).show();
-                    Intent share = new Intent(Intent.ACTION_SEND);
-                    share.setType("text/plain");
-                    share.putExtra(Intent.EXTRA_STREAM, shared);
-                    share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    startActivity(Intent.createChooser(share, "진단 리포트 공유"));
-                });
+                runOnUiThread(() -> Toast.makeText(this, "리포트 저장: " + f.getName(), Toast.LENGTH_LONG).show());
             } catch (Exception e) {
                 runOnUiThread(() -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
             }
@@ -1426,17 +1174,6 @@ public final class V14Activity extends Activity {
             final String negPrompt = negativeInput != null ? negativeInput.getText().toString() : prefs.getString("negative", "");
             final File vaeFile = vaeModel != null && vaeModel.isInstalled() ? vaeModel.file : null;
             final File modelFile = model.file;
-            File ipAdapterFile = null;
-            if (selectedReferenceFile != null && selectedReferenceFile.isFile()) {
-                for (ModelManager.Model candidate : models.listByType(ModelManager.AssetType.IP_ADAPTER)) {
-                    if (candidate.isInstalled()) { ipAdapterFile = candidate.file; break; }
-                }
-                if (ipAdapterFile == null) {
-                    runOnUiThread(() -> Toast.makeText(this, "IP-Adapter 모델을 먼저 설치하세요.", Toast.LENGTH_LONG).show());
-                    return;
-                }
-            }
-            final File finalIpAdapterFile = ipAdapterFile;
             File controlNetFile = null;
             if (ctrlBmp != null && ctrlType != null && !"none".equalsIgnoreCase(ctrlType)) {
                 for (ModelManager.Model candidate : models.listByType(ModelManager.AssetType.CONTROLNET)) {
@@ -1473,13 +1210,13 @@ public final class V14Activity extends Activity {
 
                 GenerationQueue.Job job = new GenerationQueue.Job(
                         jobUid, modelFile, vaeFile,
-                        finalControlNetFile, finalIpAdapterFile, loraPaths, loraWeights, finalPrompt, negPrompt,
+                        finalControlNetFile, null, loraPaths, loraWeights, finalPrompt, negPrompt,
                         w, h, s, cfg, seed, batch, clipSkip, perf.recommendedThreads,
                         jobSampler, jobScheduler,
                         useVulkan, cpuFallback, true, true, vaeTiling,
                         hires, 1.5f, 10, 0.5f, "latent",
                         initFile, maskFile, strength, ctrlFile, ctrlType, ctrlStrength,
-                        selectedReferenceFile, selectedReferenceStrength, System.currentTimeMillis());
+                        null, 0.8f, System.currentTimeMillis());
 
                 runOnUiThread(() -> {
                     if (genStatusView != null) genStatusView.setText("대기열 추가됨 · 남은 작업 " + (generationQueue.pendingCount() + 1));
@@ -1530,13 +1267,7 @@ public final class V14Activity extends Activity {
                 .setMessage(m.name + " 파일을 삭제하고 메모리를 해제할까요?")
                 .setPositiveButton("삭제", (d, w) -> {
                     if (models.remove(m.id, m.type)) {
-                        if (selectedModel.equals(m.id)) {
-                            selectedModel = "";
-                            for (ModelManager.Model replacement : models.listByType(ModelManager.AssetType.CHECKPOINT)) {
-                                if (replacement.isInstalled()) { selectedModel = replacement.id; break; }
-                            }
-                            prefs.edit().putString("model", selectedModel).apply();
-                        }
+                        if (selectedModel.equals(m.id)) selectedModel = "sd15";
                         if (selectedVae.equals(m.id)) selectedVae = "";
                         showModelStore();
                     } else Toast.makeText(this, "삭제 또는 메모리 해제 실패", Toast.LENGTH_LONG).show();
@@ -1740,20 +1471,7 @@ public final class V14Activity extends Activity {
                     runOnUiThread(() -> Toast.makeText(this, "이미지 로드 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
                 }
             });
-        } else if (req == REQ_PICK_REFERENCE) {
-            TaskRuntime.fileExecutor().submit(() -> {
-                try {
-                    ReferenceImageStore.Reference ref = references.importUri(uri, ReferenceImageStore.Role.CHARACTER, selectedReferenceStrength);
-                    selectedReferenceFile = ref.file;
-                    prefs.edit().putString("selected_reference_file", ref.file.getAbsolutePath())
-                            .putFloat("selected_reference_strength", selectedReferenceStrength).apply();
-                    runOnUiThread(() -> Toast.makeText(this, "캐릭터 참조 이미지가 저장되었습니다.", Toast.LENGTH_SHORT).show());
-                } catch (Exception e) {
-                    runOnUiThread(() -> Toast.makeText(this, "참조 이미지 저장 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
-                }
-            });
         }
     }
 }
-
 
