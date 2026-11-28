@@ -75,6 +75,12 @@ public final class V14Activity extends Activity {
     private int galleryPage = 0;
     private boolean galleryFavoritesOnly = false;
 
+    // Rewarded-ad demo state. Credits are granted only after a user-started,
+    // simulated viewing session reaches the completion callback.
+    private int rewardCredits;
+    private int rewardViews;
+    private final Handler rewardHandler = new Handler(Looper.getMainLooper());
+
     // Generate screen live refs
     private EditText promptInput, negativeInput, widthInput, heightInput, stepsInput, cfgInput, seedInput, batchInput, clipSkipInput;
     private TextView genStatusView;
@@ -192,6 +198,8 @@ public final class V14Activity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("v14_settings", MODE_PRIVATE);
+        rewardCredits = prefs.getInt("reward_credits", 0);
+        rewardViews = prefs.getInt("reward_views", 0);
         ui = new UiKit(this, prefs.getBoolean("dark_theme", true));
         models = new ModelManager(this);
         loras = new LoraManager(this);
@@ -261,7 +269,7 @@ public final class V14Activity extends Activity {
         root.addView(scroll, ui.lp(-1, 0, 1));
 
         LinearLayout nav = ui.row();
-        String[][] tabs = {{"home", "홈"}, {"gen", "생성"}, {"edit", "편집"}, {"store", "모델"}, {"studio", "스튜디오"}, {"gallery", "갤러리"}};
+        String[][] tabs = {{"home", "홈"}, {"gen", "생성"}, {"edit", "편집"}, {"reward", "보상"}, {"store", "모델"}, {"studio", "스튜디오"}, {"gallery", "갤러리"}};
         for (String[] t : tabs) {
             Button b = t[0].equals(tabId) ? ui.accentButton(t[1]) : ui.button(t[1]);
             b.setTextSize(11);
@@ -270,6 +278,7 @@ public final class V14Activity extends Activity {
                 if ("home".equals(t[0])) showHome();
                 else if ("gen".equals(t[0])) showGenerate();
                 else if ("edit".equals(t[0])) showEditScreen();
+                else if ("reward".equals(t[0])) showRewards();
                 else if ("store".equals(t[0])) showModelStore();
                 else if ("studio".equals(t[0])) showStudio();
                 else { galleryPage = 0; showGallery(); }
@@ -298,6 +307,88 @@ public final class V14Activity extends Activity {
         Button go = ui.accentButton("＋ 이미지 생성 시작");
         go.setOnClickListener(v -> showGenerate());
         ui.card(content, go);
+    }
+
+    /**
+     * A policy-safe rewarded-ad prototype. It intentionally does not open,
+     * click, scrape, or auto-play third-party ads. A production integration
+     * should call grantReward() only from the ad network's verified reward
+     * callback after the user starts the ad.
+     */
+    private void showRewards() {
+        screen("reward", "보상 센터");
+
+        LinearLayout wallet = ui.col();
+        wallet.addView(ui.text("내 크레딧", 13, ui.muted));
+        TextView balance = ui.text(String.format(Locale.US, "%,d", rewardCredits), 34, ui.accent);
+        wallet.addView(balance);
+        wallet.addView(ui.text("이미지 생성에 사용할 수 있는 테스트 크레딧", 12, ui.muted));
+        ui.card(content, wallet);
+
+        LinearLayout mission = ui.col();
+        mission.addView(ui.text("오늘의 리워드", 18, ui.text));
+        mission.addView(ui.text("짧은 광고를 직접 시작하고 끝까지 시청하면\n크레딧 5,000을 받을 수 있어요.", 14, ui.text));
+        TextView progress = ui.text(String.format(Locale.US, "오늘 시청 %d / 10회", rewardViews), 13, ui.muted);
+        mission.addView(progress);
+        ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(10);
+        bar.setProgress(Math.min(10, rewardViews));
+        mission.addView(bar, ui.lp(-1, ui.dp(8)));
+
+        Button watch = ui.accentButton("시청 시작");
+        TextView status = ui.text("광고를 자동으로 실행하거나 클릭하지 않습니다.", 12, ui.warn);
+        mission.addView(watch, ui.lp(-1, ui.dp(52)));
+        mission.addView(status);
+        ui.card(content, mission);
+
+        LinearLayout info = ui.col();
+        info.addView(ui.text("연동 안내", 16, ui.text));
+        info.addView(ui.text("이 화면은 안전한 UI 데모입니다. 실제 서비스에서는\nAdMob·Unity Ads 등 승인된 리워드 광고 SDK를 사용하고,\n검증된 보상 콜백에서만 크레딧을 지급하세요.", 13, ui.muted));
+        Button usage = ui.button("크레딧 사용량 보기");
+        usage.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("크레딧 사용량")
+                .setMessage("현재 잔액: " + String.format(Locale.US, "%,d", rewardCredits) + "\n최근 생성 기능에서 사용할 수 있어요.")
+                .setPositiveButton("확인", null).show());
+        info.addView(usage);
+        ui.card(content, info);
+
+        watch.setOnClickListener(v -> startRewardDemo(balance, progress, bar, status, watch));
+    }
+
+    private void startRewardDemo(TextView balance, TextView progress, ProgressBar bar,
+                                 TextView status, Button watch) {
+        if (rewardViews >= 10) {
+            status.setText("오늘의 시청 횟수를 모두 사용했어요.");
+            return;
+        }
+        watch.setEnabled(false);
+        final int[] remaining = {5};
+        status.setText("시청 중 · " + remaining[0] + "초 남음");
+        Runnable tick = new Runnable() {
+            @Override public void run() {
+                remaining[0]--;
+                if (remaining[0] > 0) {
+                    status.setText("시청 중 · " + remaining[0] + "초 남음");
+                    rewardHandler.postDelayed(this, 1000L);
+                } else {
+                    grantReward(balance, progress, bar, status, watch);
+                }
+            }
+        };
+        rewardHandler.postDelayed(tick, 1000L);
+    }
+
+    private void grantReward(TextView balance, TextView progress, ProgressBar bar,
+                             TextView status, Button watch) {
+        rewardCredits += 5000;
+        rewardViews++;
+        prefs.edit().putInt("reward_credits", rewardCredits)
+                .putInt("reward_views", rewardViews).apply();
+        balance.setText(String.format(Locale.US, "%,d", rewardCredits));
+        progress.setText(String.format(Locale.US, "오늘 시청 %d / 10회", rewardViews));
+        bar.setProgress(Math.min(10, rewardViews));
+        status.setText("완료 · 크레딧 5,000을 받았어요.");
+        watch.setEnabled(rewardViews < 10);
     }
 
     private void showGenerate() {
