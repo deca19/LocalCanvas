@@ -320,6 +320,11 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
     std::string ipa = jstrToStd(env, jipa);
     std::string prompt = jstrToStd(env, jp);
     std::string negative = jstrToStd(env, jn);
+    if (prompt.empty()) {
+        setError("prompt is empty; CLIP prompt encoding was not attempted");
+        throwJava(env, "java/lang/IllegalArgumentException", "prompt must not be empty");
+        return nullptr;
+    }
     std::string sampler = jstrToStd(env, jsampler);
     std::string scheduler = jstrToStd(env, jscheduler);
     std::string hiresUpscaler = jstrToStd(env, jhiresUpscaler);
@@ -345,11 +350,12 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
     }
 
     std::string desiredBackend = useVulkan ? "vulkan" : "cpu";
+    bool directConv = vaeTiling == JNI_TRUE;
     std::string cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|" + desiredBackend
-            + "|" + (flashAttn ? "1" : "0") + "|" + (enableMmap ? "1" : "0") + "|" + (vaeTiling ? "1" : "0");
+            + "|" + (flashAttn ? "1" : "0") + "|" + (enableMmap ? "1" : "0") + "|" + (directConv ? "1" : "0");
 
     std::string firstFailure;
-    for (int attempt = 0; attempt < 2; ++attempt) {
+    for (int attempt = 0; attempt < 3; ++attempt) {
     bool computeFailed = false;
     sd_ctx_t* ctx = nullptr;
     sd_img_gen_opt_t* io = nullptr;
@@ -367,13 +373,15 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
             ctx = g_cached_ctx;
         } else {
             freeCachedContextLocked();
-            sd_status_t st = createContextForBackend(model, vae, cn, ipa, desiredBackend, threads, flashAttn, enableMmap, vaeTiling, &ctx);
+            sd_status_t st = createContextForBackend(model, vae, cn, ipa, desiredBackend, threads, flashAttn, enableMmap, directConv, &ctx);
             if (st != SD_STATUS_OK && desiredBackend == "vulkan" && cpuFallback && !g_cancel_requested.load()) {
                 LOGI("Vulkan context creation failed (%s), falling back to CPU", engineError("").c_str());
                 desiredBackend = "cpu";
-                cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|cpu|"
-                        + (flashAttn ? "1" : "0") + "|" + (enableMmap ? "1" : "0") + "|" + (vaeTiling ? "1" : "0");
-                st = createContextForBackend(model, vae, cn, ipa, "cpu", threads, flashAttn, enableMmap, vaeTiling, &ctx);
+                flashAttn = JNI_FALSE;
+                directConv = false;
+                cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|cpu|0|"
+                        + (enableMmap ? "1" : "0") + "|0";
+                st = createContextForBackend(model, vae, cn, ipa, "cpu", threads, false, enableMmap, false, &ctx);
             }
             if (st != SD_STATUS_OK || !ctx) {
                 failure = engineError("context creation failed");
@@ -459,7 +467,8 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
             }
 
             if (st != SD_STATUS_OK) {
-                failure = engineError("failed to configure generation options");
+                failure = std::string("prompt/CLIP or generation option setup failed: ")
+                        + engineError("unknown option or tensor configuration error");
             } else if (g_cancel_requested.load()) {
                 failure = "generation cancelled";
             } else if (sd_generate_image(ctx, io, &result) != SD_STATUS_OK) {
@@ -510,8 +519,18 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
             firstFailure = failure;
             desiredBackend = "cpu";
             flashAttn = JNI_FALSE;
-            cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|cpu|0|" + (enableMmap ? "1" : "0") + "|" + (vaeTiling ? "1" : "0");
+            directConv = false;
+            cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|cpu|0|" + (enableMmap ? "1" : "0") + "|0";
             LOGI("Retrying once on CPU after Vulkan compute failure");
+            continue;
+        }
+        if (attempt < 2 && desiredBackend == "cpu" && (flashAttn || directConv)
+                && !g_cancel_requested.load() && !env->ExceptionCheck()) {
+            firstFailure = failure;
+            flashAttn = JNI_FALSE;
+            directConv = false;
+            cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|cpu|0|" + (enableMmap ? "1" : "0") + "|0";
+            LOGI("Retrying once on safe CPU settings after attention/direct-conv failure");
             continue;
         }
         if (!firstFailure.empty()) failure = "Vulkan: " + firstFailure + "; CPU: " + failure;
@@ -619,3 +638,4 @@ Java_com_localcanvas_app_NativeEngine_nativePreprocessCanny(
     return nullptr;
 #endif
 }
+

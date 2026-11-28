@@ -1186,7 +1186,15 @@ public final class V14Activity extends Activity {
         diagBtn.setOnClickListener(v -> TaskRuntime.fileExecutor().submit(() -> {
             try {
                 File f = DiagnosticsCenter.exportSanitizedReport(this);
-                runOnUiThread(() -> Toast.makeText(this, "리포트 저장: " + f.getName(), Toast.LENGTH_LONG).show());
+                Uri shared = DiagnosticsCenter.publishReport(this, f);
+                runOnUiThread(() -> {
+                    Toast.makeText(this, "리포트 저장 완료: " + f.getName(), Toast.LENGTH_LONG).show();
+                    Intent share = new Intent(Intent.ACTION_SEND);
+                    share.setType("text/plain");
+                    share.putExtra(Intent.EXTRA_STREAM, shared);
+                    share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(share, "진단 리포트 공유"));
+                });
             } catch (Exception e) {
                 runOnUiThread(() -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
             }
@@ -1577,4 +1585,5 @@ public final class V14Activity extends Activity {
         }
     }
 }
+
 

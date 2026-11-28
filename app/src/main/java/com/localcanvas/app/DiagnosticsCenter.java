@@ -1,10 +1,14 @@
 package com.localcanvas.app;
 
 import android.content.Context;
+import android.content.ContentValues;
+import android.net.Uri;
+import android.provider.MediaStore;
 import android.os.Build;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -58,8 +62,37 @@ public final class DiagnosticsCenter {
         for (String line : recentLogs()) {
             sb.append(line).append("\n");
         }
-        File out = new File(c.getCacheDir(), "localcanvas_diag_" + System.currentTimeMillis() + ".txt");
+        File dir = new File(c.getFilesDir(), "diagnostics");
+        if (!dir.exists() && !dir.mkdirs()) throw new java.io.IOException("진단 리포트 폴더를 만들 수 없습니다.");
+        File out = new File(dir, "localcanvas_diag_" + System.currentTimeMillis() + ".txt");
         Files.write(out.toPath(), sb.toString().getBytes(StandardCharsets.UTF_8));
         return out;
     }
+
+    /** Copies a saved report to Downloads so Android can share it with another app. */
+    public static Uri publishReport(Context c, File report) throws Exception {
+        if (report == null || !report.isFile()) throw new java.io.FileNotFoundException("진단 리포트가 없습니다.");
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.Downloads.DISPLAY_NAME, report.getName());
+        values.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
+        values.put(MediaStore.Downloads.RELATIVE_PATH, "Download/LocalCanvas");
+        values.put(MediaStore.Downloads.IS_PENDING, 1);
+        Uri uri = c.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+        if (uri == null) throw new java.io.IOException("공유 저장소에 리포트를 저장할 수 없습니다.");
+        try (java.io.InputStream in = Files.newInputStream(report.toPath());
+             OutputStream out = c.getContentResolver().openOutputStream(uri)) {
+            if (out == null) throw new java.io.IOException("공유 저장소 출력 스트림을 열 수 없습니다.");
+            byte[] buffer = new byte[8192];
+            int n;
+            while ((n = in.read(buffer)) >= 0) if (n > 0) out.write(buffer, 0, n);
+        } catch (Exception e) {
+            c.getContentResolver().delete(uri, null, null);
+            throw e;
+        }
+        ContentValues ready = new ContentValues();
+        ready.put(MediaStore.Downloads.IS_PENDING, 0);
+        c.getContentResolver().update(uri, ready, null, null);
+        return uri;
+    }
 }
+
