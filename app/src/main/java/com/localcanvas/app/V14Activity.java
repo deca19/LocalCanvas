@@ -1518,7 +1518,13 @@ public final class V14Activity extends Activity {
                 .setMessage(m.name + " 파일을 삭제하고 메모리를 해제할까요?")
                 .setPositiveButton("삭제", (d, w) -> {
                     if (models.remove(m.id, m.type)) {
-                        if (selectedModel.equals(m.id)) selectedModel = "sd15";
+                        if (selectedModel.equals(m.id)) {
+                            selectedModel = "";
+                            for (ModelManager.Model replacement : models.listByType(ModelManager.AssetType.CHECKPOINT)) {
+                                if (replacement.isInstalled()) { selectedModel = replacement.id; break; }
+                            }
+                            prefs.edit().putString("model", selectedModel).apply();
+                        }
                         if (selectedVae.equals(m.id)) selectedVae = "";
                         showModelStore();
                     } else Toast.makeText(this, "삭제 또는 메모리 해제 실패", Toast.LENGTH_LONG).show();
