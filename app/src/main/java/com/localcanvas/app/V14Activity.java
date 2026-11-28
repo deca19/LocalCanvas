@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 21610)
-Total output lines: 1573
-
 package com.localcanvas.app;
 
 import android.app.Activity;
@@ -747,7 +744,106 @@ public final class V14Activity extends Activity {
             Button importLora = ui.accentButton("로컬 LoRA (.safetensors) 가져오기");
             importLora.setOnClickListener(v -> openPicker(REQ_IMPORT_LORA));
             ui.card(content, importLora);
-            for (LoraManager.Lora…1610 tokens truncated…        Toast.makeText(this, "저장 완료", Toast.LENGTH_SHORT).show();
+            for (LoraManager.LoraEntry e : loras.list(null, "All", false)) {
+                LinearLayout box = ui.col();
+                box.addView(ui.text(e.name + " [" + e.category + " · " + e.architecture + "]\n트리거: " + e.triggerWords
+                        + "\n강도: " + String.format(Locale.US, "%.2f", e.weight), 13, ui.text));
+                LinearLayout row = ui.row();
+                Button toggle = e.enabled ? ui.accentButton("ON") : ui.button("OFF");
+                toggle.setOnClickListener(v -> { loras.updateState(e.id, !e.enabled, e.weight, e.favorite); showModelStore(); });
+                Button del = ui.button("삭제");
+                del.setOnClickListener(v -> { loras.delete(e.id); showModelStore(); });
+                row.addView(toggle, ui.lp(0, ui.dp(42), 1));
+                row.addView(del, ui.lp(0, ui.dp(42), 1));
+                box.addView(row);
+                SeekBar weightBar = new SeekBar(this);
+                weightBar.setMax(400);
+                weightBar.setProgress(Math.round((e.weight + 2f) * 100));
+                TextView weightLabel = ui.text("LoRA 강도: " + e.weight, 12, ui.muted);
+                weightBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                    public void onProgressChanged(SeekBar bar, int p, boolean user) { weightLabel.setText(String.format(Locale.US, "LoRA 강도: %.2f", p / 100f - 2f)); }
+                    public void onStartTrackingTouch(SeekBar bar) {}
+                    public void onStopTrackingTouch(SeekBar bar) { loras.updateState(e.id, e.enabled, bar.getProgress() / 100f - 2f, e.favorite); }
+                });
+                box.addView(weightLabel);
+                box.addView(weightBar);
+                ui.card(content, box);
+            }
+            return;
+        }
+
+        for (ModelManager.Model m : models.list()) {
+            LinearLayout box = ui.col();
+            box.addView(ui.text(m.name + "\n" + m.type.name() + " · " + m.architecture
+                    + (m.expectedBytes > 0 ? " · ~" + (m.expectedBytes / 1024 / 1024) + " MB" : "")
+                    + "\n상태: " + (m.isInstalled() ? "설치 완료" : "미설치") + " · " + m.license, 13, ui.text));
+            LinearLayout actions = ui.row();
+            Button select = ui.button(m.id.equals(selectedModel) || m.id.equals(selectedVae) ? "✓ 선택됨" : "선택");
+            select.setOnClickListener(v -> {
+                if (!m.isInstalled()) { Toast.makeText(this, "먼저 ON으로 설치하세요.", Toast.LENGTH_SHORT).show(); return; }
+                if (m.type != ModelManager.AssetType.CHECKPOINT && m.type != ModelManager.AssetType.VAE) { Toast.makeText(this, "편집 화면에서 사용하는 보조 모델입니다.", Toast.LENGTH_SHORT).show(); return; }
+                if (m.type == ModelManager.AssetType.VAE) { selectedVae = m.id; prefs.edit().putString("vae", selectedVae).apply(); }
+                else { selectedModel = m.id; prefs.edit().putString("model", selectedModel).apply(); }
+                showModelStore();
+            });
+            Button toggle = m.isInstalled() ? ui.button("OFF") : ui.accentButton("ON");
+            toggle.setOnClickListener(v -> {
+                if (m.isInstalled()) confirmRemove(m);
+                else if (m.downloadUrl == null) Toast.makeText(this, "검증된 자동 다운로드 파일이 없습니다. 라이선스와 모델 구조를 확인한 뒤 로컬 가져오기를 이용하세요.", Toast.LENGTH_LONG).show();
+                else showDownloadDialog(m.id, m.type, m.name, m.downloadUrl, m.sha256);
+            });
+            actions.addView(select, ui.lp(0, ui.dp(44), 1));
+            actions.addView(toggle, ui.lp(ui.dp(76), ui.dp(44)));
+            box.addView(actions);
+            ui.card(content, box);
+        }
+
+        LinearLayout impRow = ui.row();
+        Button impModel = ui.button("모델 가져오기");
+        impModel.setOnClickListener(v -> openPicker(REQ_IMPORT_MODEL));
+        Button impVae = ui.button("VAE 가져오기");
+        impVae.setOnClickListener(v -> openPicker(REQ_IMPORT_VAE));
+        Button impUp = ui.button("업스케일러");
+        impUp.setOnClickListener(v -> openPicker(REQ_IMPORT_UPSCALER));
+        impRow.addView(impModel, ui.lp(0, ui.dp(46), 1));
+        impRow.addView(impVae, ui.lp(0, ui.dp(46), 1));
+        impRow.addView(impUp, ui.lp(0, ui.dp(46), 1));
+        ui.card(content, impRow);
+    }
+
+    private void showStudio() {
+        screen("studio", "스튜디오 · 웹툰");
+        Button charBtn = ui.accentButton("캐릭터 스튜디오 (" + characters.names().size() + ")");
+        charBtn.setOnClickListener(v -> showCharacterEditor());
+        ui.card(content, charBtn);
+
+        Button webtoonBtn = ui.accentButton("프로젝트 / 웹툰 스토리보드 (" + projects.list().size() + ")");
+        webtoonBtn.setOnClickListener(v -> showProjectEditor());
+        ui.card(content, webtoonBtn);
+
+        Button queueBtn = ui.button("생성 대기열 관리 (" + generationQueue.pendingCount() + ")");
+        queueBtn.setOnClickListener(v -> showQueueScreen());
+        ui.card(content, queueBtn);
+    }
+
+    private void showCharacterEditor() {
+        screen("studio", "캐릭터 스튜디오");
+        LinearLayout form = ui.col();
+        String[] labels = {"이름", "설명", "헤어스타일", "머리카락 색상", "눈 색상", "의상", "표정", "자세", "배경"};
+        EditText[] fields = new EditText[labels.length];
+        for (int i = 0; i < labels.length; i++) {
+            fields[i] = ui.input(labels[i], "");
+            ui.field(form, labels[i], fields[i]);
+        }
+        Button save = ui.accentButton("캐릭터 저장");
+        save.setOnClickListener(v -> {
+            String name = fields[0].getText().toString().trim();
+            if (name.isEmpty()) { Toast.makeText(this, "이름을 입력하세요.", Toast.LENGTH_SHORT).show(); return; }
+            characters.save(new CharacterStudio.CharacterProfile(name, fields[1].getText().toString(),
+                    fields[2].getText().toString(), fields[3].getText().toString(), fields[4].getText().toString(),
+                    fields[5].getText().toString(), fields[6].getText().toString(), fields[7].getText().toString(),
+                    fields[8].getText().toString(), "", "", 0.8f, -1L));
+            Toast.makeText(this, "저장 완료", Toast.LENGTH_SHORT).show();
             showCharacterEditor();
         });
         form.addView(save, ui.lp(-1, ui.dp(48)));
