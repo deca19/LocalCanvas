@@ -22,6 +22,9 @@
 - GitHub Actions V16.2 run `46145415640` for commit `8d62f3d88cd4d8f4edb6d102e4a4bc8c74d5c835`: PASS.
 - Actions APK SHA-256: `6f95ab752abb8bd56312a693e95cb1264049cb47edeff1456aece55daf11387b`.
 - Actions verified ARM64 ELF/JNI/Vulkan artifact: [localcanvas-v16.2-native-arm64-debug](https://github.com/deca19/LocalCanvas/actions/runs/46145415640/artifacts/15264250342).
+- Actions run `46148836174` for commit `0677db5e4130f22fc1e751ee4fd050228d3b5089`: PASS after the CPU fallback and diagnostics-share fixes.
+- Actions APK SHA-256: `49d9df66081b7ce4286589402c23fe90cb5378e0c7fb9c323835a201355905f5`.
+- Latest Actions artifact: [localcanvas-v16.2-native-arm64-debug](https://github.com/deca19/LocalCanvas/actions/runs/46148836174/artifacts/15265685014).
 
 ## 2026-11-28 local verification
 
@@ -59,4 +62,5 @@
 ## CI gate
 
 The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native compilation, APK assembly, ELF/JNI/Vulkan checks, and uploads logs with `if: always()`. APK upload is allowed only after all gates pass.
+
 

@@ -12,6 +12,9 @@
 - Real model download, native image generation, device installation, Vulkan runtime, and GPU checks: NOT RUN; no physical Android device is connected.
 - GitHub Actions run `46145415640`: PASS for Java, resources, C++, JNI, JUnit, Lint, ARM64 ELF, JNI symbols, Vulkan linkage, APK archive, and SHA-256.
 - Actions APK SHA-256: `6f95ab752abb8bd56312a693e95cb1264049cb47edeff1456aece55daf11387b`.
+- Actions run `46148836174`: PASS for real stable-diffusion.cpp C++/JNI compilation, Vulkan linkage, ARM64 ELF, JNI symbols, APK packaging, and SHA-256.
+- Latest Actions APK SHA-256: `49d9df66081b7ce4286589402c23fe90cb5378e0c7fb9c323835a201355905f5`.
+- CPU fallback regression coverage: source-level retry path verified by the real Actions compile; physical Vulkan failure and runtime image generation remain untested without a device.
 
 ## 2026-11-28 execution
 
@@ -39,4 +42,5 @@
 | Gradle 실행 | Wrapper 시작 | `PASS` | 프로젝트 로컬 Gradle 8.9 |
 | Java/리소스/C++/JNI/Unit/Lint | 실제 실행 | `PASS` | 엔진 포함 로컬 검증 완료; Vulkan runtime은 별도 |
 | APK/SD1.5/Vulkan/LoRA | 실제 런타임 | `BLOCKED` | 설치 APK 및 Galaxy S26 Ultra 필요 |
+
 

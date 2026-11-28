@@ -41,6 +41,10 @@
 - GitHub Actions V16.2 run `46145415640` passed the full stable-diffusion.cpp ARM64 build, JNI, Vulkan linkage, APK archive, and SHA-256 gates for commit `8d62f3d88cd4d8f4edb6d102e4a4bc8c74d5c835`.
 - Actions APK SHA-256: `6f95ab752abb8bd56312a693e95cb1264049cb47edeff1456aece55daf11387b`.
 - Actions artifact: [localcanvas-v16.2-native-arm64-debug](https://github.com/deca19/LocalCanvas/actions/runs/46145415640/artifacts/15264250342).
+- Added a safe CPU retry for Vulkan compute failures and disabled Flash Attention/Direct Conv on fallback; failed native contexts are invalidated before retry.
+- Diagnostic reports now persist under app files, publish to Downloads, and open the Android share sheet.
+- Actions run `46148836174` passed the real C++/JNI/Vulkan build for commit `0677db5e4130f22fc1e751ee4fd050228d3b5089`.
+- Latest Actions APK SHA-256: `49d9df66081b7ce4286589402c23fe90cb5378e0c7fb9c323835a201355905f5`.
 
 ## Resume point
 
@@ -48,4 +52,5 @@
 2. If a device is connected, install the APK and verify model installation plus one SD 1.5 generation with Vulkan and CPU fallback.
 3. Add an ONNX Runtime/NCNN/TFLite preprocessor implementation and extend the native engine contract for multi-reference and regional conditioning; do not label the current data model as independent regional generation.
 4. Keep runtime/model/device evidence separate from compile-time evidence in the reports.
+
 
