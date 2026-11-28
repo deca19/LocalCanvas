@@ -1272,22 +1272,13 @@ public final class V14Activity extends Activity {
             final File modelFile = model.file;
             File controlNetFile = null;
             if (ctrlBmp != null && ctrlType != null && !"none".equalsIgnoreCase(ctrlType)) {
-                for (ModelManager.Model candidate : models.listByType(ModelManager.AssetType.CONTROLNET)) {
-                    if (candidate.isInstalled() && (candidate.name.toLowerCase(Locale.US).contains(ctrlType.toLowerCase(Locale.US))
-                            || candidate.id.toLowerCase(Locale.US).contains(ctrlType.toLowerCase(Locale.US)))) {
-                        controlNetFile = candidate.file;
-                        break;
-                    }
-                }
-                if (controlNetFile == null) {
-                    for (ModelManager.Model candidate : models.listByType(ModelManager.AssetType.CONTROLNET)) {
-                        if (candidate.isInstalled()) { controlNetFile = candidate.file; break; }
-                    }
-                }
+                ModelManager.Model selectedControl = ControlNetModelSelector.find(
+                        models.listByType(ModelManager.AssetType.CONTROLNET), ctrlType);
+                if (selectedControl != null) controlNetFile = selectedControl.file;
                 if (controlNetFile == null) {
                     final String requestedControl = ctrlType;
                     runOnUiThread(() -> Toast.makeText(this,
-                            "ControlNet " + requestedControl + " 모델을 먼저 설치하세요.", Toast.LENGTH_LONG).show());
+                            "ControlNet " + requestedControl + "와 일치하는 모델을 먼저 설치하세요. 다른 종류의 모델로 대체하지 않습니다.", Toast.LENGTH_LONG).show());
                     if (generateBtn != null) generateBtn.setEnabled(true);
                     if (cancelBtn != null) cancelBtn.setVisibility(View.GONE);
                     return;
