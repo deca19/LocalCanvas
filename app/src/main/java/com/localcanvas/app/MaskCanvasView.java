@@ -30,6 +30,7 @@ public final class MaskCanvasView extends View {
     }
 
     private Bitmap backgroundBitmap;
+    private Bitmap bakedMask;
     private final List<Stroke> strokes = new ArrayList<>();
     private final List<Stroke> redoStack = new ArrayList<>();
     private Path currentPath;
@@ -59,6 +60,7 @@ public final class MaskCanvasView extends View {
         strokes.clear();
         redoStack.clear();
         historyBytes = 0;
+        if (bakedMask != null) { bakedMask.recycle(); bakedMask = null; }
         invalidate();
     }
 
@@ -87,6 +89,8 @@ public final class MaskCanvasView extends View {
         strokes.clear();
         redoStack.clear();
         historyBytes = 0;
+        ensureBakedMask();
+        new Canvas(bakedMask).drawColor(Color.BLACK);
         invalidate();
     }
 
@@ -97,6 +101,11 @@ public final class MaskCanvasView extends View {
         if (backgroundBitmap != null && !backgroundBitmap.isRecycled()) {
             RectF dst = new RectF(0, 0, getWidth(), getHeight());
             canvas.drawBitmap(backgroundBitmap, null, dst, null);
+        }
+        if (bakedMask != null && !bakedMask.isRecycled()) {
+            Paint maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            maskPaint.setAlpha(150);
+            canvas.drawBitmap(bakedMask, null, new RectF(0, 0, getWidth(), getHeight()), maskPaint);
         }
         for (Stroke s : strokes) {
             int alpha = Math.round(170f * brushOpacity);
@@ -141,6 +150,7 @@ public final class MaskCanvasView extends View {
                     historyBytes += stroke.estimatedBytes;
                     while ((strokes.size() > MAX_HISTORY || historyBytes > MAX_HISTORY_BYTES) && strokes.size() > 1) {
                         Stroke old = strokes.remove(0);
+                        bake(old);
                         historyBytes -= old.estimatedBytes;
                     }
                     currentPoints = 0;
@@ -154,6 +164,26 @@ public final class MaskCanvasView extends View {
         }
     }
 
+    private void ensureBakedMask() {
+        if (bakedMask == null && getWidth() > 0 && getHeight() > 0) {
+            bakedMask = Bitmap.createBitmap(getWidth(), getHeight(), Bitmap.Config.ARGB_8888);
+            new Canvas(bakedMask).drawColor(Color.BLACK);
+        }
+    }
+
+    private void bake(Stroke stroke) {
+        ensureBakedMask();
+        if (bakedMask == null) return;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setStrokeWidth(stroke.width);
+        p.setColor(stroke.erase ? Color.BLACK : Color.WHITE);
+        p.setAlpha(Math.round(255f * brushOpacity));
+        new Canvas(bakedMask).drawPath(stroke.path, p);
+    }
+
     /** Exports a binary RGB mask Bitmap (black=preserve, white=inpaint) scaled to target size. */
     public Bitmap exportMaskBitmap(int targetW, int targetH) {
         int vw = Math.max(1, getWidth());
@@ -162,12 +192,23 @@ public final class MaskCanvasView extends View {
         Canvas c = new Canvas(out);
         c.drawColor(Color.BLACK);
         c.scale((float) targetW / vw, (float) targetH / vh);
+        if (bakedMask != null && !bakedMask.isRecycled()) c.drawBitmap(bakedMask, null,
+                new RectF(0, 0, vw, vh), null);
         for (Stroke s : strokes) {
-            boolean white = s.erase ? inverted : !inverted;
+            boolean white = !s.erase;
             drawPaint.setColor(white ? Color.WHITE : Color.BLACK);
             drawPaint.setAlpha(Math.round(255f * brushOpacity));
             drawPaint.setStrokeWidth(s.width);
             c.drawPath(s.path, drawPaint);
+        }
+        if (inverted) {
+            int[] px = new int[targetW * targetH];
+            out.getPixels(px, 0, targetW, 0, 0, targetW, targetH);
+            for (int i = 0; i < px.length; i++) {
+                int v = 255 - Color.red(px[i]);
+                px[i] = Color.rgb(v, v, v);
+            }
+            out.setPixels(px, 0, targetW, 0, 0, targetW, targetH);
         }
         return out;
     }
