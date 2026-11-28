@@ -32,6 +32,10 @@ public final class ModelManager {
     private static final int MAX_RESUME_RESTARTS = 3;
     private static final long SAFETY_MARGIN_BYTES = 32L * 1024L * 1024L;
 
+    public enum ModelStatus {
+        UNINSTALLED, DOWNLOADING, CORRUPT, HASH_MISMATCH, DEPENDENCY_MISSING, READY
+    }
+
     public interface Progress {
         void onProgress(long done, long total, long elapsedMs);
     }
@@ -220,6 +224,39 @@ public final class ModelManager {
             if (id.equals(m.id)) return m;
         }
         return null;
+    }
+
+    /** Performs bounded on-disk validation without loading model tensors into RAM. */
+    public ModelStatus inspect(Model model) {
+        if (model == null || model.file == null) return ModelStatus.UNINSTALLED;
+        File part = new File(model.file.getPath() + ".part");
+        if (!model.file.isFile()) return part.isFile() ? ModelStatus.DOWNLOADING : ModelStatus.UNINSTALLED;
+        try {
+            if (!DownloadValidator.isSupportedModel(model.file)) return ModelStatus.CORRUPT;
+            if (model.sha256 != null && !model.sha256.isEmpty()
+                    && !model.sha256.equalsIgnoreCase(hash(model.file))) return ModelStatus.HASH_MISMATCH;
+            for (String dependency : requiredDependencyIds(model.id)) {
+                Model dep = findCompatible(dependency);
+                if (dep == null || !dep.isInstalled()) return ModelStatus.DEPENDENCY_MISSING;
+            }
+            return ModelStatus.READY;
+        } catch (Exception e) {
+            DiagnosticsCenter.log("MODEL_INSPECT", model.id + ": " + e.getMessage());
+            return ModelStatus.CORRUPT;
+        }
+    }
+
+    public static String statusLabel(ModelStatus status) {
+        if (status == null) return "상태 확인 필요";
+        switch (status) {
+            case UNINSTALLED: return "미설치";
+            case DOWNLOADING: return "다운로드 중";
+            case CORRUPT: return "파일 손상 또는 형식 오류";
+            case HASH_MISMATCH: return "SHA-256 불일치";
+            case DEPENDENCY_MISSING: return "의존성 누락";
+            case READY: return "설치·구조 검증 완료 / 추론 검증 대기";
+            default: return "상태 확인 필요";
+        }
     }
 
     public File importFile(Uri uri, String id) throws IOException {
