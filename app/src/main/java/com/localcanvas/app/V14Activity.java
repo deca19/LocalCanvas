@@ -642,6 +642,21 @@ public final class V14Activity extends Activity {
         });
         box.addView(brushSizeLabel);
         box.addView(brushSizeBar);
+        TextView opacityLabel = ui.text("브러시 불투명도: 100%", 12, ui.muted);
+        SeekBar opacityBar = new SeekBar(this);
+        opacityBar.setMax(99);
+        opacityBar.setProgress(99);
+        opacityBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                float opacity = (progress + 1) / 100f;
+                maskView.setBrushOpacity(opacity);
+                opacityLabel.setText("브러시 불투명도: " + (progress + 1) + "%");
+            }
+            public void onStartTrackingTouch(SeekBar bar) {}
+            public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        box.addView(opacityLabel);
+        box.addView(opacityBar);
 
         LinearLayout geoRow = ui.row();
         Button rotBtn = ui.button("회전 90°");
