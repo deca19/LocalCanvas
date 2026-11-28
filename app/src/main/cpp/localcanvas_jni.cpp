@@ -25,6 +25,15 @@ static std::string g_last_gen_info;
 static std::string g_active_backend = "none";
 static constexpr const char* kEngineCommit = "dee497f4df67786a24a30b46176ebc188f247192";
 
+// Every path after the single-generation gate must release it, including
+// validation failures and Java exceptions.  Without this guard an empty
+// prompt could permanently strand the queue in "already running" state.
+struct GenerationGuard {
+    ~GenerationGuard() {
+        g_generating.store(false);
+    }
+};
+
 static void setError(const char* text) {
     std::lock_guard<std::mutex> l(g_state_mutex);
     g_last_error = text ? text : "unknown native error";
@@ -312,8 +321,14 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
         throwJava(env, "java/lang/IllegalStateException", "another generation is already running");
         return nullptr;
     }
+    GenerationGuard generationGuard;
 
     g_cancel_requested.store(false);
+    {
+        std::lock_guard<std::mutex> l(g_state_mutex);
+        g_last_error.clear();
+        g_last_gen_info.clear();
+    }
     std::string model = jstrToStd(env, jm);
     std::string vae = jstrToStd(env, jvae);
     std::string cn = jstrToStd(env, jcn);
@@ -350,7 +365,11 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
     }
 
     std::string desiredBackend = useVulkan ? "vulkan" : "cpu";
-    bool directConv = vaeTiling == JNI_TRUE;
+    // VAE tiling and direct convolution are independent engine options.
+    // The JNI surface exposes only the former, so never silently enable the
+    // latter: doing so made VAE tiling requests opt into an unrelated,
+    // backend-sensitive optimization and obscured Vulkan failures.
+    bool directConv = false;
     std::string cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|" + desiredBackend
             + "|" + (flashAttn ? "1" : "0") + "|" + (enableMmap ? "1" : "0") + "|" + (directConv ? "1" : "0");
 
