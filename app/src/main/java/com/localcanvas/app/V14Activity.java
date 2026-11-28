@@ -908,9 +908,22 @@ public final class V14Activity extends Activity {
 
         for (ModelManager.Model m : models.list()) {
             LinearLayout box = ui.col();
-            box.addView(ui.text(m.name + "\n" + m.type.name() + " · " + m.architecture
+            TextView modelDetails = ui.text(m.name + "\n" + m.type.name() + " · " + m.architecture
                     + (m.expectedBytes > 0 ? " · ~" + (m.expectedBytes / 1024 / 1024) + " MB" : "")
-                    + "\n상태: " + (m.isInstalled() ? "설치 완료" : "미설치") + " · " + m.license, 13, ui.text));
+                    + "\n상태: 검사 중 · " + m.license, 13, ui.text);
+            box.addView(modelDetails);
+            if (m.isInstalled()) {
+                TaskRuntime.fileExecutor().submit(() -> {
+                    ModelManager.ModelStatus status = models.inspect(m);
+                    runOnUiThread(() -> modelDetails.setText(m.name + "\n" + m.type.name() + " · " + m.architecture
+                            + (m.expectedBytes > 0 ? " · ~" + (m.expectedBytes / 1024 / 1024) + " MB" : "")
+                            + "\n상태: " + ModelManager.statusLabel(status) + " · " + m.license));
+                });
+            } else {
+                modelDetails.setText(m.name + "\n" + m.type.name() + " · " + m.architecture
+                        + (m.expectedBytes > 0 ? " · ~" + (m.expectedBytes / 1024 / 1024) + " MB" : "")
+                        + "\n상태: " + ModelManager.statusLabel(ModelManager.ModelStatus.UNINSTALLED) + " · " + m.license);
+            }
             LinearLayout actions = ui.row();
             Button select = ui.button(m.id.equals(selectedModel) || m.id.equals(selectedVae) ? "✓ 선택됨" : "선택");
             select.setOnClickListener(v -> {
