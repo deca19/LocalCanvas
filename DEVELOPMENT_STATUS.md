@@ -53,6 +53,12 @@
 - Local APK SHA-256: `CA3F1AACDF0E66A10F40CC55693ADDF079618E904FCE4E2FBE46E46DB17245D1`.
 - This is compile/package evidence only; no physical-device or runtime GPU validation was performed.
 
+## V16.2 third UI pass (2026-11-28)
+
+- Removed the duplicate header generation action so the generation screen has one authoritative generation button and one shared enabled/cancel state.
+- Added an active-model summary with installation status and screen-width-aware spacing preparation; widened sampler and scheduler controls to 48dp.
+- Local APK verification passed after the change; runtime device validation remains intentionally excluded.
+
 ## Resume point
 
 1. Install the APK on a physical ARM64 device when available; physical-device inference and GPU execution remain unverified.
