@@ -87,6 +87,7 @@ public final class V14Activity extends Activity {
     private ImageView genPreviewView;
     private TextView genEmptyHintView;
     private LinearLayout generationDock;
+    private long previewRequestId;
     private Button generateBtn, cancelBtn;
 
     // Edit screen state
@@ -156,8 +157,11 @@ public final class V14Activity extends Activity {
                 final int saved = savedCount;
                 DiagnosticsCenter.log("GEN", "완료: " + saved + "장 (" + job.width + "x" + job.height + ")");
                 runOnUiThread(() -> {
-                    if (images.length > 0) editCompareBitmap = images[0];
-                    if (genPreviewView != null && images.length > 0) genPreviewView.setImageBitmap(images[0]);
+                    if (images.length > 0) {
+                        previewRequestId++;
+                        editCompareBitmap = images[0];
+                        if (genPreviewView != null) genPreviewView.setImageBitmap(images[0]);
+                    }
                     if (genEmptyHintView != null && images.length > 0) genEmptyHintView.setVisibility(View.GONE);
                     if (genStatusView != null) genStatusView.setText("완료 · " + saved + "장 갤러리 저장됨");
                     if (genProgressBar != null) genProgressBar.setVisibility(View.GONE);
@@ -360,6 +364,26 @@ public final class V14Activity extends Activity {
                 + "\n상태: " + (activeModel != null && activeModel.isInstalled() ? "설치 완료" : "설치 필요"), 14, ui.text);
         modelSummary.setContentDescription("활성 모델 " + activeModelName);
         ui.card(form, modelSummary);
+        Button modelSelect = ui.button("모델 변경");
+        modelSelect.setContentDescription("설치된 모델 변경");
+        modelSelect.setOnClickListener(v -> {
+            List<ModelManager.Model> installed = new ArrayList<>();
+            for (ModelManager.Model candidate : models.list()) {
+                if (candidate.isInstalled() && candidate.type == ModelManager.AssetType.CHECKPOINT) installed.add(candidate);
+            }
+            if (installed.isEmpty()) {
+                Toast.makeText(this, "설치된 체크포인트 모델이 없습니다.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String[] names = new String[installed.size()];
+            for (int i = 0; i < installed.size(); i++) names[i] = installed.get(i).name;
+            new AlertDialog.Builder(this).setTitle("활성 모델 선택").setItems(names, (d, which) -> {
+                selectedModel = installed.get(which).id;
+                prefs.edit().putString("model", selectedModel).apply();
+                showGenerate();
+            }).show();
+        });
+        form.addView(modelSelect, ui.lp(-1, ui.dp(48)));
         if (wideLayout) {
             form.setPadding(ui.dp(8), 0, ui.dp(8), 0);
         }
@@ -377,10 +401,11 @@ public final class V14Activity extends Activity {
         if (!lastGeneratedPath.isEmpty()) {
             final ImageView targetPreview = genPreviewView;
             final TextView targetHint = genEmptyHintView;
+            final long requestId = ++previewRequestId;
             TaskRuntime.decodeExecutor().submit(() -> {
                 Bitmap restored = decodePreviewBitmap(lastGeneratedPath, 1600, 1600);
                 if (restored != null) runOnUiThread(() -> {
-                    if (genPreviewView == targetPreview && genEmptyHintView == targetHint) {
+                    if (previewRequestId == requestId && genPreviewView == targetPreview && genEmptyHintView == targetHint) {
                         targetPreview.setImageBitmap(restored);
                         targetHint.setVisibility(View.GONE);
                     } else {
@@ -404,8 +429,11 @@ public final class V14Activity extends Activity {
             public void onTextChanged(CharSequence t, int start, int before, int count) {
                 suggestionsRow.removeAllViews();
                 String raw = t.toString();
-                int comma = raw.lastIndexOf(',');
-                String prefix = raw.substring(comma + 1).trim();
+                int cursor = Math.max(0, promptInput.getSelectionStart());
+                int previousComma = raw.lastIndexOf(',', Math.max(0, cursor - 1));
+                int nextCommaValue = raw.indexOf(',', cursor);
+                final int nextComma = nextCommaValue < 0 ? raw.length() : nextCommaValue;
+                String prefix = raw.substring(previousComma + 1, nextComma).trim();
                 if (prefix.length() < 2) return;
                 List<String> matches = prompts.suggestions(prefix);
                 for (int i = 0; i < Math.min(5, matches.size()); i++) {
@@ -413,8 +441,12 @@ public final class V14Activity extends Activity {
                     if (tag.equalsIgnoreCase(prefix)) continue;
                     Button choice = ui.button(tag);
                     choice.setOnClickListener(v -> {
-                        promptInput.setText(raw.substring(0, comma + 1) + (comma >= 0 ? " " : "") + tag + ", ");
-                        promptInput.setSelection(promptInput.length());
+                        String replacement = raw.substring(0, previousComma + 1)
+                                + (previousComma >= 0 ? " " : "") + tag + raw.substring(nextComma);
+                        promptInput.setText(replacement);
+                        int selection = Math.min(replacement.length(), previousComma + 1
+                                + (previousComma >= 0 ? 1 : 0) + tag.length());
+                        promptInput.setSelection(selection);
                     });
                     suggestionsRow.addView(choice);
                 }
