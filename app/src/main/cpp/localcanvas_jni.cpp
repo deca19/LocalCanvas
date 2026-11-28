@@ -298,6 +298,8 @@ Java_com_localcanvas_app_NativeEngine_nativeDglRun(JNIEnv* env, jclass, jstring 
     if (!sd_dgl_ctx_set_file_access_callback(g_dgl_ctx, dglFileAllowed, &policy)) {
         sd_tensor_free(input); setError("DGL_FILE_POLICY_FAILED"); return nullptr;
     }
+    g_progress.store(0);
+    sd_dgl_ctx_set_progress_callback(g_dgl_ctx, progressCallback, nullptr);
     sd_dgl_tensor_input_t named{"image", input};
     sd_dgl_result_t* result = nullptr;
     g_dgl_running.store(true);
@@ -305,6 +307,7 @@ Java_com_localcanvas_app_NativeEngine_nativeDglRun(JNIEnv* env, jclass, jstring 
     g_dgl_running.store(false);
     sd_tensor_free(input);
     if (status != SD_STATUS_OK || !result) {
+        sd_dgl_ctx_set_progress_callback(g_dgl_ctx, nullptr, nullptr);
         sd_dgl_ctx_set_file_access_callback(g_dgl_ctx, nullptr, nullptr);
         setError(sd_dgl_error());
         if (result) sd_dgl_result_free(result);
@@ -313,6 +316,7 @@ Java_com_localcanvas_app_NativeEngine_nativeDglRun(JNIEnv* env, jclass, jstring 
     const sd_tensor_t* image = sd_dgl_result_tensor(result, "image");
     jobject bitmap = tensorToBitmap(env, image, 0, 0);
     sd_dgl_result_free(result);
+    sd_dgl_ctx_set_progress_callback(g_dgl_ctx, nullptr, nullptr);
     sd_dgl_ctx_set_file_access_callback(g_dgl_ctx, nullptr, nullptr);
     return bitmap;
 #else
