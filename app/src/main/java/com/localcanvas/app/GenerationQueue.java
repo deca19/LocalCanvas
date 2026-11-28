@@ -243,6 +243,10 @@ public final class GenerationQueue {
                 }
                 Bitmap[] images;
                 if (w.job.ipAdapter != null && w.job.imageEncoder != null && ipaBmp != null) {
+                    if (w.job.controlNet != null || (w.job.loraPaths != null && w.job.loraPaths.length > 0)
+                            || w.job.hiresEnabled || initBmp != null) {
+                        throw new IOException("현재 IP-Adapter DGL 그래프는 ControlNet·LoRA·Hires.fix·Img2Img 조합을 지원하지 않습니다");
+                    }
                     String graph = DglIpAdapterGraph.build(w.job.model, w.job.imageEncoder, w.job.ipAdapter,
                             w.job.prompt, w.job.negative, w.job.width, w.job.height, w.job.steps,
                             w.job.cfg, w.job.seed, w.job.ipAdapterStrength);
