@@ -71,3 +71,5 @@ public final class ReferenceImageStore {
     private static float clamp(float v) { return Math.max(0f, Math.min(1f, v)); }
 }
 
+
+
