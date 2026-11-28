@@ -46,6 +46,13 @@
 - Actions run `46148836174` passed the real C++/JNI/Vulkan build for commit `0677db5e4130f22fc1e751ee4fd050228d3b5089`.
 - Latest Actions APK SHA-256: `49d9df66081b7ce4286589402c23fe90cb5378e0c7fb9c323835a201355905f5`.
 
+## V16.2 UI feedback pass (2026-11-28)
+
+- Applied the second image-studio review to the real Android source: 48dp advanced-settings target, dynamic expanded/collapsed accessibility description, FIT_CENTER preview, empty-preview guidance, user-facing generation errors with technical details retained in diagnostics, separated model card fields, explicit install/delete labels, and 8dp action spacing.
+- Local verification passed: `:app:compileDebugJavaWithJavac`, `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug`.
+- Local APK SHA-256: `CA3F1AACDF0E66A10F40CC55693ADDF079618E904FCE4E2FBE46E46DB17245D1`.
+- This is compile/package evidence only; no physical-device or runtime GPU validation was performed.
+
 ## Resume point
 
 1. Install the APK on a physical ARM64 device when available; physical-device inference and GPU execution remain unverified.
