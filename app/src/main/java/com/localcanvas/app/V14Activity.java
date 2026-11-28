@@ -148,6 +148,9 @@ public final class V14Activity extends Activity {
                     activeWebtoonProject = null;
                     activeWebtoonSceneIndex = -1;
                 }
+                if (firstSaved != null) {
+                    prefs.edit().putString("last_generated_path", firstSaved.getAbsolutePath()).apply();
+                }
                 final int saved = savedCount;
                 DiagnosticsCenter.log("GEN", "완료: " + saved + "장 (" + job.width + "x" + job.height + ")");
                 runOnUiThread(() -> {
@@ -355,6 +358,16 @@ public final class V14Activity extends Activity {
         genEmptyHintView = ui.text("아직 생성된 이미지가 없습니다. 프롬프트를 입력하고 생성을 시작하세요.", 12, ui.muted);
         genEmptyHintView.setGravity(android.view.Gravity.CENTER);
         form.addView(genEmptyHintView, ui.lp(-1, ui.dp(48)));
+        String lastGeneratedPath = prefs.getString("last_generated_path", "");
+        if (!lastGeneratedPath.isEmpty()) {
+            TaskRuntime.decodeExecutor().submit(() -> {
+                Bitmap restored = BitmapFactory.decodeFile(lastGeneratedPath);
+                if (restored != null) runOnUiThread(() -> {
+                    if (genPreviewView != null) genPreviewView.setImageBitmap(restored);
+                    if (genEmptyHintView != null) genEmptyHintView.setVisibility(View.GONE);
+                });
+            });
+        }
         promptInput = ui.input("프롬프트 (한글 또는 영어 태그)", prefs.getString("prompt", ""));
         negativeInput = ui.input("네거티브 프롬프트", prefs.getString("negative", "lowres, bad anatomy, blurry"));
         ui.field(form, "프롬프트", promptInput);
@@ -516,6 +529,10 @@ public final class V14Activity extends Activity {
         genStatusView = ui.text("대기 중", 13, ui.muted);
         if (generationDock != null) generationDock.addView(genStatusView, ui.lp(-1, -2));
         else form.addView(genStatusView);
+        if (generationQueue.currentJob() != null) {
+            genStatusView.setText("생성 작업 복원됨 · 대기 " + generationQueue.pendingCount() + "건");
+            mainHandler.post(progressPoller);
+        }
 
         cancelBtn = ui.button("현재 생성 중단 및 대기열 비우기");
         cancelBtn.setVisibility(generationQueue.currentJob() != null ? View.VISIBLE : View.GONE);
