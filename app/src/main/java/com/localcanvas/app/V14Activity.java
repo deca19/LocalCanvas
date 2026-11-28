@@ -1313,6 +1313,7 @@ public final class V14Activity extends Activity {
                 }
             }
             final File finalIpModel = ipModel != null ? ipModel.file : null;
+            final File finalEncoderFile = encoderModel != null ? encoderModel.file : null;
             final File finalIpReference = ipAdapterEnabled ? ipAdapterReferenceFile : null;
             File controlNetFile = null;
             if (ctrlBmp != null && ctrlType != null && !"none".equalsIgnoreCase(ctrlType)) {
@@ -1343,7 +1344,8 @@ public final class V14Activity extends Activity {
 
                 GenerationQueue.Job job = new GenerationQueue.Job(
                         jobUid, modelFile, vaeFile,
-                        finalControlNetFile, finalIpModel, loraPaths, loraWeights, finalPrompt, negPrompt,
+                        finalControlNetFile, finalIpModel, finalEncoderFile,
+                        loraPaths, loraWeights, finalPrompt, negPrompt,
                         w, h, s, cfg, seed, batch, clipSkip, perf.recommendedThreads,
                         jobSampler, jobScheduler,
                         useVulkan, cpuFallback, true, true, vaeTiling,
