@@ -148,17 +148,25 @@ public final class ProjectManager {
         for (Scene s : scenes) arr.put(s.toJson());
         File manifest = new File(project, "storyboard.json");
         File temp = new File(project, "storyboard.json.tmp");
+        File backup = new File(project, "storyboard.json.bak");
         try {
             JSONObject root = new JSONObject();
             root.put("schemaVersion", 1);
             root.put("scenes", arr);
             Files.write(temp.toPath(), root.toString(2).getBytes(StandardCharsets.UTF_8));
+            if (manifest.isFile()) Files.copy(manifest.toPath(), backup.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             try {
                 Files.move(temp.toPath(), manifest.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE,
                         java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             } catch (java.nio.file.AtomicMoveNotSupportedException e) {
                 Files.move(temp.toPath(), manifest.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }
+        } catch (IOException e) {
+            if (!manifest.isFile() && backup.isFile()) {
+                try { Files.copy(backup.toPath(), manifest.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+                catch (IOException ignored) {}
+            }
+            throw e;
         } catch (org.json.JSONException e) {
             throw new IOException("스토리보드 JSON 직렬화 실패", e);
         } finally {
@@ -172,6 +180,8 @@ public final class ProjectManager {
         if (scenes.isEmpty()) throw new IOException("내보낼 장면이 없습니다");
         int width = Math.max(400, Math.min(2160, targetWidth));
         int limit = Math.max(1024, Math.min(16384, maxSegmentHeight));
+        long budgetHeight = (32L * 1024L * 1024L) / Math.max(1L, width * 4L);
+        limit = Math.min(limit, (int) Math.max(1024L, budgetHeight));
         List<File> outputs = new ArrayList<>();
         List<Bitmap> panels = new ArrayList<>();
         List<Integer> gaps = new ArrayList<>();
