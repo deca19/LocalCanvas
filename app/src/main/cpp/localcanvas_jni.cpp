@@ -54,6 +54,9 @@ static sd_ctx_t* g_cached_ctx = nullptr;
 static std::string g_cached_key;
 static std::string g_runtime_devices;
 static std::once_flag g_runtime_init;
+static std::mutex g_dgl_mutex;
+static sd_dgl_ctx_t* g_dgl_ctx = nullptr;
+static std::atomic<bool> g_dgl_running{false};
 
 static void logCallback(enum sd_log_level_t level, const char* text, void*) {
     if (!text) return;
@@ -251,6 +254,60 @@ Java_com_localcanvas_app_NativeEngine_nativeDglCheck(JNIEnv* env, jclass, jstrin
     return env->NewStringUTF(message.c_str());
 #else
     return env->NewStringUTF("DGL_UNAVAILABLE: stable-diffusion.cpp is not linked");
+#endif
+}
+
+extern "C" JNIEXPORT jobject JNICALL
+Java_com_localcanvas_app_NativeEngine_nativeDglRun(JNIEnv* env, jclass, jstring jSource, jobject jInput) {
+#if LOCALCANVAS_HAS_SDCPP
+    std::string source = jstrToStd(env, jSource);
+    if (source.empty()) { setError("DGL_SOURCE_EMPTY"); return nullptr; }
+    if (!jInput) { setError("DGL_INPUT_REQUIRED"); return nullptr; }
+    if (sd_dgl_check(source.c_str(), true) != SD_STATUS_OK) {
+        setError(sd_dgl_error());
+        return nullptr;
+    }
+    sd_tensor_t* input = bitmapToRgbTensor(env, jInput);
+    if (!input) return nullptr;
+    std::lock_guard<std::mutex> lock(g_dgl_mutex);
+    if (!g_dgl_ctx) g_dgl_ctx = sd_dgl_ctx_create_once();
+    if (!g_dgl_ctx) { sd_tensor_free(input); setError("DGL_CONTEXT_CREATE_FAILED"); return nullptr; }
+    sd_dgl_tensor_input_t named{"image", input};
+    sd_dgl_result_t* result = nullptr;
+    g_dgl_running.store(true);
+    sd_status_t status = sd_dgl_run(g_dgl_ctx, source.c_str(), &named, 1, &result);
+    g_dgl_running.store(false);
+    sd_tensor_free(input);
+    if (status != SD_STATUS_OK || !result) {
+        setError(sd_dgl_error());
+        if (result) sd_dgl_result_free(result);
+        return nullptr;
+    }
+    const sd_tensor_t* image = sd_dgl_result_tensor(result, "image");
+    jobject bitmap = tensorToBitmap(env, image, 0, 0);
+    sd_dgl_result_free(result);
+    return bitmap;
+#else
+    setError("DGL_UNAVAILABLE: stable-diffusion.cpp is not linked");
+    return nullptr;
+#endif
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_localcanvas_app_NativeEngine_nativeDglCancel(JNIEnv*, jclass) {
+#if LOCALCANVAS_HAS_SDCPP
+    if (g_dgl_ctx) sd_dgl_ctx_cancel(g_dgl_ctx);
+#endif
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_localcanvas_app_NativeEngine_nativeDglRelease(JNIEnv*, jclass) {
+#if LOCALCANVAS_HAS_SDCPP
+    std::lock_guard<std::mutex> lock(g_dgl_mutex);
+    if (!g_dgl_running.load() && g_dgl_ctx) {
+        sd_dgl_ctx_free(g_dgl_ctx);
+        g_dgl_ctx = nullptr;
+    }
 #endif
 }
 
