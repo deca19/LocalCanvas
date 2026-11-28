@@ -413,18 +413,20 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
             failure = "failed to allocate image generation options";
         } else {
             sd_status_t st = SD_STATUS_OK;
-            if (st == SD_STATUS_OK) st = sd_opt_set_string(io, "prompt", prompt.c_str());
-            if (st == SD_STATUS_OK) st = sd_opt_set_string(io, "negative_prompt", negative.c_str());
-            if (st == SD_STATUS_OK) st = sd_opt_set_int(io, "width", width);
-            if (st == SD_STATUS_OK) st = sd_opt_set_int(io, "height", height);
-            if (st == SD_STATUS_OK) st = sd_opt_set_int(io, "seed", seed);
-            if (st == SD_STATUS_OK) st = sd_opt_set_int(io, "batch_count", batchCount);
-            if (st == SD_STATUS_OK && clipSkip >= 1) st = sd_opt_set_int(io, "clip_skip", clipSkip);
-            if (st == SD_STATUS_OK) st = sd_opt_set_int(io, "sample.steps", steps);
-            if (st == SD_STATUS_OK) st = sd_opt_set_float(io, "sample.guidance.txt_cfg", cfg);
-            if (st == SD_STATUS_OK && !sampler.empty()) st = sd_opt_set_string(io, "sample.method", sampler.c_str());
-            if (st == SD_STATUS_OK && !scheduler.empty()) st = sd_opt_set_string(io, "sample.scheduler", scheduler.c_str());
-            if (st == SD_STATUS_OK && vaeTiling) st = sd_opt_set_bool(io, "vae_tiling.enabled", true);
+            const char* failedOption = nullptr;
+#define LC_SET_OPTION(call, name) do { if (st == SD_STATUS_OK) { st = (call); if (st != SD_STATUS_OK) failedOption = (name); } } while (0)
+            LC_SET_OPTION(sd_opt_set_string(io, "prompt", prompt.c_str()), "prompt");
+            LC_SET_OPTION(sd_opt_set_string(io, "negative_prompt", negative.c_str()), "negative_prompt");
+            LC_SET_OPTION(sd_opt_set_int(io, "width", width), "width");
+            LC_SET_OPTION(sd_opt_set_int(io, "height", height), "height");
+            LC_SET_OPTION(sd_opt_set_int(io, "seed", seed), "seed");
+            LC_SET_OPTION(sd_opt_set_int(io, "batch_count", batchCount), "batch_count");
+            if (clipSkip >= 1) LC_SET_OPTION(sd_opt_set_int(io, "clip_skip", clipSkip), "clip_skip");
+            LC_SET_OPTION(sd_opt_set_int(io, "sample.steps", steps), "sample.steps");
+            LC_SET_OPTION(sd_opt_set_float(io, "sample.guidance.txt_cfg", cfg), "sample.guidance.txt_cfg");
+            if (!sampler.empty()) LC_SET_OPTION(sd_opt_set_string(io, "sample.method", sampler.c_str()), "sample.method");
+            if (!scheduler.empty()) LC_SET_OPTION(sd_opt_set_string(io, "sample.scheduler", scheduler.c_str()), "sample.scheduler");
+            if (vaeTiling) LC_SET_OPTION(sd_opt_set_bool(io, "vae_tiling.enabled", true), "vae_tiling.enabled");
 
             if (st == SD_STATUS_OK && !loraPaths.empty()) {
                 std::vector<sd_lora_t> loras;
@@ -432,52 +434,55 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
                 for (size_t i = 0; i < loraPaths.size(); ++i) {
                     loras.push_back(sd_lora_t{false, loraWeights[i], loraPaths[i].c_str()});
                 }
-                st = sd_opt_set_loras(io, "loras", loras.data(), loras.size());
+                LC_SET_OPTION(sd_opt_set_loras(io, "loras", loras.data(), loras.size()), "loras");
             }
 
             if (st == SD_STATUS_OK && jInitBitmap) {
                 initTensor = bitmapToRgbTensor(env, jInitBitmap);
                 if (!initTensor) st = SD_STATUS_INVALID_ARGUMENT;
                 else {
-                    st = sd_opt_set_tensor(io, "init_image", initTensor);
-                    if (st == SD_STATUS_OK) st = sd_opt_set_float(io, "strength", strength);
+                    LC_SET_OPTION(sd_opt_set_tensor(io, "init_image", initTensor), "init_image");
+                    LC_SET_OPTION(sd_opt_set_float(io, "strength", strength), "strength");
                 }
             }
             if (st == SD_STATUS_OK && jMaskBitmap) {
                 maskTensor = bitmapToRgbTensor(env, jMaskBitmap);
                 if (!maskTensor) st = SD_STATUS_INVALID_ARGUMENT;
-                else st = sd_opt_set_tensor(io, "mask_image", maskTensor);
+                else LC_SET_OPTION(sd_opt_set_tensor(io, "mask_image", maskTensor), "mask_image");
             }
             if (st == SD_STATUS_OK && jControlBitmap) {
                 controlTensor = bitmapToRgbTensor(env, jControlBitmap);
                 if (!controlTensor) st = SD_STATUS_INVALID_ARGUMENT;
                 else {
-                    st = sd_opt_set_tensor(io, "control_image", controlTensor);
-                    if (st == SD_STATUS_OK && !controlType.empty()) st = sd_opt_set_string(io, "control_type", controlType.c_str());
-                    if (st == SD_STATUS_OK) st = sd_opt_set_float(io, "control_strength", controlStrength);
+                    LC_SET_OPTION(sd_opt_set_tensor(io, "control_image", controlTensor), "control_image");
+                    if (!controlType.empty()) LC_SET_OPTION(sd_opt_set_string(io, "control_type", controlType.c_str()), "control_type");
+                    LC_SET_OPTION(sd_opt_set_float(io, "control_strength", controlStrength), "control_strength");
                 }
             }
             if (st == SD_STATUS_OK && jIpAdapterBitmap) {
                 ipAdapterTensor = bitmapToRgbTensor(env, jIpAdapterBitmap);
                 if (!ipAdapterTensor) st = SD_STATUS_INVALID_ARGUMENT;
                 else {
-                    st = sd_opt_set_tensor(io, "ip_adapter_image", ipAdapterTensor);
-                    if (st == SD_STATUS_OK) st = sd_opt_set_float(io, "ip_adapter_strength", ipAdapterStrength);
+                    LC_SET_OPTION(sd_opt_set_tensor(io, "ip_adapter_image", ipAdapterTensor), "ip_adapter_image");
+                    LC_SET_OPTION(sd_opt_set_float(io, "ip_adapter_strength", ipAdapterStrength), "ip_adapter_strength");
                 }
             }
             if (st == SD_STATUS_OK && hiresEnabled) {
-                st = sd_opt_set_bool(io, "hires.enabled", true);
-                if (st == SD_STATUS_OK) st = sd_opt_set_float(io, "hires.scale", hiresScale);
-                if (st == SD_STATUS_OK && hiresSteps > 0) st = sd_opt_set_int(io, "hires.steps", hiresSteps);
-                if (st == SD_STATUS_OK) st = sd_opt_set_float(io, "hires.denoising_strength", hiresDenoise);
-                if (st == SD_STATUS_OK && !hiresUpscaler.empty()) st = sd_opt_set_string(io, "hires.upscaler", hiresUpscaler.c_str());
+                LC_SET_OPTION(sd_opt_set_bool(io, "hires.enabled", true), "hires.enabled");
+                LC_SET_OPTION(sd_opt_set_float(io, "hires.scale", hiresScale), "hires.scale");
+                if (hiresSteps > 0) LC_SET_OPTION(sd_opt_set_int(io, "hires.steps", hiresSteps), "hires.steps");
+                LC_SET_OPTION(sd_opt_set_float(io, "hires.denoising_strength", hiresDenoise), "hires.denoising_strength");
+                if (!hiresUpscaler.empty()) LC_SET_OPTION(sd_opt_set_string(io, "hires.upscaler", hiresUpscaler.c_str()), "hires.upscaler");
             }
 
             if (st != SD_STATUS_OK) {
-                failure = engineError("failed to configure generation options");
+                failure = std::string("failed to configure option '") + (failedOption ? failedOption : "unknown") + "': " + engineError("unknown option or type/range mismatch");
+            } else if (g_cancel_requested.load()) {
+                failure = "generation cancelled";
             } else if (sd_generate_image(ctx, io, &result) != SD_STATUS_OK) {
                 failure = engineError("image generation failed");
             }
+#undef LC_SET_OPTION
         }
         sd_set_generation_progress_callback(ctx, nullptr, nullptr);
     }
