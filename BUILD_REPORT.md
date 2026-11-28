@@ -71,4 +71,10 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - APK: `app/build/outputs/apk/debug/app-debug.apk`
 - SHA-256: `CA3F1AACDF0E66A10F40CC55693ADDF079618E904FCE4E2FBE46E46DB17245D1`
 
+## Third UI pass APK
+
+- Result: PASS
+- APK: `app/build/outputs/apk/debug/app-debug.apk`
+- SHA-256: `0EC62FE9C7E53E1F7DE27DF7C9CEF0D55384EBCD1FD7DE34DD0CCE1055E892B2`
+
 
