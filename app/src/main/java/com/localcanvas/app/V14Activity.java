@@ -253,7 +253,14 @@ public final class V14Activity extends Activity {
         Button qBtn = ui.button("대기열(" + generationQueue.pendingCount() + ")");
         qBtn.setOnClickListener(v -> showQueueScreen());
         header.addView(qBtn, ui.lp(-2, ui.dp(44)));
+        if ("gen".equals(tabId)) {
+            Button quickGenerate = ui.accentButton("생성");
+            quickGenerate.setContentDescription("현재 설정으로 이미지 생성");
+            quickGenerate.setOnClickListener(v -> enqueueGeneration(null, null, null, "none", 0.75f, 0.8f));
+            header.addView(quickGenerate, ui.lp(-2, ui.dp(44)));
+        }
         Button setBtn = ui.button("⚙");
+        setBtn.setContentDescription("설정 열기");
         setBtn.setOnClickListener(v -> showSettings());
         header.addView(setBtn, ui.lp(ui.dp(46), ui.dp(44)));
         root.addView(header);
@@ -270,6 +277,9 @@ public final class V14Activity extends Activity {
         for (String[] t : tabs) {
             Button b = t[0].equals(tabId) ? ui.accentButton(t[1]) : ui.button(t[1]);
             b.setTextSize(11);
+            b.setAllCaps(false);
+            b.setPadding(0, 0, 0, 0);
+            b.setContentDescription(t[1] + " 화면");
             nav.addView(b, ui.lp(0, ui.dp(48), 1));
             b.setOnClickListener(v -> {
                 if ("home".equals(t[0])) showHome();
@@ -423,12 +433,24 @@ public final class V14Activity extends Activity {
         optRow.addView(seedInput, ui.lp(0, ui.dp(48), 1));
         ui.field(form, "Steps · CFG · Seed", optRow);
 
+        Button advancedToggle = ui.button("고급 설정 펼치기 ▸");
+        advancedToggle.setContentDescription("고급 생성 설정 펼치기 또는 접기");
+        LinearLayout advancedPanel = ui.col();
+        advancedPanel.setVisibility(View.GONE);
+        advancedToggle.setOnClickListener(v -> {
+            boolean open = advancedPanel.getVisibility() != View.VISIBLE;
+            advancedPanel.setVisibility(open ? View.VISIBLE : View.GONE);
+            advancedToggle.setText(open ? "고급 설정 접기 ▾" : "고급 설정 펼치기 ▸");
+        });
+        form.addView(advancedToggle, ui.lp(-1, ui.dp(42)));
+        form.addView(advancedPanel);
+
         batchInput = numericInput("Batch (1~8)", prefs.getString("batch", "1"));
         clipSkipInput = numericInput("CLIP Skip (1~12)", prefs.getString("clip_skip", "1"));
         LinearLayout advNumRow = ui.row();
         advNumRow.addView(batchInput, ui.lp(0, ui.dp(48), 1));
         advNumRow.addView(clipSkipInput, ui.lp(0, ui.dp(48), 1));
-        ui.field(form, "배치 수 · CLIP Skip", advNumRow);
+        ui.field(advancedPanel, "배치 수 · CLIP Skip", advNumRow);
 
         watch(widthInput, "width"); watch(heightInput, "height");
         watch(stepsInput, "steps"); watch(cfgInput, "cfg"); watch(seedInput, "seed");
@@ -443,14 +465,14 @@ public final class V14Activity extends Activity {
                 .setItems(SCHEDULERS, (d, w) -> { selectedScheduler = SCHEDULERS[w]; prefs.edit().putString("scheduler", selectedScheduler).apply(); schedBtn.setText("스케줄러: " + selectedScheduler); }).show());
         sampRow.addView(sampBtn, ui.lp(0, ui.dp(44), 1));
         sampRow.addView(schedBtn, ui.lp(0, ui.dp(44), 1));
-        form.addView(sampRow);
+        advancedPanel.addView(sampRow);
 
         CheckBox hiresCb = new CheckBox(this);
         hiresCb.setText("Hires.fix 2단계 고해상도 (1.5x)");
         hiresCb.setTextColor(ui.text);
         hiresCb.setChecked(prefs.getBoolean("hires", false));
         hiresCb.setOnCheckedChangeListener((b, c) -> prefs.edit().putBoolean("hires", c).apply());
-        form.addView(hiresCb);
+        advancedPanel.addView(hiresCb);
 
 
 
