@@ -28,6 +28,9 @@
 
 ## V19.0 incremental status
 
+- Native generation lifecycle guard: `IMPLEMENTED` / ARM64 native compilation verified; prevents stale busy state on validation/exception exits.
+- VAE tiling vs Direct Conv: `CORRECTED` / JNI no longer enables Direct Conv implicitly; runtime Vulkan behavior remains device-pending.
+
 - Cursor-based autocomplete: `IMPLEMENTED` / Java compile verified.
 - Installed model switching: `IMPLEMENTED` / Java compile verified.
 - Adaptive gallery 2/3/4 columns: `IMPLEMENTED` / Java compile verified.
