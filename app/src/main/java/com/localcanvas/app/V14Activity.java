@@ -894,9 +894,11 @@ public final class V14Activity extends Activity {
 
         for (ModelManager.Model m : models.list()) {
             LinearLayout box = ui.col();
+            List<String> dependencyIds = models.requiredDependencyIds(m.id);
+            String dependencyText = dependencyIds.isEmpty() ? "" : "\n의존성: " + String.join(", ", dependencyIds);
             box.addView(ui.text(m.name + "\n" + m.type.name() + " · " + m.architecture
                     + (m.expectedBytes > 0 ? " · ~" + (m.expectedBytes / 1024 / 1024) + " MB" : "")
-                    + "\n상태: " + (m.isInstalled() ? "설치 완료" : "미설치") + " · " + m.license, 13, ui.text));
+                    + "\n상태: " + (m.isInstalled() ? "설치 완료" : "미설치") + " · " + m.license + dependencyText, 13, ui.text));
             LinearLayout actions = ui.row();
             Button select = ui.button(m.id.equals(selectedModel) || m.id.equals(selectedVae) ? "✓ 선택됨" : "선택");
             select.setOnClickListener(v -> {
@@ -910,7 +912,16 @@ public final class V14Activity extends Activity {
             toggle.setOnClickListener(v -> {
                 if (m.isInstalled()) confirmRemove(m);
                 else if (m.downloadUrl == null) Toast.makeText(this, "검증된 자동 다운로드 파일이 없습니다. 라이선스와 모델 구조를 확인한 뒤 로컬 가져오기를 이용하세요.", Toast.LENGTH_LONG).show();
-                else showDownloadDialog(m.id, m.type, m.name, m.downloadUrl, m.sha256);
+                else {
+                    List<String> missing = new ArrayList<>();
+                    for (String dep : models.requiredDependencyIds(m.id)) {
+                        ModelManager.Model dependency = models.find(dep);
+                        if (dependency == null || !dependency.isInstalled()) missing.add(dep);
+                    }
+                    if (!missing.isEmpty()) {
+                        Toast.makeText(this, "필수 의존성을 먼저 설치하세요: " + String.join(", ", missing), Toast.LENGTH_LONG).show();
+                    } else showDownloadDialog(m.id, m.type, m.name, m.downloadUrl, m.sha256);
+                }
             });
             select.setEnabled(m.isInstalled());
             LinearLayout.LayoutParams selectParams = ui.lp(0, ui.dp(48), 1);
