@@ -254,11 +254,11 @@ public final class V14Activity extends Activity {
         header.addView(ui.text(title, 20, ui.text), ui.lp(0, ui.dp(54), 1));
         Button qBtn = ui.button("대기열(" + generationQueue.pendingCount() + ")");
         qBtn.setOnClickListener(v -> showQueueScreen());
-        header.addView(qBtn, ui.lp(-2, ui.dp(44)));
+        header.addView(qBtn, ui.lp(-2, ui.dp(48)));
         Button setBtn = ui.button("⚙");
         setBtn.setContentDescription("설정 열기");
         setBtn.setOnClickListener(v -> showSettings());
-        header.addView(setBtn, ui.lp(ui.dp(46), ui.dp(44)));
+        header.addView(setBtn, ui.lp(ui.dp(48), ui.dp(48)));
         root.addView(header);
 
         ScrollView scroll = new ScrollView(this);
@@ -267,6 +267,16 @@ public final class V14Activity extends Activity {
         content.setPadding(0, 0, 0, ui.dp(12));
         scroll.addView(content);
         root.addView(scroll, ui.lp(-1, 0, 1));
+
+        if ("gen".equals(tabId)) {
+            LinearLayout fixedActions = ui.col();
+            fixedActions.setPadding(ui.dp(8), ui.dp(6), ui.dp(8), ui.dp(6));
+            generateBtn = ui.accentButton("이미지 생성");
+            generateBtn.setContentDescription("현재 설정으로 이미지 생성 또는 대기열 추가");
+            generateBtn.setOnClickListener(v -> enqueueGeneration(null, null, null, "none", 0.75f, 0.8f));
+            fixedActions.addView(generateBtn, ui.lp(-1, ui.dp(52)));
+            root.addView(fixedActions, ui.lp(-1, -2));
+        }
 
         LinearLayout nav = ui.row();
         String[][] tabs = {{"home", "홈"}, {"gen", "생성"}, {"edit", "편집"}, {"store", "모델"}, {"studio", "스튜디오"}, {"gallery", "갤러리"}};
@@ -323,10 +333,12 @@ public final class V14Activity extends Activity {
         screen("gen", "이미지 생성");
         LinearLayout form = ui.col();
         boolean wideLayout = getResources().getConfiguration().screenWidthDp >= 600;
-        TextView modelSummary = ui.text("활성 모델\n" + selectedModel
+        ModelManager.Model activeModel = models.find(selectedModel);
+        String activeModelName = activeModel != null ? activeModel.name : selectedModel;
+        TextView modelSummary = ui.text("활성 모델\n" + activeModelName
                 + (selectedVae.isEmpty() ? "" : "\nVAE: " + selectedVae)
-                + "\n상태: " + (models.find(selectedModel) != null && models.find(selectedModel).isInstalled() ? "설치 완료" : "설치 필요"), 14, ui.text);
-        modelSummary.setContentDescription("활성 모델 " + selectedModel);
+                + "\n상태: " + (activeModel != null && activeModel.isInstalled() ? "설치 완료" : "설치 필요"), 14, ui.text);
+        modelSummary.setContentDescription("활성 모델 " + activeModelName);
         ui.card(form, modelSummary);
         if (wideLayout) {
             form.setPadding(ui.dp(8), 0, ui.dp(8), 0);
@@ -384,9 +396,9 @@ public final class V14Activity extends Activity {
         });
         Button presetBtn = ui.button("프리셋");
         presetBtn.setOnClickListener(v -> presetDialog());
-        pTools.addView(koBtn, ui.lp(0, ui.dp(44), 1));
-        pTools.addView(conflictBtn, ui.lp(0, ui.dp(44), 1));
-        pTools.addView(presetBtn, ui.lp(0, ui.dp(44), 1));
+        pTools.addView(koBtn, ui.lp(0, ui.dp(48), 1));
+        pTools.addView(conflictBtn, ui.lp(0, ui.dp(48), 1));
+        pTools.addView(presetBtn, ui.lp(0, ui.dp(48), 1));
         form.addView(pTools);
 
         LinearLayout cTools = ui.row();
@@ -500,10 +512,6 @@ public final class V14Activity extends Activity {
 
         genStatusView = ui.text("대기 중", 13, ui.muted);
         form.addView(genStatusView);
-
-        generateBtn = ui.accentButton("실제 이미지 생성 / 대기열 추가");
-        generateBtn.setOnClickListener(v -> enqueueGeneration(null, null, null, "none", 0.75f, 0.8f));
-        form.addView(generateBtn, ui.lp(-1, ui.dp(50)));
 
         cancelBtn = ui.button("현재 생성 중단 및 대기열 비우기");
         cancelBtn.setVisibility(generationQueue.currentJob() != null ? View.VISIBLE : View.GONE);
