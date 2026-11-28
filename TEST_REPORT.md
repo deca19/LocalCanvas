@@ -46,7 +46,7 @@
 ## 2026-11-28 UI feedback regression pass
 
 - `:app:compileDebugJavaWithJavac`: PASS
-- `:app:testDebugUnitTest`: PASS (24 tests)
+- `:app:testDebugUnitTest`: PASS (25 tests)
 - `:app:lintDebug`: PASS
 - `:app:assembleDebug`: PASS
 - APK SHA-256: `CA3F1AACDF0E66A10F40CC55693ADDF079618E904FCE4E2FBE46E46DB17245D1`
@@ -61,6 +61,7 @@
 - `:app:assembleDebug`: PASS
 - APK SHA-256: `E19EE9E84BC02BEBB431B709C8C74A67DDE4C851319E9A1FC6D3DFA81FB1CC3D`
 - Physical-device/Vulkan runtime generation: NOT RUN.
+- `ModelDependencyTest`: PASS — explicit IP-Adapter, Depth, OpenPose, and unknown-model dependency behavior.
 
 ## 2026-11-28 third UI pass
 
