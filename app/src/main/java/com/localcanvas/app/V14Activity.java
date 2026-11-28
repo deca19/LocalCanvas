@@ -357,6 +357,8 @@ public final class V14Activity extends Activity {
         screen("gen", "이미지 생성");
         LinearLayout form = ui.col();
         boolean wideLayout = getResources().getConfiguration().screenWidthDp >= 600;
+        LinearLayout previewColumn = form;
+        LinearLayout controlsColumn = form;
         ModelManager.Model activeModel = models.find(selectedModel);
         String activeModelName = activeModel != null ? activeModel.name : selectedModel;
         TextView modelSummary = ui.text("활성 모델\n" + activeModelName
@@ -386,17 +388,23 @@ public final class V14Activity extends Activity {
         form.addView(modelSelect, ui.lp(-1, ui.dp(48)));
         if (wideLayout) {
             form.setPadding(ui.dp(8), 0, ui.dp(8), 0);
+            LinearLayout workspace = ui.row();
+            previewColumn = ui.col();
+            controlsColumn = ui.col();
+            workspace.addView(previewColumn, ui.lp(0, -2, 1));
+            workspace.addView(controlsColumn, ui.lp(0, -2, 1));
+            form.addView(workspace, ui.lp(-1, -2));
         }
 
         genPreviewView = new ImageView(this);
         genPreviewView.setAdjustViewBounds(true);
         genPreviewView.setContentDescription("생성된 이미지 미리보기");
         genPreviewView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        form.addView(genPreviewView, ui.lp(-1, -2));
+        previewColumn.addView(genPreviewView, ui.lp(-1, -2));
         genPreviewView.setMinimumHeight(ui.dp(180));
         genEmptyHintView = ui.text("아직 생성된 이미지가 없습니다. 프롬프트를 입력하고 생성을 시작하세요.", 12, ui.muted);
         genEmptyHintView.setGravity(android.view.Gravity.CENTER);
-        form.addView(genEmptyHintView, ui.lp(-1, ui.dp(48)));
+        previewColumn.addView(genEmptyHintView, ui.lp(-1, ui.dp(48)));
         String lastGeneratedPath = prefs.getString("last_generated_path", "");
         if (!lastGeneratedPath.isEmpty()) {
             final ImageView targetPreview = genPreviewView;
@@ -416,14 +424,14 @@ public final class V14Activity extends Activity {
         }
         promptInput = ui.input("프롬프트 (한글 또는 영어 태그)", prefs.getString("prompt", ""));
         negativeInput = ui.input("네거티브 프롬프트", prefs.getString("negative", "lowres, bad anatomy, blurry"));
-        ui.field(form, "프롬프트", promptInput);
-        ui.field(form, "네거티브 프롬프트", negativeInput);
+        ui.field(controlsColumn, "프롬프트", promptInput);
+        ui.field(controlsColumn, "네거티브 프롬프트", negativeInput);
         watch(promptInput, "prompt");
         watch(negativeInput, "negative");
         final HorizontalScrollView suggestionsScroll = new HorizontalScrollView(this);
         final LinearLayout suggestionsRow = ui.row();
         suggestionsScroll.addView(suggestionsRow, ui.lp(-2, -2));
-        form.addView(suggestionsScroll, ui.lp(-1, -2));
+        controlsColumn.addView(suggestionsScroll, ui.lp(-1, -2));
         promptInput.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence t, int start, int count, int after) {}
             public void onTextChanged(CharSequence t, int start, int before, int count) {
@@ -469,7 +477,7 @@ public final class V14Activity extends Activity {
         pTools.addView(koBtn, ui.lp(0, ui.dp(48), 1));
         pTools.addView(conflictBtn, ui.lp(0, ui.dp(48), 1));
         pTools.addView(presetBtn, ui.lp(0, ui.dp(48), 1));
-        form.addView(pTools);
+        controlsColumn.addView(pTools);
 
         LinearLayout cTools = ui.row();
         Button charBtn = ui.button("캐릭터 삽입");
@@ -492,7 +500,7 @@ public final class V14Activity extends Activity {
             startActivityForResult(i, REQ_PICK_REFERENCE);
         });
         cTools.addView(referenceBtn, ui.lp(0, ui.dp(44), 1));
-        form.addView(cTools);
+        controlsColumn.addView(cTools);
 
         LinearLayout qualRow = ui.row();
         Button qFast = ui.button("빠름(12)");
@@ -504,7 +512,7 @@ public final class V14Activity extends Activity {
         qualRow.addView(qFast, ui.lp(0, ui.dp(40), 1));
         qualRow.addView(qBal, ui.lp(0, ui.dp(40), 1));
         qualRow.addView(qHigh, ui.lp(0, ui.dp(40), 1));
-        ui.field(form, "품질 프리셋", qualRow);
+        ui.field(controlsColumn, "품질 프리셋", qualRow);
 
         LinearLayout ratioRow = ui.row();
         String[][] ratios = {{"1:1", "512", "512"}, {"3:4", "576", "768"}, {"16:9", "768", "432"}, {"SDXL", "1024", "1024"}};
@@ -513,14 +521,14 @@ public final class V14Activity extends Activity {
             rb.setOnClickListener(v -> { widthInput.setText(r[1]); heightInput.setText(r[2]); });
             ratioRow.addView(rb, ui.lp(0, ui.dp(40), 1));
         }
-        ui.field(form, "비율 프리셋", ratioRow);
+        ui.field(controlsColumn, "비율 프리셋", ratioRow);
 
         widthInput = numericInput("가로 (64~2048)", prefs.getString("width", "512"));
         heightInput = numericInput("세로 (64~2048)", prefs.getString("height", "512"));
         LinearLayout dimRow = ui.row();
         dimRow.addView(widthInput, ui.lp(0, ui.dp(48), 1));
         dimRow.addView(heightInput, ui.lp(0, ui.dp(48), 1));
-        ui.field(form, "해상도 (8의 배수)", dimRow);
+        ui.field(controlsColumn, "해상도 (8의 배수)", dimRow);
 
         stepsInput = numericInput("Steps (1~200)", prefs.getString("steps", "20"));
         cfgInput = numericInput("CFG (1~30)", prefs.getString("cfg", "7.0"));
@@ -529,7 +537,7 @@ public final class V14Activity extends Activity {
         optRow.addView(stepsInput, ui.lp(0, ui.dp(48), 1));
         optRow.addView(cfgInput, ui.lp(0, ui.dp(48), 1));
         optRow.addView(seedInput, ui.lp(0, ui.dp(48), 1));
-        ui.field(form, "Steps · CFG · Seed", optRow);
+        ui.field(controlsColumn, "Steps · CFG · Seed", optRow);
 
         Button advancedToggle = ui.button("고급 설정 펼치기 ▸");
         advancedToggle.setContentDescription("고급 생성 설정 펼치기 또는 접기");
@@ -541,8 +549,8 @@ public final class V14Activity extends Activity {
             advancedToggle.setText(open ? "고급 설정 접기 ▾" : "고급 설정 펼치기 ▸");
             advancedToggle.setContentDescription(open ? "고급 생성 설정 접기" : "고급 생성 설정 펼치기");
         });
-        form.addView(advancedToggle, ui.lp(-1, ui.dp(48)));
-        form.addView(advancedPanel);
+        controlsColumn.addView(advancedToggle, ui.lp(-1, ui.dp(48)));
+        controlsColumn.addView(advancedPanel);
 
         batchInput = numericInput("Batch (1~8)", prefs.getString("batch", "1"));
         clipSkipInput = numericInput("CLIP Skip (1~12)", prefs.getString("clip_skip", "1"));
