@@ -19,6 +19,7 @@
 static std::mutex g_state_mutex;
 static std::atomic<bool> g_generating{false};
 static std::atomic<int> g_progress{0};
+static std::atomic<bool> g_cancel_requested{false};
 static std::string g_last_error;
 static std::string g_last_gen_info;
 static std::string g_active_backend = "none";
@@ -260,6 +261,7 @@ extern "C" JNIEXPORT void JNICALL
 Java_com_localcanvas_app_NativeEngine_nativeCancel(JNIEnv*, jclass) {
 #if LOCALCANVAS_HAS_SDCPP
     std::lock_guard<std::mutex> l(g_state_mutex);
+    if (g_generating.load()) g_cancel_requested.store(true);
     if (g_cached_ctx && g_generating.load()) {
         sd_cancel_generation(g_cached_ctx, SD_CANCEL_ALL);
     }
@@ -311,6 +313,7 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
         return nullptr;
     }
 
+    g_cancel_requested.store(false);
     std::string model = jstrToStd(env, jm);
     std::string vae = jstrToStd(env, jvae);
     std::string cn = jstrToStd(env, jcn);
@@ -345,6 +348,9 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
     std::string cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|" + desiredBackend
             + "|" + (flashAttn ? "1" : "0") + "|" + (enableMmap ? "1" : "0") + "|" + (vaeTiling ? "1" : "0");
 
+    std::string firstFailure;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+    bool computeFailed = false;
     sd_ctx_t* ctx = nullptr;
     sd_img_gen_opt_t* io = nullptr;
     sd_result_t* result = nullptr;
@@ -362,7 +368,7 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
         } else {
             freeCachedContextLocked();
             sd_status_t st = createContextForBackend(model, vae, cn, ipa, desiredBackend, threads, flashAttn, enableMmap, vaeTiling, &ctx);
-            if (st != SD_STATUS_OK && useVulkan && cpuFallback) {
+            if (st != SD_STATUS_OK && desiredBackend == "vulkan" && cpuFallback && !g_cancel_requested.load()) {
                 LOGI("Vulkan context creation failed (%s), falling back to CPU", engineError("").c_str());
                 desiredBackend = "cpu";
                 cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|cpu|"
@@ -454,7 +460,10 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
 
             if (st != SD_STATUS_OK) {
                 failure = engineError("failed to configure generation options");
+            } else if (g_cancel_requested.load()) {
+                failure = "generation cancelled";
             } else if (sd_generate_image(ctx, io, &result) != SD_STATUS_OK) {
+                computeFailed = true;
                 failure = engineError("image generation failed");
             }
         }
@@ -494,14 +503,29 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
     if (result) sd_result_free(result);
     if (io) sd_opt_free(io);
 
-    g_generating.store(false);
     if (!failure.empty()) {
+        LOGE("generation backend=%s: %s", desiredBackend.c_str(), failure.c_str());
+        { std::lock_guard<std::mutex> l(g_state_mutex); freeCachedContextLocked(); }
+        if (attempt == 0 && computeFailed && desiredBackend == "vulkan" && cpuFallback && !g_cancel_requested.load() && !env->ExceptionCheck()) {
+            firstFailure = failure;
+            desiredBackend = "cpu";
+            flashAttn = JNI_FALSE;
+            cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|cpu|0|" + (enableMmap ? "1" : "0") + "|" + (vaeTiling ? "1" : "0");
+            LOGI("Retrying once on CPU after Vulkan compute failure");
+            continue;
+        }
+        if (!firstFailure.empty()) failure = "Vulkan: " + firstFailure + "; CPU: " + failure;
+        g_generating.store(false);
         setError(failure.c_str());
         throwJava(env, "java/lang/IllegalStateException", failure);
         return nullptr;
     }
+    g_generating.store(false);
     setError("");
     return outputArray;
+    }
+    g_generating.store(false);
+    return nullptr;
 #endif
 }
 
