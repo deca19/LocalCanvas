@@ -91,10 +91,10 @@ public final class ModelManager {
                     "https://huggingface.co/stabilityai/sd-vae-ft-mse-original/resolve/main/vae-ft-mse-840000-ema-pruned.safetensors", null, AssetType.VAE),
             new Spec("sdxl-vae-fp16", "SDXL VAE fp16-fix", "SDXL VAE", "MIT", 335000000L,
                     "https://huggingface.co/madebyollin/sdxl-vae-fp16-fix/resolve/main/sdxl.vae.safetensors", null, AssetType.VAE)
-            ,new Spec("ip-adapter-sd15", "IP-Adapter SD1.5", "IP-Adapter/SD1.x", "Apache-2.0", 400000000L,
-                    "https://huggingface.co/h94/IP-Adapter/resolve/main/models/ip-adapter_sd15.bin", null, AssetType.IP_ADAPTER)
-            ,new Spec("clip-vit-h14", "CLIP ViT-H/14 image encoder", "SD1.x/IP-Adapter", "MIT", 1700000000L,
-                    "https://huggingface.co/openai/clip-vit-large-patch14/resolve/main/pytorch_model.bin", null, AssetType.IMAGE_ENCODER)
+            ,new Spec("ip-adapter-sd15", "IP-Adapter SD1.5", "IP-Adapter/SD1.x · DGL only", "Apache-2.0", 450000000L,
+                    "https://huggingface.co/h94/IP-Adapter/resolve/main/models/ip-adapter_sd15.safetensors", null, AssetType.IP_ADAPTER)
+            ,new Spec("clip-vision-h", "CLIP Vision H/14 image encoder", "SD1.x/IP-Adapter · DGL only", "Apache-2.0", 1700000000L,
+                    "https://huggingface.co/h94/IP-Adapter/resolve/main/models/image_encoder/model.safetensors", null, AssetType.IMAGE_ENCODER)
     );
 
     private final Context context;
