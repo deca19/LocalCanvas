@@ -83,6 +83,7 @@ public final class V14Activity extends Activity {
     private TextView genStatusView;
     private ProgressBar genProgressBar;
     private ImageView genPreviewView;
+    private TextView genEmptyHintView;
     private Button generateBtn, cancelBtn;
 
     // Edit screen state
@@ -151,6 +152,7 @@ public final class V14Activity extends Activity {
                 runOnUiThread(() -> {
                     if (images.length > 0) editCompareBitmap = images[0];
                     if (genPreviewView != null && images.length > 0) genPreviewView.setImageBitmap(images[0]);
+                    if (genEmptyHintView != null && images.length > 0) genEmptyHintView.setVisibility(View.GONE);
                     if (genStatusView != null) genStatusView.setText("완료 · " + saved + "장 갤러리 저장됨");
                     if (genProgressBar != null) genProgressBar.setVisibility(View.GONE);
                     if (generateBtn != null) generateBtn.setEnabled(true);
@@ -163,12 +165,12 @@ public final class V14Activity extends Activity {
         @Override public void onJobFailed(GenerationQueue.Job job, String message) {
             DiagnosticsCenter.log("GEN_ERR", message);
             runOnUiThread(() -> {
-                if (genStatusView != null) genStatusView.setText("이미지를 생성하지 못했습니다. 설정의 진단 리포트에서 오류 정보를 확인할 수 있습니다.");
+                if (genStatusView != null) genStatusView.setText(userFacingGenerationError(message));
                 if (genProgressBar != null) genProgressBar.setVisibility(View.GONE);
                 if (generateBtn != null) generateBtn.setEnabled(true);
                 if (cancelBtn != null) cancelBtn.setVisibility(View.GONE);
                 if (generationQueue.pendingCount() == 0) GenerationForegroundService.stop(V14Activity.this);
-                Toast.makeText(V14Activity.this, "이미지 생성 실패 · 진단 리포트 확인", Toast.LENGTH_LONG).show();
+                Toast.makeText(V14Activity.this, userFacingGenerationError(message), Toast.LENGTH_LONG).show();
             });
         }
     };
@@ -299,6 +301,14 @@ public final class V14Activity extends Activity {
         return NativeEngine.isNativeLibraryLoaded() && NativeEngine.nativeIsAvailable();
     }
 
+    private String userFacingGenerationError(String technicalMessage) {
+        String hint = DiagnosticsCenter.errorHint(technicalMessage);
+        if (technicalMessage == null || technicalMessage.trim().isEmpty()) {
+            return "이미지를 생성하지 못했습니다. 진단 리포트에서 오류 정보를 확인하세요.";
+        }
+        return "이미지를 생성하지 못했습니다.\n" + hint;
+    }
+
     private void showHome() {
         screen("home", "LocalCanvas V16.0");
         PerformanceMonitor.Snapshot perf = PerformanceMonitor.capture(this);
@@ -322,10 +332,13 @@ public final class V14Activity extends Activity {
 
         genPreviewView = new ImageView(this);
         genPreviewView.setAdjustViewBounds(true);
-        genPreviewView.setScaleType(ImageView.ScaleType.FIT_CENTER);
         genPreviewView.setContentDescription("생성된 이미지 미리보기");
+        genPreviewView.setScaleType(ImageView.ScaleType.FIT_CENTER);
         form.addView(genPreviewView, ui.lp(-1, -2));
         genPreviewView.setMinimumHeight(ui.dp(180));
+        genEmptyHintView = ui.text("아직 생성된 이미지가 없습니다. 프롬프트를 입력하고 생성을 시작하세요.", 12, ui.muted);
+        genEmptyHintView.setGravity(android.view.Gravity.CENTER);
+        form.addView(genEmptyHintView, ui.lp(-1, ui.dp(48)));
         promptInput = ui.input("프롬프트 (한글 또는 영어 태그)", prefs.getString("prompt", ""));
         negativeInput = ui.input("네거티브 프롬프트", prefs.getString("negative", "lowres, bad anatomy, blurry"));
         ui.field(form, "프롬프트", promptInput);
@@ -435,16 +448,16 @@ public final class V14Activity extends Activity {
         ui.field(form, "Steps · CFG · Seed", optRow);
 
         Button advancedToggle = ui.button("고급 설정 펼치기 ▸");
-        advancedToggle.setContentDescription("고급 생성 설정 펼치기, 현재 접힘");
+        advancedToggle.setContentDescription("고급 생성 설정 펼치기 또는 접기");
         LinearLayout advancedPanel = ui.col();
         advancedPanel.setVisibility(View.GONE);
         advancedToggle.setOnClickListener(v -> {
             boolean open = advancedPanel.getVisibility() != View.VISIBLE;
             advancedPanel.setVisibility(open ? View.VISIBLE : View.GONE);
             advancedToggle.setText(open ? "고급 설정 접기 ▾" : "고급 설정 펼치기 ▸");
-            advancedToggle.setContentDescription(open ? "고급 생성 설정 접기, 현재 펼침" : "고급 생성 설정 펼치기, 현재 접힘");
+            advancedToggle.setContentDescription(open ? "고급 생성 설정 접기" : "고급 생성 설정 펼치기");
         });
-        form.addView(advancedToggle, ui.lp(-1, -2));
+        form.addView(advancedToggle, ui.lp(-1, ui.dp(48)));
         form.addView(advancedPanel);
 
         batchInput = numericInput("Batch (1~8)", prefs.getString("batch", "1"));
@@ -670,15 +683,12 @@ public final class V14Activity extends Activity {
     private void showModelStore() {
         screen("store", "모델 스토어 · LoRA");
         LinearLayout tabs = ui.row();
-        String[][] modes = {{"local", "설치/기본"}, {"hf", "HF"}, {"civitai", "Civitai"}, {"lora", "LoRA"}};
+        String[][] modes = {{"local", "설치/기본"}, {"hf", "HuggingFace"}, {"civitai", "Civitai(SFW)"}, {"lora", "LoRA"}};
         for (String[] m : modes) {
             Button b = m[0].equals(storeFilter) ? ui.accentButton(m[1]) : ui.button(m[1]);
             b.setTextSize(11);
             b.setOnClickListener(v -> { storeFilter = m[0]; showModelStore(); });
-            b.setContentDescription("hf".equals(m[0]) ? "Hugging Face 모델" : "civitai".equals(m[0]) ? "Civitai 안전 모델" : m[1]);
-            LinearLayout.LayoutParams tabParams = ui.lp(0, -2, 1);
-            if (tabs.getChildCount() > 0) tabParams.setMarginStart(ui.dp(6));
-            tabs.addView(b, tabParams);
+            tabs.addView(b, ui.lp(0, ui.dp(40), 1));
         }
         ui.card(content, tabs);
 
@@ -706,11 +716,13 @@ public final class V14Activity extends Activity {
 
             for (ModelStoreRepository.StoreItem item : lastStoreResults) {
                 LinearLayout card = ui.col();
-                card.addView(ui.text(item.name + "\n" + item.source + " · " + item.architecture + " · " + item.kind
-                        + "\n예상 RAM: " + (item.estimatedRamBytes / 1024 / 1024) + " MB · " + item.license, 13, ui.text));
+                card.addView(ui.text(item.name, 15, ui.text));
+                card.addView(ui.text("유형: " + item.kind + " · 아키텍처: " + item.architecture, 12, ui.muted));
+                card.addView(ui.text("예상 RAM: " + (item.estimatedRamBytes / 1024 / 1024) + " MB", 12, ui.muted));
+                card.addView(ui.text("라이선스: " + item.license, 12, ui.muted));
                 ModelManager.AssetType asset = "Checkpoint".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.CHECKPOINT : "VAE".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.VAE : "ControlNet".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.CONTROLNET : "IP-Adapter".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.IP_ADAPTER : "Preprocessor".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.PREPROCESSOR : null;
                 if (asset != null && item.downloadUrl != null && item.downloadUrl.startsWith("https://")) {
-                    Button dl = ui.button("다운로드 (ON)");
+                    Button dl = ui.button("설치");
                     dl.setOnClickListener(v -> showDownloadDialog(item.id, asset, item.name, item.downloadUrl, null));
                     card.addView(dl);
                 } else {
@@ -760,12 +772,14 @@ public final class V14Activity extends Activity {
                 box.addView(ui.text(e.name + " [" + e.category + " · " + e.architecture + "]\n트리거: " + e.triggerWords
                         + "\n강도: " + String.format(Locale.US, "%.2f", e.weight), 13, ui.text));
                 LinearLayout row = ui.row();
-                Button toggle = e.enabled ? ui.accentButton("ON") : ui.button("OFF");
+                Button toggle = e.enabled ? ui.accentButton("활성") : ui.button("비활성");
                 toggle.setOnClickListener(v -> { loras.updateState(e.id, !e.enabled, e.weight, e.favorite); showModelStore(); });
                 Button del = ui.button("삭제");
                 del.setOnClickListener(v -> { loras.delete(e.id); showModelStore(); });
-                row.addView(toggle, ui.lp(0, ui.dp(42), 1));
-                row.addView(del, ui.lp(0, ui.dp(42), 1));
+                row.addView(toggle, ui.lp(0, ui.dp(48), 1));
+                LinearLayout.LayoutParams delParams = ui.lp(0, ui.dp(48), 1);
+                delParams.setMargins(ui.dp(8), 0, 0, 0);
+                row.addView(del, delParams);
                 box.addView(row);
                 SeekBar weightBar = new SeekBar(this);
                 weightBar.setMax(400);
@@ -785,31 +799,29 @@ public final class V14Activity extends Activity {
 
         for (ModelManager.Model m : models.list()) {
             LinearLayout box = ui.col();
-            box.addView(ui.text(m.name, 16, ui.text));
-            box.addView(ui.text(m.type.name() + " · " + m.architecture + (m.expectedBytes > 0 ? " · 약 " + (m.expectedBytes / 1024 / 1024) + " MB" : ""), 12, ui.muted));
-            box.addView(ui.text(m.isInstalled() ? "설치 완료" : "미설치", 12, m.isInstalled() ? ui.good : ui.muted));
-            box.addView(ui.text(m.license, 11, ui.muted));
+            box.addView(ui.text(m.name + "\n" + m.type.name() + " · " + m.architecture
+                    + (m.expectedBytes > 0 ? " · ~" + (m.expectedBytes / 1024 / 1024) + " MB" : "")
+                    + "\n상태: " + (m.isInstalled() ? "설치 완료" : "미설치") + " · " + m.license, 13, ui.text));
             LinearLayout actions = ui.row();
             Button select = ui.button(m.id.equals(selectedModel) || m.id.equals(selectedVae) ? "✓ 선택됨" : "선택");
             select.setOnClickListener(v -> {
-                if (!m.isInstalled()) { Toast.makeText(this, "먼저 ON으로 설치하세요.", Toast.LENGTH_SHORT).show(); return; }
+                if (!m.isInstalled()) { Toast.makeText(this, "먼저 설치를 완료하세요.", Toast.LENGTH_SHORT).show(); return; }
                 if (m.type != ModelManager.AssetType.CHECKPOINT && m.type != ModelManager.AssetType.VAE) { Toast.makeText(this, "편집 화면에서 사용하는 보조 모델입니다.", Toast.LENGTH_SHORT).show(); return; }
                 if (m.type == ModelManager.AssetType.VAE) { selectedVae = m.id; prefs.edit().putString("vae", selectedVae).apply(); }
                 else { selectedModel = m.id; prefs.edit().putString("model", selectedModel).apply(); }
                 showModelStore();
             });
-            Button toggle = m.isInstalled() ? ui.button("OFF") : ui.accentButton("ON");
+            Button toggle = m.isInstalled() ? ui.button("삭제") : ui.accentButton("설치");
             toggle.setOnClickListener(v -> {
                 if (m.isInstalled()) confirmRemove(m);
                 else if (m.downloadUrl == null) Toast.makeText(this, "검증된 자동 다운로드 파일이 없습니다. 라이선스와 모델 구조를 확인한 뒤 로컬 가져오기를 이용하세요.", Toast.LENGTH_LONG).show();
                 else showDownloadDialog(m.id, m.type, m.name, m.downloadUrl, m.sha256);
             });
-            select.setEnabled(m.isInstalled() && (m.type == ModelManager.AssetType.CHECKPOINT || m.type == ModelManager.AssetType.VAE));
-            toggle.setText(m.isInstalled() ? "삭제" : "설치");
-            toggle.setContentDescription(m.name + (m.isInstalled() ? " 삭제" : " 설치"));
-            actions.addView(select, ui.lp(0, -2, 1));
-            LinearLayout.LayoutParams toggleParams = ui.lp(ui.dp(88), -2);
-            toggleParams.setMarginStart(ui.dp(8));
+            select.setEnabled(m.isInstalled());
+            LinearLayout.LayoutParams selectParams = ui.lp(0, ui.dp(48), 1);
+            LinearLayout.LayoutParams toggleParams = ui.lp(ui.dp(76), ui.dp(48));
+            toggleParams.setMargins(ui.dp(8), 0, 0, 0);
+            actions.addView(select, selectParams);
             actions.addView(toggle, toggleParams);
             box.addView(actions);
             ui.card(content, box);
