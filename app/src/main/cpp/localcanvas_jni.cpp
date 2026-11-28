@@ -18,20 +18,15 @@
 
 static std::mutex g_state_mutex;
 static std::atomic<bool> g_generating{false};
-static std::atomic<int> g_progress{0};
 static std::atomic<bool> g_cancel_requested{false};
+static std::atomic<int> g_progress{0};
 static std::string g_last_error;
 static std::string g_last_gen_info;
 static std::string g_active_backend = "none";
 static constexpr const char* kEngineCommit = "dee497f4df67786a24a30b46176ebc188f247192";
 
-// Every path after the single-generation gate must release it, including
-// validation failures and Java exceptions.  Without this guard an empty
-// prompt could permanently strand the queue in "already running" state.
 struct GenerationGuard {
-    ~GenerationGuard() {
-        g_generating.store(false);
-    }
+    ~GenerationGuard() { g_generating.store(false); }
 };
 
 static void setError(const char* text) {
@@ -323,27 +318,28 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
     }
     GenerationGuard generationGuard;
 
-    g_cancel_requested.store(false);
     {
         std::lock_guard<std::mutex> l(g_state_mutex);
         g_last_error.clear();
         g_last_gen_info.clear();
     }
+
+    g_cancel_requested.store(false);
     std::string model = jstrToStd(env, jm);
     std::string vae = jstrToStd(env, jvae);
     std::string cn = jstrToStd(env, jcn);
     std::string ipa = jstrToStd(env, jipa);
     std::string prompt = jstrToStd(env, jp);
     std::string negative = jstrToStd(env, jn);
+    std::string sampler = jstrToStd(env, jsampler);
+    std::string scheduler = jstrToStd(env, jscheduler);
+    std::string hiresUpscaler = jstrToStd(env, jhiresUpscaler);
+    std::string controlType = jstrToStd(env, jControlType);
     if (prompt.empty()) {
         setError("prompt is empty; CLIP prompt encoding was not attempted");
         throwJava(env, "java/lang/IllegalArgumentException", "prompt must not be empty");
         return nullptr;
     }
-    std::string sampler = jstrToStd(env, jsampler);
-    std::string scheduler = jstrToStd(env, jscheduler);
-    std::string hiresUpscaler = jstrToStd(env, jhiresUpscaler);
-    std::string controlType = jstrToStd(env, jControlType);
 
     std::vector<std::string> loraPaths;
     std::vector<float> loraWeights;
@@ -365,17 +361,12 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
     }
 
     std::string desiredBackend = useVulkan ? "vulkan" : "cpu";
-    // VAE tiling and direct convolution are independent engine options.
-    // The JNI surface exposes only the former, so never silently enable the
-    // latter: doing so made VAE tiling requests opt into an unrelated,
-    // backend-sensitive optimization and obscured Vulkan failures.
-    bool directConv = false;
+    // VAE tiling is an image option, not a request to enable Direct Conv.
+    // Keep the context key independent from that unrelated optimization.
+    const bool directConv = false;
     std::string cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|" + desiredBackend
-            + "|" + (flashAttn ? "1" : "0") + "|" + (enableMmap ? "1" : "0") + "|" + (directConv ? "1" : "0");
+            + "|" + (flashAttn ? "1" : "0") + "|" + (enableMmap ? "1" : "0") + "|0";
 
-    std::string firstFailure;
-    for (int attempt = 0; attempt < 3; ++attempt) {
-    bool computeFailed = false;
     sd_ctx_t* ctx = nullptr;
     sd_img_gen_opt_t* io = nullptr;
     sd_result_t* result = nullptr;
@@ -393,13 +384,10 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
         } else {
             freeCachedContextLocked();
             sd_status_t st = createContextForBackend(model, vae, cn, ipa, desiredBackend, threads, flashAttn, enableMmap, directConv, &ctx);
-            if (st != SD_STATUS_OK && desiredBackend == "vulkan" && cpuFallback && !g_cancel_requested.load()) {
+            if (st != SD_STATUS_OK && useVulkan && cpuFallback) {
                 LOGI("Vulkan context creation failed (%s), falling back to CPU", engineError("").c_str());
                 desiredBackend = "cpu";
-                flashAttn = JNI_FALSE;
-                directConv = false;
-                cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|cpu|0|"
-                        + (enableMmap ? "1" : "0") + "|0";
+                cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|cpu|0|" + (enableMmap ? "1" : "0") + "|0";
                 st = createContextForBackend(model, vae, cn, ipa, "cpu", threads, false, enableMmap, false, &ctx);
             }
             if (st != SD_STATUS_OK || !ctx) {
@@ -486,12 +474,8 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
             }
 
             if (st != SD_STATUS_OK) {
-                failure = std::string("prompt/CLIP or generation option setup failed: ")
-                        + engineError("unknown option or tensor configuration error");
-            } else if (g_cancel_requested.load()) {
-                failure = "generation cancelled";
+                failure = engineError("failed to configure generation options");
             } else if (sd_generate_image(ctx, io, &result) != SD_STATUS_OK) {
-                computeFailed = true;
                 failure = engineError("image generation failed");
             }
         }
@@ -532,38 +516,12 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
     if (io) sd_opt_free(io);
 
     if (!failure.empty()) {
-        LOGE("generation backend=%s: %s", desiredBackend.c_str(), failure.c_str());
-        { std::lock_guard<std::mutex> l(g_state_mutex); freeCachedContextLocked(); }
-        if (attempt == 0 && computeFailed && desiredBackend == "vulkan" && cpuFallback && !g_cancel_requested.load() && !env->ExceptionCheck()) {
-            firstFailure = failure;
-            desiredBackend = "cpu";
-            flashAttn = JNI_FALSE;
-            directConv = false;
-            cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|cpu|0|" + (enableMmap ? "1" : "0") + "|0";
-            LOGI("Retrying once on CPU after Vulkan compute failure");
-            continue;
-        }
-        if (attempt < 2 && desiredBackend == "cpu" && (flashAttn || directConv)
-                && !g_cancel_requested.load() && !env->ExceptionCheck()) {
-            firstFailure = failure;
-            flashAttn = JNI_FALSE;
-            directConv = false;
-            cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|cpu|0|" + (enableMmap ? "1" : "0") + "|0";
-            LOGI("Retrying once on safe CPU settings after attention/direct-conv failure");
-            continue;
-        }
-        if (!firstFailure.empty()) failure = "Vulkan: " + firstFailure + "; CPU: " + failure;
-        g_generating.store(false);
         setError(failure.c_str());
         throwJava(env, "java/lang/IllegalStateException", failure);
         return nullptr;
     }
-    g_generating.store(false);
     setError("");
     return outputArray;
-    }
-    g_generating.store(false);
-    return nullptr;
 #endif
 }
 
