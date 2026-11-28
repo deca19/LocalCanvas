@@ -24,6 +24,8 @@ public final class NativeEngine {
     public static native boolean nativeIsAvailable();
     public static native String nativeRuntimeStatus();
     public static native String nativeBackendStatus();
+    /** Validates DGL syntax/types without loading models or executing inference. */
+    public static native String nativeDglCheck(String source);
     public static native String nativeLastError();
     public static native String nativeLastGenInfo();
     public static native boolean nativeIsGenerating();
@@ -56,3 +58,4 @@ public final class NativeEngine {
     public static native Bitmap nativePreprocessCanny(
             Bitmap inputBitmap, float highThreshold, float lowThreshold, float weak, float strong);
 }
+
