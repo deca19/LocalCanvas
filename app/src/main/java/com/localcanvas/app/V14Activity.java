@@ -255,12 +255,6 @@ public final class V14Activity extends Activity {
         Button qBtn = ui.button("대기열(" + generationQueue.pendingCount() + ")");
         qBtn.setOnClickListener(v -> showQueueScreen());
         header.addView(qBtn, ui.lp(-2, ui.dp(44)));
-        if ("gen".equals(tabId)) {
-            Button quickGenerate = ui.accentButton("생성");
-            quickGenerate.setContentDescription("현재 설정으로 이미지 생성");
-            quickGenerate.setOnClickListener(v -> enqueueGeneration(null, null, null, "none", 0.75f, 0.8f));
-            header.addView(quickGenerate, ui.lp(-2, ui.dp(44)));
-        }
         Button setBtn = ui.button("⚙");
         setBtn.setContentDescription("설정 열기");
         setBtn.setOnClickListener(v -> showSettings());
@@ -328,7 +322,15 @@ public final class V14Activity extends Activity {
     private void showGenerate() {
         screen("gen", "이미지 생성");
         LinearLayout form = ui.col();
-        form.addView(ui.text("모델: " + selectedModel + (selectedVae.isEmpty() ? "" : " · VAE: " + selectedVae), 14, ui.text));
+        boolean wideLayout = getResources().getConfiguration().screenWidthDp >= 600;
+        TextView modelSummary = ui.text("활성 모델\n" + selectedModel
+                + (selectedVae.isEmpty() ? "" : "\nVAE: " + selectedVae)
+                + "\n상태: " + (models.find(selectedModel) != null && models.find(selectedModel).isInstalled() ? "설치 완료" : "설치 필요"), 14, ui.text);
+        modelSummary.setContentDescription("활성 모델 " + selectedModel);
+        ui.card(form, modelSummary);
+        if (wideLayout) {
+            form.setPadding(ui.dp(8), 0, ui.dp(8), 0);
+        }
 
         genPreviewView = new ImageView(this);
         genPreviewView.setAdjustViewBounds(true);
@@ -478,8 +480,8 @@ public final class V14Activity extends Activity {
         Button schedBtn = ui.button("스케줄러: " + selectedScheduler);
         schedBtn.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("스케줄러 선택")
                 .setItems(SCHEDULERS, (d, w) -> { selectedScheduler = SCHEDULERS[w]; prefs.edit().putString("scheduler", selectedScheduler).apply(); schedBtn.setText("스케줄러: " + selectedScheduler); }).show());
-        sampRow.addView(sampBtn, ui.lp(0, ui.dp(44), 1));
-        sampRow.addView(schedBtn, ui.lp(0, ui.dp(44), 1));
+        sampRow.addView(sampBtn, ui.lp(0, ui.dp(48), 1));
+        sampRow.addView(schedBtn, ui.lp(0, ui.dp(48), 1));
         advancedPanel.addView(sampRow);
 
         CheckBox hiresCb = new CheckBox(this);
