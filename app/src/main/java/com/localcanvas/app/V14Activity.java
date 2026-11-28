@@ -18,6 +18,8 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.GridLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -393,8 +395,10 @@ public final class V14Activity extends Activity {
         ui.field(form, "네거티브 프롬프트", negativeInput);
         watch(promptInput, "prompt");
         watch(negativeInput, "negative");
-        final LinearLayout suggestionsRow = ui.col();
-        form.addView(suggestionsRow);
+        final HorizontalScrollView suggestionsScroll = new HorizontalScrollView(this);
+        final LinearLayout suggestionsRow = ui.row();
+        suggestionsScroll.addView(suggestionsRow, ui.lp(-2, -2));
+        form.addView(suggestionsScroll, ui.lp(-1, -2));
         promptInput.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence t, int start, int count, int after) {}
             public void onTextChanged(CharSequence t, int start, int before, int count) {
@@ -1112,14 +1116,22 @@ public final class V14Activity extends Activity {
         top.addView(favBtn, ui.lp(ui.dp(48), ui.dp(46)));
         ui.card(content, top);
 
-        List<GalleryRepository.GalleryItem> items = galleryRepo.listPaged(prefs.getString("gal_q", ""), galleryFavoritesOnly, galleryPage * 12, 12);
+        int columns = getResources().getConfiguration().screenWidthDp >= 840 ? 4
+                : getResources().getConfiguration().screenWidthDp >= 600 ? 3 : 2;
+        int pageSize = columns * 6;
+        List<GalleryRepository.GalleryItem> items = galleryRepo.listPaged(prefs.getString("gal_q", ""), galleryFavoritesOnly, galleryPage * pageSize, pageSize);
         if (items.isEmpty()) {
             ui.card(content, ui.text("표시할 이미지가 없습니다.", 14, ui.muted));
             if (galleryPage > 0) { Button back = ui.button("이전 페이지"); back.setOnClickListener(v -> { galleryPage--; showGallery(); }); ui.card(content, back); }
             return;
         }
+        GridLayout galleryGrid = new GridLayout(this);
+        galleryGrid.setColumnCount(columns);
+        int cellWidth = Math.max(ui.dp(120), getResources().getDisplayMetrics().widthPixels / columns - ui.dp(24));
         for (GalleryRepository.GalleryItem item : items) {
             LinearLayout card = ui.col();
+            card.setBackgroundColor(ui.surface);
+            card.setPadding(ui.dp(6), ui.dp(6), ui.dp(6), ui.dp(6));
             ImageView thumb = new ImageView(this);
             thumb.setAdjustViewBounds(true);
             thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -1132,14 +1144,18 @@ public final class V14Activity extends Activity {
 
             card.addView(ui.text(new Date(item.file.lastModified()) + " · " + (item.file.length() / 1024) + " KB"
                     + (item.favorite ? " ★" : "") + (item.tags.isEmpty() ? "" : " · #" + item.tags), 12, ui.muted));
-            ui.card(content, card);
+            GridLayout.LayoutParams cell = new GridLayout.LayoutParams();
+            cell.width = cellWidth;
+            cell.setMargins(ui.dp(4), ui.dp(4), ui.dp(4), ui.dp(4));
+            galleryGrid.addView(card, cell);
         }
+        ui.card(content, galleryGrid);
         Button previousPage = ui.button("이전 페이지");
         previousPage.setEnabled(galleryPage > 0);
         previousPage.setOnClickListener(v -> { galleryPage--; showGallery(); });
         ui.card(content, previousPage);
         Button nextPage = ui.button("다음 페이지");
-        nextPage.setEnabled(items.size() == 12);
+        nextPage.setEnabled(items.size() == pageSize);
         nextPage.setOnClickListener(v -> { galleryPage++; showGallery(); });
         ui.card(content, nextPage);
     }
@@ -1157,9 +1173,9 @@ public final class V14Activity extends Activity {
         Button reuseBtn = ui.button("설정 복사/재생성");
         Button shareBtn = ui.button("공유");
         Button delBtn = ui.button("삭제");
-        row.addView(reuseBtn, ui.lp(0, ui.dp(42), 1));
-        row.addView(shareBtn, ui.lp(0, ui.dp(42), 1));
-        row.addView(delBtn, ui.lp(0, ui.dp(42), 1));
+        row.addView(reuseBtn, ui.lp(0, ui.dp(48), 1));
+        row.addView(shareBtn, ui.lp(0, ui.dp(48), 1));
+        row.addView(delBtn, ui.lp(0, ui.dp(48), 1));
         box.addView(row);
 
         AlertDialog dlg = new AlertDialog.Builder(this).setTitle(item.file.getName()).setView(box)
