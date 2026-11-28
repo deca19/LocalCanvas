@@ -58,6 +58,21 @@ static std::mutex g_dgl_mutex;
 static sd_dgl_ctx_t* g_dgl_ctx = nullptr;
 static std::atomic<bool> g_dgl_running{false};
 
+struct DglFilePolicy {
+    std::string root;
+};
+
+static bool dglFileAllowed(const char* path, sd_dgl_file_access_t, void* userdata) {
+    if (!path || !userdata) return false;
+    const auto* policy = static_cast<const DglFilePolicy*>(userdata);
+    std::string root = policy->root;
+    while (root.size() > 1 && (root.back() == '/' || root.back() == '\\')) root.pop_back();
+    std::string candidate(path);
+    if (candidate.empty() || candidate[0] != '/') return false;
+    return candidate == root || (candidate.size() > root.size() &&
+            candidate.compare(0, root.size(), root) == 0 && candidate[root.size()] == '/');
+}
+
 static void logCallback(enum sd_log_level_t level, const char* text, void*) {
     if (!text) return;
     if (level >= SD_LOG_ERROR) LOGE("sd.cpp: %s", text);
@@ -258,11 +273,13 @@ Java_com_localcanvas_app_NativeEngine_nativeDglCheck(JNIEnv* env, jclass, jstrin
 }
 
 extern "C" JNIEXPORT jobject JNICALL
-Java_com_localcanvas_app_NativeEngine_nativeDglRun(JNIEnv* env, jclass, jstring jSource, jobject jInput) {
+Java_com_localcanvas_app_NativeEngine_nativeDglRun(JNIEnv* env, jclass, jstring jSource, jobject jInput, jstring jAllowedRoot) {
 #if LOCALCANVAS_HAS_SDCPP
     std::string source = jstrToStd(env, jSource);
+    std::string allowedRoot = jstrToStd(env, jAllowedRoot);
     if (source.empty()) { setError("DGL_SOURCE_EMPTY"); return nullptr; }
     if (!jInput) { setError("DGL_INPUT_REQUIRED"); return nullptr; }
+    if (allowedRoot.empty() || allowedRoot[0] != '/') { setError("DGL_ALLOWED_ROOT_REQUIRED"); return nullptr; }
     if (sd_dgl_check(source.c_str(), true) != SD_STATUS_OK) {
         setError(sd_dgl_error());
         return nullptr;
@@ -272,6 +289,10 @@ Java_com_localcanvas_app_NativeEngine_nativeDglRun(JNIEnv* env, jclass, jstring 
     std::lock_guard<std::mutex> lock(g_dgl_mutex);
     if (!g_dgl_ctx) g_dgl_ctx = sd_dgl_ctx_create_once();
     if (!g_dgl_ctx) { sd_tensor_free(input); setError("DGL_CONTEXT_CREATE_FAILED"); return nullptr; }
+    DglFilePolicy policy{allowedRoot};
+    if (!sd_dgl_ctx_set_file_access_callback(g_dgl_ctx, dglFileAllowed, &policy)) {
+        sd_tensor_free(input); setError("DGL_FILE_POLICY_FAILED"); return nullptr;
+    }
     sd_dgl_tensor_input_t named{"image", input};
     sd_dgl_result_t* result = nullptr;
     g_dgl_running.store(true);
@@ -279,6 +300,7 @@ Java_com_localcanvas_app_NativeEngine_nativeDglRun(JNIEnv* env, jclass, jstring 
     g_dgl_running.store(false);
     sd_tensor_free(input);
     if (status != SD_STATUS_OK || !result) {
+        sd_dgl_ctx_set_file_access_callback(g_dgl_ctx, nullptr, nullptr);
         setError(sd_dgl_error());
         if (result) sd_dgl_result_free(result);
         return nullptr;
@@ -286,6 +308,7 @@ Java_com_localcanvas_app_NativeEngine_nativeDglRun(JNIEnv* env, jclass, jstring 
     const sd_tensor_t* image = sd_dgl_result_tensor(result, "image");
     jobject bitmap = tensorToBitmap(env, image, 0, 0);
     sd_dgl_result_free(result);
+    sd_dgl_ctx_set_file_access_callback(g_dgl_ctx, nullptr, nullptr);
     return bitmap;
 #else
     setError("DGL_UNAVAILABLE: stable-diffusion.cpp is not linked");
