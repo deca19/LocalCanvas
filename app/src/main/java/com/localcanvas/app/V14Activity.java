@@ -45,6 +45,7 @@ public final class V14Activity extends Activity {
     private static final int REQ_IMPORT_VAE = 83;
     private static final int REQ_PICK_EDIT_IMAGE = 84;
     private static final int REQ_IMPORT_UPSCALER = 85;
+    private static final int REQ_PICK_IP_ADAPTER_REFERENCE = 86;
 
     private static final String[] SAMPLERS = {
             "euler", "euler_a", "heun", "dpm2", "dpm++2s_a", "dpm++2m", "dpm++2mv2", "ddim_trailing", "lcm"
@@ -88,6 +89,8 @@ public final class V14Activity extends Activity {
     private boolean showCompareAfter = true;
     private String editControlType = "none";
     private float editDenoise = 0.65f;
+    private boolean ipAdapterEnabled;
+    private File ipAdapterReferenceFile;
 
     // Webtoon scene generation target
     private File activeWebtoonProject;
@@ -210,6 +213,9 @@ public final class V14Activity extends Activity {
         selectedVae = prefs.getString("vae", "");
         selectedSampler = prefs.getString("sampler", "euler");
         selectedScheduler = prefs.getString("scheduler", "auto");
+        ipAdapterEnabled = prefs.getBoolean("ip_adapter_enabled", false);
+        String savedReference = prefs.getString("ip_adapter_reference", "");
+        ipAdapterReferenceFile = savedReference.isEmpty() ? null : new File(savedReference);
 
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         showHome();
@@ -432,6 +438,28 @@ public final class V14Activity extends Activity {
         hiresCb.setChecked(prefs.getBoolean("hires", false));
         hiresCb.setOnCheckedChangeListener((b, c) -> prefs.edit().putBoolean("hires", c).apply());
         form.addView(hiresCb);
+
+        LinearLayout ipRow = ui.row();
+        CheckBox ipCb = new CheckBox(this);
+        ipCb.setText("IP-Adapter 참조 사용");
+        ipCb.setTextColor(ui.text);
+        ipCb.setChecked(ipAdapterEnabled);
+        ipCb.setOnCheckedChangeListener((b, c) -> {
+            ipAdapterEnabled = c;
+            prefs.edit().putBoolean("ip_adapter_enabled", c).apply();
+        });
+        Button ipRefBtn = ui.button(ipAdapterReferenceFile != null && ipAdapterReferenceFile.isFile()
+                ? "참조 이미지 변경" : "참조 이미지 선택");
+        ipRefBtn.setOnClickListener(v -> {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.setType("image/*");
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            startActivityForResult(i, REQ_PICK_IP_ADAPTER_REFERENCE);
+        });
+        ipRow.addView(ipCb, ui.lp(0, ui.dp(48), 1));
+        ipRow.addView(ipRefBtn, ui.lp(0, ui.dp(48), 1));
+        form.addView(ipRow);
+        form.addView(ui.text("IP-Adapter는 설치된 SD1.5 모델과 이미지 인코더가 모두 필요합니다. 현재 JNI는 참조 이미지와 어댑터 모델만 전달하며, 인코더 별도 경로는 아직 엔진 계약에 없습니다.", 11, ui.muted));
 
 
 
@@ -1270,6 +1298,22 @@ public final class V14Activity extends Activity {
             final String negPrompt = negativeInput != null ? negativeInput.getText().toString() : prefs.getString("negative", "");
             final File vaeFile = vaeModel != null && vaeModel.isInstalled() ? vaeModel.file : null;
             final File modelFile = model.file;
+            ModelManager.Model ipModel = null;
+            ModelManager.Model encoderModel = null;
+            if (ipAdapterEnabled) {
+                for (ModelManager.Model candidate : models.listByType(ModelManager.AssetType.IP_ADAPTER)) {
+                    if (candidate.isInstalled()) { ipModel = candidate; break; }
+                }
+                for (ModelManager.Model candidate : models.listByType(ModelManager.AssetType.IMAGE_ENCODER)) {
+                    if (candidate.isInstalled()) { encoderModel = candidate; break; }
+                }
+                if (ipModel == null || encoderModel == null || ipAdapterReferenceFile == null || !ipAdapterReferenceFile.isFile()) {
+                    runOnUiThread(() -> Toast.makeText(this, "IP-Adapter 모델·이미지 인코더·참조 이미지를 모두 준비하세요.", Toast.LENGTH_LONG).show());
+                    return;
+                }
+            }
+            final File finalIpModel = ipModel != null ? ipModel.file : null;
+            final File finalIpReference = ipAdapterEnabled ? ipAdapterReferenceFile : null;
             File controlNetFile = null;
             if (ctrlBmp != null && ctrlType != null && !"none".equalsIgnoreCase(ctrlType)) {
                 ModelManager.Model selectedControl = ControlNetModelSelector.find(
@@ -1294,16 +1338,18 @@ public final class V14Activity extends Activity {
                 File initFile = saveTempBitmap(initBmp, "tmp_init_" + jobUid + ".png");
                 File maskFile = saveTempBitmap(maskBmp, "tmp_mask_" + jobUid + ".png");
                 File ctrlFile = saveTempBitmap(ctrlBmp, "tmp_ctrl_" + jobUid + ".png");
+                File ipReferenceFile = finalIpReference == null ? null : saveTempBitmap(
+                        android.graphics.BitmapFactory.decodeFile(finalIpReference.getAbsolutePath()), "tmp_ipa_" + jobUid + ".png");
 
                 GenerationQueue.Job job = new GenerationQueue.Job(
                         jobUid, modelFile, vaeFile,
-                        finalControlNetFile, null, loraPaths, loraWeights, finalPrompt, negPrompt,
+                        finalControlNetFile, finalIpModel, loraPaths, loraWeights, finalPrompt, negPrompt,
                         w, h, s, cfg, seed, batch, clipSkip, perf.recommendedThreads,
                         jobSampler, jobScheduler,
                         useVulkan, cpuFallback, true, true, vaeTiling,
                         hires, 1.5f, 10, 0.5f, "latent",
                         initFile, maskFile, strength, ctrlFile, ctrlType, ctrlStrength,
-                        null, 0.8f, System.currentTimeMillis());
+                        ipReferenceFile, 0.8f, System.currentTimeMillis());
 
                 runOnUiThread(() -> {
                     if (genStatusView != null) genStatusView.setText("대기열 추가됨 · 남은 작업 " + (generationQueue.pendingCount() + 1));
@@ -1543,6 +1589,23 @@ public final class V14Activity extends Activity {
                     runOnUiThread(this::showModelStore);
                 } catch (Exception e) {
                     runOnUiThread(() -> Toast.makeText(this, "LoRA 가져오기 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            });
+        } else if (req == REQ_PICK_IP_ADAPTER_REFERENCE) {
+            TaskRuntime.fileExecutor().submit(() -> {
+                try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                    File dir = new File(getFilesDir(), "references");
+                    dir.mkdirs();
+                    File out = new File(dir, "ip_adapter_reference.png");
+                    try (java.io.OutputStream os = new java.io.FileOutputStream(out)) {
+                        byte[] buf = new byte[8192]; int n;
+                        while ((n = in.read(buf)) >= 0) os.write(buf, 0, n);
+                    }
+                    ipAdapterReferenceFile = out;
+                    prefs.edit().putString("ip_adapter_reference", out.getAbsolutePath()).apply();
+                    runOnUiThread(() -> { Toast.makeText(this, "IP-Adapter 참조 이미지 저장됨", Toast.LENGTH_SHORT).show(); showGenerate(); });
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(this, "참조 이미지 저장 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
                 }
             });
         } else if (req == REQ_PICK_EDIT_IMAGE) {
