@@ -35,7 +35,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * LocalCanvas V16.0 Main Activity. The class name is retained for data and
+ * LocalCanvas V16.2 Main Activity. The class name is retained for data and
  * manifest compatibility with existing installations.
  * Lifecycle-safe: observes process-scoped GenerationQueue and DownloadCoordinator in onStart/onStop.
  */
@@ -45,6 +45,7 @@ public final class V14Activity extends Activity {
     private static final int REQ_IMPORT_VAE = 83;
     private static final int REQ_PICK_EDIT_IMAGE = 84;
     private static final int REQ_IMPORT_UPSCALER = 85;
+    private static final int REQ_PICK_REFERENCE = 86;
 
     private static final String[] SAMPLERS = {
             "euler", "euler_a", "heun", "dpm2", "dpm++2s_a", "dpm++2m", "dpm++2mv2", "ddim_trailing", "lcm"
@@ -63,6 +64,7 @@ public final class V14Activity extends Activity {
     private StorageCenter storage;
     private GalleryRepository galleryRepo;
     private ModelStoreRepository storeRepo;
+    private ReferenceImageStore references;
     private GenerationQueue generationQueue;
     private SharedPreferences prefs;
 
@@ -73,6 +75,8 @@ public final class V14Activity extends Activity {
     private String currentTab = "home";
     private int galleryPage = 0;
     private boolean galleryFavoritesOnly = false;
+    private File selectedReferenceFile;
+    private float selectedReferenceStrength = 0.8f;
 
     // Generate screen live refs
     private EditText promptInput, negativeInput, widthInput, heightInput, stepsInput, cfgInput, seedInput, batchInput, clipSkipInput;
@@ -189,6 +193,12 @@ public final class V14Activity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("v14_settings", MODE_PRIVATE);
+        String savedReference = prefs.getString("selected_reference_file", "");
+        if (!savedReference.isEmpty()) {
+            File restored = new File(savedReference);
+            if (restored.isFile()) selectedReferenceFile = restored;
+        }
+        selectedReferenceStrength = prefs.getFloat("selected_reference_strength", 0.8f);
         ui = new UiKit(this, prefs.getBoolean("dark_theme", true));
         models = new ModelManager(this);
         loras = new LoraManager(this);
@@ -198,6 +208,7 @@ public final class V14Activity extends Activity {
         storage = new StorageCenter(this);
         galleryRepo = new GalleryRepository(this);
         storeRepo = new ModelStoreRepository();
+        references = new ReferenceImageStore(this);
         generationQueue = GenerationQueue.shared();
         generationQueue.attachPersistence(new File(getFilesDir(), "queue_pending.json"));
         generationQueue.restoreFromDisk(new GenerationQueue.Listener() {
@@ -365,6 +376,14 @@ public final class V14Activity extends Activity {
         cTools.addView(charBtn, ui.lp(0, ui.dp(44), 1));
         cTools.addView(loraBtn, ui.lp(0, ui.dp(44), 1));
         cTools.addView(lastSeedBtn, ui.lp(0, ui.dp(44), 1));
+        Button referenceBtn = ui.button("IP-Adapter 참조");
+        referenceBtn.setOnClickListener(v -> {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.setType("image/*");
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            startActivityForResult(i, REQ_PICK_REFERENCE);
+        });
+        cTools.addView(referenceBtn, ui.lp(0, ui.dp(44), 1));
         form.addView(cTools);
 
         LinearLayout qualRow = ui.row();
@@ -662,7 +681,7 @@ public final class V14Activity extends Activity {
                 LinearLayout card = ui.col();
                 card.addView(ui.text(item.name + "\n" + item.source + " · " + item.architecture + " · " + item.kind
                         + "\n예상 RAM: " + (item.estimatedRamBytes / 1024 / 1024) + " MB · " + item.license, 13, ui.text));
-                ModelManager.AssetType asset = "Checkpoint".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.CHECKPOINT : "VAE".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.VAE : "ControlNet".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.CONTROLNET : null;
+                ModelManager.AssetType asset = "Checkpoint".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.CHECKPOINT : "VAE".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.VAE : "ControlNet".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.CONTROLNET : "IP-Adapter".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.IP_ADAPTER : "Preprocessor".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.PREPROCESSOR : null;
                 if (asset != null && item.downloadUrl != null && item.downloadUrl.startsWith("https://")) {
                     Button dl = ui.button("다운로드 (ON)");
                     dl.setOnClickListener(v -> showDownloadDialog(item.id, asset, item.name, item.downloadUrl, null));
@@ -1235,6 +1254,17 @@ public final class V14Activity extends Activity {
             final String negPrompt = negativeInput != null ? negativeInput.getText().toString() : prefs.getString("negative", "");
             final File vaeFile = vaeModel != null && vaeModel.isInstalled() ? vaeModel.file : null;
             final File modelFile = model.file;
+            File ipAdapterFile = null;
+            if (selectedReferenceFile != null && selectedReferenceFile.isFile()) {
+                for (ModelManager.Model candidate : models.listByType(ModelManager.AssetType.IP_ADAPTER)) {
+                    if (candidate.isInstalled()) { ipAdapterFile = candidate.file; break; }
+                }
+                if (ipAdapterFile == null) {
+                    runOnUiThread(() -> Toast.makeText(this, "IP-Adapter 모델을 먼저 설치하세요.", Toast.LENGTH_LONG).show());
+                    return;
+                }
+            }
+            final File finalIpAdapterFile = ipAdapterFile;
             File controlNetFile = null;
             if (ctrlBmp != null && ctrlType != null && !"none".equalsIgnoreCase(ctrlType)) {
                 for (ModelManager.Model candidate : models.listByType(ModelManager.AssetType.CONTROLNET)) {
@@ -1271,13 +1301,13 @@ public final class V14Activity extends Activity {
 
                 GenerationQueue.Job job = new GenerationQueue.Job(
                         jobUid, modelFile, vaeFile,
-                        finalControlNetFile, null, loraPaths, loraWeights, finalPrompt, negPrompt,
+                        finalControlNetFile, finalIpAdapterFile, loraPaths, loraWeights, finalPrompt, negPrompt,
                         w, h, s, cfg, seed, batch, clipSkip, perf.recommendedThreads,
                         jobSampler, jobScheduler,
                         useVulkan, cpuFallback, true, true, vaeTiling,
                         hires, 1.5f, 10, 0.5f, "latent",
                         initFile, maskFile, strength, ctrlFile, ctrlType, ctrlStrength,
-                        null, 0.8f, System.currentTimeMillis());
+                        selectedReferenceFile, selectedReferenceStrength, System.currentTimeMillis());
 
                 runOnUiThread(() -> {
                     if (genStatusView != null) genStatusView.setText("대기열 추가됨 · 남은 작업 " + (generationQueue.pendingCount() + 1));
@@ -1532,6 +1562,19 @@ public final class V14Activity extends Activity {
                     runOnUiThread(() -> Toast.makeText(this, "이미지 로드 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
                 }
             });
+        } else if (req == REQ_PICK_REFERENCE) {
+            TaskRuntime.fileExecutor().submit(() -> {
+                try {
+                    ReferenceImageStore.Reference ref = references.importUri(uri, ReferenceImageStore.Role.CHARACTER, selectedReferenceStrength);
+                    selectedReferenceFile = ref.file;
+                    prefs.edit().putString("selected_reference_file", ref.file.getAbsolutePath())
+                            .putFloat("selected_reference_strength", selectedReferenceStrength).apply();
+                    runOnUiThread(() -> Toast.makeText(this, "캐릭터 참조 이미지가 저장되었습니다.", Toast.LENGTH_SHORT).show());
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(this, "참조 이미지 저장 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            });
         }
     }
 }
+

@@ -29,6 +29,25 @@ public final class ProjectManager {
     private static final int MAX_STRIP_HEIGHT_PX = 16384;
 
     public static final class Scene {
+        public static final class Region {
+            public String id;
+            public String characterName = "";
+            public String prompt = "";
+            public String negative = "";
+            public String referenceImagePath = "";
+            public String loraPath = "";
+            public float left = 0f, top = 0f, right = 1f, bottom = 1f;
+            public float loraWeight = 0.8f;
+            public JSONObject toJson() {
+                JSONObject o = new JSONObject();
+                try { o.put("id", id); o.put("characterName", characterName); o.put("prompt", prompt); o.put("negative", negative); o.put("referenceImagePath", referenceImagePath); o.put("loraPath", loraPath); o.put("left", left); o.put("top", top); o.put("right", right); o.put("bottom", bottom); o.put("loraWeight", loraWeight); } catch (Exception ignored) {}
+                return o;
+            }
+            public static Region fromJson(JSONObject o) {
+                Region r = new Region();
+                r.id = o.optString("id", UUID.randomUUID().toString()); r.characterName = o.optString("characterName", ""); r.prompt = o.optString("prompt", ""); r.negative = o.optString("negative", ""); r.referenceImagePath = o.optString("referenceImagePath", ""); r.loraPath = o.optString("loraPath", ""); r.left = (float)o.optDouble("left", 0); r.top = (float)o.optDouble("top", 0); r.right = (float)o.optDouble("right", 1); r.bottom = (float)o.optDouble("bottom", 1); r.loraWeight = (float)o.optDouble("loraWeight", 0.8); return r;
+            }
+        }
         public final String id;
         public String title;
         public String prompt;
@@ -42,6 +61,7 @@ public final class ProjectManager {
         public float bubbleY = 0.18f;
         public float textSizeSp = 18f;
         public int spacingPx = 28;
+        public final List<Region> regions = new ArrayList<>();
 
         public Scene(String id, String title, String prompt) {
             this.id = id != null ? id : UUID.randomUUID().toString();
@@ -71,6 +91,9 @@ public final class ProjectManager {
                 o.put("bubbleY", bubbleY);
                 o.put("textSizeSp", textSizeSp);
                 o.put("spacingPx", spacingPx);
+                JSONArray regionArray = new JSONArray();
+                for (Region r : regions) regionArray.put(r.toJson());
+                o.put("regions", regionArray);
             } catch (Exception e) {
                 DiagnosticsCenter.log("PROJECT_ERR", "장면 직렬화 오류: " + e.getMessage());
             }
@@ -89,6 +112,8 @@ public final class ProjectManager {
             s.bubbleY = (float) o.optDouble("bubbleY", 0.18);
             s.textSizeSp = (float) o.optDouble("textSizeSp", 18.0);
             s.spacingPx = o.optInt("spacingPx", 28);
+            JSONArray regionArray = o.optJSONArray("regions");
+            if (regionArray != null) for (int i = 0; i < regionArray.length(); i++) { JSONObject region = regionArray.optJSONObject(i); if (region != null) s.regions.add(Region.fromJson(region)); }
             return s;
         }
     }
@@ -175,6 +200,7 @@ public final class ProjectManager {
         cloned.bubbleY = copy.bubbleY;
         cloned.textSizeSp = copy.textSizeSp;
         cloned.spacingPx = copy.spacingPx;
+        for (Scene.Region region : copy.regions) cloned.regions.add(Scene.Region.fromJson(region.toJson()));
         scenes.add(index + 1, cloned);
         saveScenes(project, scenes);
     }
@@ -274,3 +300,4 @@ public final class ProjectManager {
         }
     }
 }
+

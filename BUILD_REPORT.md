@@ -1,4 +1,24 @@
-# LocalCanvas V16.1 Build Report
+# LocalCanvas V16.2 Build Report
+
+## 2026-11-28 V16.2 incremental verification
+
+- `:app:compileDebugJavaWithJavac`: PASS.
+- `:app:testDebugUnitTest`: PASS (24 tests).
+- `:app:lintDebug`: PASS.
+- `:app:assembleDebug`: PASS; ARM64 CMake/native step completed.
+- APK: `app/build/outputs/apk/debug/app-debug.apk` (1,028,561 bytes).
+- APK SHA-256: `AB413A5F2F4938D5E201F76843A96544C397BCBE0BA60E779B3809DF068A0F14`.
+- APK package: `com.localcanvas.app`, version `1.6.2`, target SDK 35.
+- APK archive contains `lib/arm64-v8a/liblocalcanvas_native.so`.
+- Verified public model endpoints: IP-Adapter SD1.5 (HTTP 200), MiDaS Small ONNX (HTTP 200), OpenPose PTH weights (HTTP 200).
+- No Android device is connected; model download, image generation, Vulkan runtime, and Galaxy S26 Ultra checks remain unverified.
+
+## V16.2 changes
+
+- Replaced the invalid MiDaS catalog URL with a reachable MiDaS v2.1 Small ONNX file.
+- Corrected OpenPose catalog metadata from ONNX to the actual PTH asset and updated its dependency ID.
+- Restored the selected reference image path and strength across app restarts.
+- Kept OpenPose runtime explicitly blocked until an Android-compatible preprocessor is bundled.
 
 ## 2026-11-28 local verification
 
@@ -36,3 +56,4 @@
 ## CI gate
 
 The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native compilation, APK assembly, ELF/JNI/Vulkan checks, and uploads logs with `if: always()`. APK upload is allowed only after all gates pass.
+

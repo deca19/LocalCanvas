@@ -1,4 +1,4 @@
-# LocalCanvas V16.1 Development Status
+# LocalCanvas V16.2 Development Status
 
 ## Current baseline
 
@@ -9,7 +9,14 @@
 
 ## Completed in this session
 
-- Installed the required Android SDK packages in `.android-sdk/`.
+- Added IP-Adapter and image-encoder asset categories plus public catalog entries and dependency lookup.
+- Added persistent reference-image import storage; selected character reference is passed through `GenerationQueue` into the existing `nativeGenerateEx` IP-Adapter bitmap path.
+- Added real depth/OpenPose preprocessor model catalog metadata and explicit failure messages; depth no longer falls back to a luminance proxy in the ControlNet preview path.
+- Added per-scene multi-character region data (prompt, negative prompt, reference path, LoRA path/weight, normalized rectangle) with JSON round-trip and scene duplication.
+
+- Installed the required Android SDK packages in `.android-sdk/` (platform-tools, Android 35, Build Tools 35.0.0, NDK 27.2.12479018, CMake 3.22.1).
+- Verified the local SDK with `sdkmanager --sdk_root=.android-sdk --version` (22.0).
+- Ran `testDebugUnitTest` successfully and built `app-debug.apk` successfully with the ARM64 native library.
 - Added a project-local `LOCALCANVAS_ENABLE_VULKAN` CMake/Gradle switch, defaulting to ON.
 - Built the real stable-diffusion.cpp ARM64 CPU path with `requireSdCpp=ON`.
 - Packaged an engine-included debug APK.
@@ -22,9 +29,20 @@
 - Confirmed Actions run `46133822927` built commit `252f251014192ea6c348b03f3349a5993347a25b` with Vulkan checks and APK SHA-256 `f19e127bc8f13d24753bc46e28d0b4bcc67bea2773b6782ff8deabca32cecc39`.
 - Confirmed no ADB device is connected; physical-device inference remains unverified.
 
+## V16.2 incremental verification (2026-11-28)
+
+- Corrected the invalid MiDaS catalog URL after a real HTTP check; MiDaS Small ONNX now returns HTTP 200.
+- Corrected OpenPose metadata and dependency from an incorrect ONNX label to the actual PTH weights; HTTP 200 confirmed.
+- Persisted the selected IP-Adapter reference image path and strength across app restarts.
+- `:app:compileDebugJavaWithJavac`, `:app:testDebugUnitTest` (24 tests), `:app:lintDebug`, and `:app:assembleDebug`: PASS.
+- New local APK SHA-256: `AB413A5F2F4938D5E201F76843A96544C397BCBE0BA60E779B3809DF068A0F14`.
+- APK contains `lib/arm64-v8a/liblocalcanvas_native.so`; this confirms packaging, not Vulkan runtime inference.
+- No physical Android device or connected GPU runtime was available, so model download, IP-Adapter output, Depth/OpenPose inference, Vulkan execution, and independent regional generation remain unverified.
+
 ## Resume point
 
-1. Finish Actions run `46134359181` for the newer control-preview commit `2c53dff16d0c90c55df6f5fdf37914976abbaab3`.
+1. Install the APK on a physical ARM64 device when available; physical-device inference and GPU execution remain unverified.
 2. If a device is connected, install the APK and verify model installation plus one SD 1.5 generation with Vulkan and CPU fallback.
-3. Continue wiring only engine-supported reference, ControlNet, and multi-character paths; do not label prompt concatenation as independent regional control.
+3. Add an ONNX Runtime/NCNN/TFLite preprocessor implementation and extend the native engine contract for multi-reference and regional conditioning; do not label the current data model as independent regional generation.
 4. Keep runtime/model/device evidence separate from compile-time evidence in the reports.
+

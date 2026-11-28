@@ -142,9 +142,8 @@ public final class ImageEditProcessor {
         if ("softedge".equals(mode) || "scribble".equals(mode)) {
             return sobelEdge(src);
         }
-        if ("depth".equals(mode)) return depthLumaProxy(src);
-        if ("openpose".equals(mode)) {
-            throw new UnsupportedOperationException("OpenPose 전처리 모델이 설치되지 않았습니다");
+        if ("depth".equals(mode) || "openpose".equals(mode)) {
+            throw new UnsupportedOperationException(ControlNetPreprocessorRegistry.missingModelMessage(mode));
         }
         throw new IllegalArgumentException("지원하지 않는 ControlNet 전처리: " + type);
     }
@@ -179,7 +178,8 @@ public final class ImageEditProcessor {
         return result;
     }
 
-    /** Luminance depth proxy; true metric depth requires a dedicated depth model. */
+    /** Deprecated compatibility helper. It is intentionally not used for ControlNet depth. */
+    @Deprecated
     public static Bitmap depthLumaProxy(Bitmap src) {
         if (src == null) throw new IllegalArgumentException("전처리 입력 이미지가 없습니다");
         int w = src.getWidth(), h = src.getHeight();
@@ -284,3 +284,4 @@ public final class ImageEditProcessor {
         return map;
     }
 }
+

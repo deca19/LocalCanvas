@@ -1,4 +1,15 @@
-# LocalCanvas V16.1 Test Report
+# LocalCanvas V16.2 Test Report
+
+## 2026-11-28 V16.2 execution
+
+- `:app:compileDebugJavaWithJavac`: PASS.
+- `:app:testDebugUnitTest`: PASS (24 tests).
+- `:app:lintDebug`: PASS.
+- `:app:assembleDebug`: PASS, including ARM64 CMake/native packaging.
+- `ControlNetPreprocessorRegistryTest`: PASS after aligning OpenPose with its actual PTH asset.
+- Model endpoint HEAD checks: PASS for IP-Adapter SD1.5, MiDaS Small ONNX, and OpenPose PTH.
+- APK ARM64 archive inspection: PASS (`lib/arm64-v8a/liblocalcanvas_native.so`).
+- Real model download, native image generation, device installation, Vulkan runtime, and GPU checks: NOT RUN; no physical Android device is connected.
 
 ## 2026-11-28 execution
 
@@ -26,3 +37,4 @@
 | Gradle 실행 | Wrapper 시작 | `PASS` | 프로젝트 로컬 Gradle 8.9 |
 | Java/리소스/C++/JNI/Unit/Lint | 실제 실행 | `PASS` | 엔진 포함 로컬 검증 완료; Vulkan runtime은 별도 |
 | APK/SD1.5/Vulkan/LoRA | 실제 런타임 | `BLOCKED` | 설치 APK 및 Galaxy S26 Ultra 필요 |
+
