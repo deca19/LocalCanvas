@@ -381,7 +381,10 @@ public final class GenerationQueue {
         Work cur = currentWork;
         if (cur != null && cur.job.id.equals(jobId)) {
             cur.cancelled.set(true);
-            if (NativeEngine.isNativeLibraryLoaded()) NativeEngine.nativeCancel();
+            if (NativeEngine.isNativeLibraryLoaded()) {
+                if (cur.job.ipAdapter != null && cur.job.imageEncoder != null) NativeEngine.nativeDglCancel();
+                else NativeEngine.nativeCancel();
+            }
             return true;
         }
         synchronized (queueLock) {
