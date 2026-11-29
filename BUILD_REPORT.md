@@ -89,3 +89,13 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - Source changes: Vulkan-to-CPU retry for native upscaling; multi-ControlNet DGL common-root validation.
 - Physical-device runtime and actual model inference: NOT VERIFIED.
 
+## Latest CI build — 2026-11-29
+
+- Run: [46276239039](https://github.com/deca19/LocalCanvas/actions/runs/46276239039)
+- Source: `d4913ba52d6e905b808100f87ee3981f03a3921f`
+- Result: SUCCESS.
+- APK artifact: [15315949514](https://github.com/deca19/LocalCanvas/actions/runs/46276239039/artifacts/15315949514)
+- APK SHA-256: `9bb6c3097733c7a7e4b3bd11a7efcf200355cc2e6d080eb57fedbaf262df8b77`
+- Verified: Java/resources, C++/JNI, unit tests, Lint, ARM64 ELF, Vulkan linkage, APK integrity, and upload.
+- Physical-device Vulkan/CPU fallback, Adreno compatibility, thermal/battery behavior, and real model inference remain unverified.
+

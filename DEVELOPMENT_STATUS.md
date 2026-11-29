@@ -85,6 +85,15 @@
 - Local APK SHA-256: `6A0B62662001B6DEAA9419C1D0E1BBB72D2D9F41AAAB2EF47619BABE3E7F433D`.
 - Physical-device Vulkan/CPU fallback and real model inference remain unverified by request.
 - The editor now includes a clearly labeled CPU background-removal utility based on border-connected color distance; it is not presented as AI segmentation.
+
+## 2026-11-29 latest CI checkpoint
+
+- Source: remote `fix/v16.1-core` commit `d4913ba52d6e905b808100f87ee3981f03a3921f`.
+- GitHub Actions: [46276239039](https://github.com/deca19/LocalCanvas/actions/runs/46276239039) — SUCCESS.
+- CI APK artifact: [15315949514](https://github.com/deca19/LocalCanvas/actions/runs/46276239039/artifacts/15315949514).
+- CI APK SHA-256: `9bb6c3097733c7a7e4b3bd11a7efcf200355cc2e6d080eb57fedbaf262df8b77`.
+- CI verified Java/resources, native C++/JNI, 20 unit-test cases, Lint, ARM64 ELF, Vulkan linkage, APK integrity, and artifact upload.
+- Local APK after the same source changes: `app/build/outputs/apk/debug/app-debug.apk`, SHA-256 `80080F3097126C11414C8DE797E8FCF551996F89C9128B7C1C4A9C3082C0E46C`.
 ## Latest continuation — multi-reference IP-Adapter
 
 Implemented and locally verified a multi-reference IP-Adapter path. The Android picker can import up to 16 images, the queue stores each reference as a temporary PNG, and JNI passes named Bitmap inputs to a DGL graph that independently encodes and applies each reference. This is an actual engine graph path, not a prompt merge.
