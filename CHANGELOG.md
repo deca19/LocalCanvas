@@ -82,4 +82,12 @@
 - Added regression coverage for equal-content and different-content files.
 - Local verification passed with 64 tests, Lint, ARM64 native packaging, and APK assembly.
 - New local APK SHA-256: `F41B5453D5A4D015AD13EDEB21DDC5E7C683C6693A5A2111EA19B40248351E34`.
+# 2026-11-30 — LoRA import safety
+
+- LoRA import now uses the shared model write lease and rejects replacement while a queued generation is using the file.
+- Imported LoRA files are validated and exact duplicates are rejected by size plus SHA-256 before atomic activation.
+- Added regression coverage for hash-based duplicate detection.
+- Verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` passed; 65 tests; ARM64 native build included.
+- APK SHA-256: `8F30A6126C2BEE630E90CA90632F2B51825A4C0965DD649BC507437DD82CC7F5`.
+
 

@@ -143,20 +143,55 @@ public final class LoraManager {
         String fileName = id.endsWith(".safetensors") ? id : id + ".safetensors";
         File dest = new File(root, fileName);
         File part = new File(root, fileName + ".import.part");
-        try (InputStream in = context.getContentResolver().openInputStream(uri);
-             FileOutputStream out = new FileOutputStream(part)) {
-            if (in == null) throw new IOException("파일을 열 수 없습니다");
-            byte[] buf = new byte[512 * 1024];
-            int n;
-            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+        String lockPath = dest.getAbsolutePath();
+        if (!ModelLeaseManager.shared().tryAcquireWrite(lockPath)) {
+            throw new IOException("LoRA가 사용 중이거나 다른 작업에서 변경 중입니다");
         }
-        if (!DownloadValidator.isSupportedModel(part)) {
-            part.delete();
-            throw new IOException("유효한 SafeTensors/GGUF LoRA 파일이 아닙니다");
+        try {
+            if (GenerationQueue.shared().isModelInUse(lockPath)) {
+                throw new IOException("대기열에서 사용 중인 LoRA는 교체할 수 없습니다");
+            }
+            try (InputStream in = context.getContentResolver().openInputStream(uri);
+                 FileOutputStream out = new FileOutputStream(part)) {
+                if (in == null) throw new IOException("파일을 열 수 없습니다");
+                byte[] buf = new byte[512 * 1024];
+                int n;
+                while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+            }
+            if (!DownloadValidator.isSupportedModel(part)) {
+                throw new IOException("유효한 SafeTensors/GGUF LoRA 파일이 아닙니다");
+            }
+            File duplicate = findDuplicate(part, dest);
+            if (duplicate != null) {
+                throw new IOException("동일한 LoRA 파일이 이미 설치되어 있습니다: " + duplicate.getName());
+            }
+            AtomicModelFile.replace(part, dest);
+            saveMeta(fileName, name, category, arch, triggers, false, 0.8f, false);
+            return dest;
+        } finally {
+            if (part.isFile()) part.delete();
+            ModelLeaseManager.shared().releaseWrite(lockPath);
         }
-        AtomicModelFile.replace(part, dest);
-        saveMeta(fileName, name, category, arch, triggers, false, 0.8f, false);
-        return dest;
+    }
+
+    private File findDuplicate(File candidate, File excluded) throws IOException {
+        File[] files = root.listFiles((d, n) -> n.endsWith(".safetensors") || n.endsWith(".lora"));
+        if (files == null) return null;
+        for (File existing : files) {
+            if (!existing.isFile() || existing.equals(excluded) || existing.length() != candidate.length()) continue;
+            if (sameContent(candidate, existing)) return existing;
+        }
+        return null;
+    }
+
+    static boolean sameContent(File first, File second) throws IOException {
+        if (first == null || second == null || !first.isFile() || !second.isFile()
+                || first.length() != second.length()) return false;
+        try {
+            return ModelManager.hash(first).equalsIgnoreCase(ModelManager.hash(second));
+        } catch (Exception e) {
+            throw new IOException("LoRA SHA-256 비교 실패", e);
+        }
     }
 
     /** Downloads a verified HTTPS LoRA into the LoRA registry without routing it through checkpoints. */

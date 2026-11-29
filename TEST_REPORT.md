@@ -148,4 +148,14 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - Command: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`
 - Result: SUCCESS; 64 tests, 0 failures, 0 errors; ARM64 native build and APK packaging passed.
 - APK SHA-256: `F41B5453D5A4D015AD13EDEB21DDC5E7C683C6693A5A2111EA19B40248351E34`
+# 2026-11-30 — LoRA import safety checkpoint
+
+- Command: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`
+- Result: `BUILD SUCCESSFUL`; 65 unit-test cases; lint passed; ARM64 CMake/native build and APK packaging passed.
+- New coverage: same-size same-content LoRA duplicate detection by SHA-256.
+- LoRA import now validates format, acquires a write lease, rejects queued-use replacement, rejects exact duplicates, and atomically activates the file.
+- APK: `app/build/outputs/apk/debug/app-debug.apk`
+- SHA-256: `8F30A6126C2BEE630E90CA90632F2B51825A4C0965DD649BC507437DD82CC7F5`
+- Physical-device Vulkan, CPU fallback runtime, and model inference remain intentionally unverified.
+
 
