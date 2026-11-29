@@ -46,3 +46,13 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - Remote APK Actions for the code checkpoint: `46248266018` (still running when this entry was written).
 - Physical Android runtime and Vulkan/CPU fallback execution are not claimed.
 
+## 2026-11-29 CI final checkpoint
+
+- Source: remote `fix/v16.1-core` checkpoint `6a7ba0254ab626f8e9098501560ed10853acf9e4`.
+- Actions run: [46251795515](https://github.com/deca19/LocalCanvas/actions/runs/46251795515), conclusion `success`.
+- CI APK artifact: [localcanvas-v16.1-native-arm64-debug](https://github.com/deca19/LocalCanvas/actions/runs/46251795515/artifacts/15306920862).
+- CI build report: [localcanvas-v16.1-build-report](https://github.com/deca19/LocalCanvas/actions/runs/46251795515/artifacts/15306557397).
+- CI APK SHA-256: `8525666DF3CA1F40B4085D3FBB551C09371A4A77E4F7640FB578E2B3C1828EC1`.
+- CI verified 42 unit tests, ARM64 `liblocalcanvas_native.so`, Vulkan backend compilation/link checks, and APK packaging.
+
+
