@@ -38,7 +38,8 @@ jobs:
           path: |
             /usr/local/lib/android/sdk
             ~/.android
-          key: localcanvas-android-sdk-${{ runner.os }}-api35-ndk27-cmake322
+          # v2 invalidates the corrupted archive that stalled restore on run 46303873991.
+          key: localcanvas-android-sdk-v2-${{ runner.os }}-api35-ndk27-cmake322
 
       - name: 4. Verify checked-out V16.1 source
         run: |
