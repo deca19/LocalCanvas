@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-11-30 Direct Conv verification refresh
+
+- `:app:testDebugUnitTest`: PASS, 68 tests, 0 failures, 0 errors.
+- `:app:lintDebug`: PASS.
+- `:app:assembleDebug`: PASS, ARM64 CMake/native build included.
+- JNI wrapper compile regression after adding Direct Conv: fixed and reverified.
+- APK SHA-256: `42D1276E30A739F136F3FB825C8E14D2EE61F3173532CBBE32165BD042B4B51F`.
+
 ## 2026-11-30 latest local verification
 
 - Source commit: `c7e0f118f1954d30e3e253cb160350121432ee57`.

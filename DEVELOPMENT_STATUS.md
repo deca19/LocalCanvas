@@ -19,6 +19,14 @@
 - Remote branch update: commit `ccb7ae56c9b15d1309a9323e02ac05fe615a8437`.
 - This does not implement AI autocaptioning or native LoRA training; those remain explicitly partial.
 
+## 2026-11-30 Direct Conv verification
+
+- Direct Conv is now an explicit advanced setting, default OFF for stability.
+- The value is persisted in generation queue JSON and passed through Java JNI to native `vae_conv_direct`.
+- The legacy `nativeGenerate` wrapper passes the new parameter with the safe OFF value.
+- `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` passed locally; 68 tests, 0 failures.
+- APK SHA-256: `42D1276E30A739F136F3FB825C8E14D2EE61F3173532CBBE32165BD042B4B51F`.
+
 ## Completed in this session
 
 - Installed the required Android SDK packages in `.android-sdk/`.

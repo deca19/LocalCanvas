@@ -1,5 +1,15 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 Direct Conv engine checkpoint (latest)
+
+- Direct Conv 옵션을 설정 UI에서 명시적으로 켤 수 있도록 추가했으며 기본값은 `OFF`이다.
+- `GenerationQueue.Job` JSON 저장·복원, Java JNI 선언, C++ JNI 구현, `vae_conv_direct` stable-diffusion.cpp 옵션까지 연결했다.
+- Vulkan CPU 폴백 컨텍스트는 안전성을 위해 Direct Conv를 자동으로 켜지 않는다.
+- 로컬 검증: 68개 단위 테스트, Lint, ARM64 CMake/native build, APK packaging 통과.
+- APK SHA-256: `42D1276E30A739F136F3FB825C8E14D2EE61F3173532CBBE32165BD042B4B51F`.
+
+> Direct Conv의 실제 GPU 안정성·속도는 실기기 검증 범위에서 제외한다.
+
 ## 2026-11-30 LoRA sidecar caption checkpoint (latest)
 
 - 데이터셋 선택기에서 이미지와 같은 이름의 UTF-8 `.txt` 캡션을 함께 선택하고 자동 매칭하는 기능 추가.

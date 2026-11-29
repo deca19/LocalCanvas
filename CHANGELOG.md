@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-30 — Direct Conv engine option
+
+- Added an explicit Direct Conv setting with a safe default of OFF.
+- Connected the setting through queue persistence, Java JNI, C++ JNI, and `vae_conv_direct`.
+- Added regression coverage for Direct Conv queue round-trip.
+- Local verification passed: 68 tests, Lint, ARM64 native build, and APK packaging.
+- APK SHA-256: `42D1276E30A739F136F3FB825C8E14D2EE61F3173532CBBE32165BD042B4B51F`.
+
 ## 2026-11-30 — V19.0 LoRA dataset checkpoint
 
 - LoRA dataset picker now accepts image files and optional same-basename UTF-8 `.txt` sidecar captions.
