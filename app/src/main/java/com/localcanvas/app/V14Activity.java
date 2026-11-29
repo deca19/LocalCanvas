@@ -3552,8 +3552,8 @@ public final class V14Activity extends Activity {
                             char[] chars = new char[4096];
                             int count;
                             while ((count = reader.read(chars)) != -1) text.append(chars, 0, count);
-                            String caption = normalizeDatasetCaption(text.toString());
-                            if (!caption.isEmpty()) selectedCaptions.put(datasetCaptionKey(displayName), caption);
+                            String caption = DatasetCaptionMatcher.normalize(text.toString());
+                            if (!caption.isEmpty()) selectedCaptions.put(DatasetCaptionMatcher.key(displayName), caption);
                         }
                     }
                     int added = 0;
@@ -3576,7 +3576,7 @@ public final class V14Activity extends Activity {
                             if (check == null) { out.delete(); continue; }
                             check.recycle();
                         } catch (Exception invalid) { out.delete(); continue; }
-                        String caption = selectedCaptions.get(datasetCaptionKey(displayName));
+                        String caption = selectedCaptions.get(DatasetCaptionMatcher.key(displayName));
                         project.addImage(out, caption == null || caption.isEmpty() ? project.triggerWords : caption);
                         added++;
                     }
@@ -3608,18 +3608,5 @@ public final class V14Activity extends Activity {
         return fallback == null ? "" : fallback;
     }
 
-    private static String datasetCaptionKey(String filename) {
-        if (filename == null) return "";
-        String name = filename.trim().toLowerCase(Locale.ROOT);
-        int slash = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
-        if (slash >= 0) name = name.substring(slash + 1);
-        int dot = name.lastIndexOf('.');
-        return dot > 0 ? name.substring(0, dot) : name;
-    }
-
-    private static String normalizeDatasetCaption(String text) {
-        if (text == null) return "";
-        return text.replace('\r', ' ').replace('\n', ' ').replaceAll("\\s+", " ").trim();
-    }
 }
 
