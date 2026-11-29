@@ -71,3 +71,12 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - APK SHA-256: `a441193c6cbf536c871bbd7f84e7413e0ee0d025d16a1da6ed0aa2af212f29e1`
 - Build log confirms `Use Vulkan as backend stable-diffusion`, `testDebugUnitTest`, `lintDebug`, and `assembleDebug`.
 
+## Final queue-wiring CI
+
+- Run: `46273290480`
+- Result: SUCCESS
+- APK artifact: `15315566348`
+- Build report artifact: `15315292354`
+- APK SHA-256: `1816d889b6dc74c340976048ffae1051dbd371bc944b592893459d7653cba03d`
+- Build log: Java/resources/C++/JNI, unit tests, Lint, ARM64 ELF, Vulkan linkage, and APK packaging all passed.
+
