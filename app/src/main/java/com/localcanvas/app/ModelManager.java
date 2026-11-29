@@ -106,6 +106,21 @@ public final class ModelManager {
             ,new Spec("clip-vision-h", "CLIP Vision H/14 image encoder", "SD1.x/IP-Adapter · DGL only", "Apache-2.0", 2528373448L,
                     "https://huggingface.co/h94/IP-Adapter/resolve/main/models/image_encoder/model.safetensors",
                     "6ca9667da1ca9e0b0f75e46bb030f7e011f44f86cbfb8d5a36590fcd7507b030", AssetType.IMAGE_ENCODER)
+            ,new Spec("controlnet-sd15-canny", "ControlNet v1.1 Canny", "SD 1.x", "OpenRAIL", 722598642L,
+                    "https://huggingface.co/lllyasviel/control_v11p_sd15_canny/resolve/main/diffusion_pytorch_model.fp16.safetensors",
+                    "9ed3a7f834aca0d2b26f9c7f186b3ee29465de1d13e152459e8c9cbb25a0c0bc", AssetType.CONTROLNET)
+            ,new Spec("controlnet-sd15-lineart", "ControlNet v1.1 Lineart", "SD 1.x", "OpenRAIL", 722598642L,
+                    "https://huggingface.co/lllyasviel/control_v11p_sd15_lineart/resolve/main/diffusion_pytorch_model.fp16.safetensors",
+                    "de4f699573813c5ad07091fe1ad4097ddc957c22e313187caa885c82e3b6a85b", AssetType.CONTROLNET)
+            ,new Spec("controlnet-sd15-openpose", "ControlNet v1.1 OpenPose", "SD 1.x · preprocessor required", "OpenRAIL", 722598642L,
+                    "https://huggingface.co/lllyasviel/control_v11p_sd15_openpose/resolve/main/diffusion_pytorch_model.fp16.safetensors",
+                    "b25b1125e870275550b2a7de289056cb3c236c01c293bd5ba883657b1c006e3e", AssetType.CONTROLNET)
+            ,new Spec("controlnet-sd15-softedge", "ControlNet v1.1 SoftEdge", "SD 1.x", "OpenRAIL", 722598642L,
+                    "https://huggingface.co/lllyasviel/control_v11p_sd15_softedge/resolve/main/diffusion_pytorch_model.fp16.safetensors",
+                    "8d85c42195534f6cb2c8c194630446d5fee754b0cfd1aef46c900bd6c38974b3", AssetType.CONTROLNET)
+            ,new Spec("controlnet-sd15-scribble", "ControlNet v1.1 Scribble", "SD 1.x", "OpenRAIL", 722598642L,
+                    "https://huggingface.co/lllyasviel/control_v11p_sd15_scribble/resolve/main/diffusion_pytorch_model.fp16.safetensors",
+                    "46be9cc44d61ed0a0bed0b34746541c1b274e7194f2262dca7671048562bdfa1", AssetType.CONTROLNET)
     );
 
     private final Context context;

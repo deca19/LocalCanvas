@@ -8,6 +8,7 @@
 - Added regression tests for catalog size and hash metadata.
 - Local verification: 69 tests, Lint, ARM64 native build, and APK packaging passed.
 - APK SHA-256: `5F131727A67E0BA042BC7251DBC8CC3B7D9F029D508ACC7B1FB09D1818D33BCA`.
+- Actions run `46323329604` was cancelled after a stale SDK-installation runner; local verification remains authoritative.
 
 ## 2026-11-30 — Direct Conv engine option
 
@@ -123,5 +124,12 @@
 - This is dataset tooling only and is not reported as AI auto-captioning.
 - Verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` passed; 66 tests; ARM64 native build included.
 - APK SHA-256: `29E2E876689C288C146FFCC82806CF784793A2EA0E2214F142A57DCDAF9FE69A`.
+
+# 2026-11-30
+
+- Added verified SD1.5 ControlNet model-store entries for Canny, Lineart, OpenPose, SoftEdge, and Scribble.
+- Added catalog regression tests for exact file sizes and LFS SHA-256 values.
+- Rebuilt and verified the debug APK locally; SHA-256 `C95A3A924B71691D683363991857A96E018028130CA4386C0E62F1B878676DF6`.
+- Kept Depth/OpenPose preprocessing explicitly incomplete because no Android preprocessor runtime is bundled.
 
 

@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 ControlNet catalog checkpoint
+
+- 실제 공개 Hugging Face 파일을 확인한 SD1.5 ControlNet fp16 모델 5종을 원터치 설치 카탈로그에 추가했다: Canny, Lineart, OpenPose, SoftEdge, Scribble.
+- 각 항목은 HTTPS URL, 722,598,642바이트 예상 크기, LFS SHA-256을 사용하며 다운로드 완료 후 기존 무결성 검사를 거친다.
+- OpenPose 모델 파일은 카탈로그에 있지만 전처리 런타임은 별도이므로 모델 파일 설치만으로 OpenPose 생성을 완료로 표시하지 않는다.
+- 로컬 검증: `:app:testDebugUnitTest` 70개 통과, `:app:lintDebug`, `:app:assembleDebug` 및 ARM64 native build 통과.
+- APK SHA-256: `C95A3A924B71691D683363991857A96E018028130CA4386C0E62F1B878676DF6`.
+
 ## 2026-11-30 verified model catalog checkpoint
 
 - Hugging Face 공개 모델 URL 6개에 대해 HEAD 응답이 `200 OK`임을 확인했다.

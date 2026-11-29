@@ -22,6 +22,27 @@ public class ModelStatusTest {
         root.delete();
     }
 
+    @Test public void catalogIncludesVerifiedSd15ControlNetFiles() {
+        File root = new File(System.getProperty("java.io.tmpdir"), "lc-controlnet-catalog-" + System.nanoTime());
+        ModelManager manager = new ModelManager(root, false);
+        String[][] expected = {
+                {"controlnet-sd15-canny", "9ed3a7f834aca0d2b26f9c7f186b3ee29465de1d13e152459e8c9cbb25a0c0bc"},
+                {"controlnet-sd15-lineart", "de4f699573813c5ad07091fe1ad4097ddc957c22e313187caa885c82e3b6a85b"},
+                {"controlnet-sd15-openpose", "b25b1125e870275550b2a7de289056cb3c236c01c293bd5ba883657b1c006e3e"},
+                {"controlnet-sd15-softedge", "8d85c42195534f6cb2c8c194630446d5fee754b0cfd1aef46c900bd6c38974b3"},
+                {"controlnet-sd15-scribble", "46be9cc44d61ed0a0bed0b34746541c1b274e7194f2262dca7671048562bdfa1"}
+        };
+        for (String[] item : expected) {
+            ModelManager.Model model = manager.find(item[0]);
+            org.junit.Assert.assertNotNull(item[0], model);
+            assertEquals(722598642L, model.expectedBytes);
+            assertEquals(item[1], model.sha256);
+            org.junit.Assert.assertTrue(model.downloadUrl.startsWith("https://huggingface.co/"));
+            org.junit.Assert.assertEquals(ModelManager.AssetType.CONTROLNET, model.type);
+        }
+        root.delete();
+    }
+
     @Test public void distinguishesUninstalledAndStructurallyValidModel() throws Exception {
         File root = new File(System.getProperty("java.io.tmpdir"), "lc-status-" + System.nanoTime());
         ModelManager manager = new ModelManager(root, false);

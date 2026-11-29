@@ -35,6 +35,12 @@
 - Local command `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` passed with 69 tests.
 - APK SHA-256: `5F131727A67E0BA042BC7251DBC8CC3B7D9F029D508ACC7B1FB09D1818D33BCA`.
 
+## 2026-11-30 CI runner note
+
+- Actions run `46323329604` was cancelled after its runner stopped updating during SDK installation.
+- No CI APK artifact or CI SHA is claimed for that run; the local build remains authoritative.
+- The source and local release are preserved while the workflow installation path is investigated separately.
+
 ## Completed in this session
 
 - Installed the required Android SDK packages in `.android-sdk/`.
@@ -438,5 +444,13 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - This improves dataset preparation but does not claim AI auto-captioning or native LoRA training.
 - Local verification: 66 unit tests, Lint, ARM64 CMake/native build, and APK packaging passed.
 - APK SHA-256: `29E2E876689C288C146FFCC82806CF784793A2EA0E2214F142A57DCDAF9FE69A`.
+
+# Latest continuation — verified ControlNet model catalog
+
+- Added verified public SD1.5 ControlNet fp16 catalog entries for Canny, Lineart, OpenPose, SoftEdge, and Scribble.
+- Catalog entries include the exact HTTPS source, expected byte size, and LFS SHA-256; no fabricated download URL was added.
+- The OpenPose checkpoint is installable, but the Android pose-preprocessor runtime is still unavailable and remains explicitly unsupported for generation.
+- Local verification passed: 70 JVM tests, 0 failures/errors, Android Lint, ARM64 CMake/native build, and debug APK packaging.
+- APK SHA-256: `C95A3A924B71691D683363991857A96E018028130CA4386C0E62F1B878676DF6`.
 
 

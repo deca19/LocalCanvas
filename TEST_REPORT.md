@@ -8,6 +8,7 @@
 - `:app:assembleDebug`: PASS, ARM64 CMake/native build included.
 - APK SHA-256: `5F131727A67E0BA042BC7251DBC8CC3B7D9F029D508ACC7B1FB09D1818D33BCA`.
 - The test confirms verified catalog sizes and hashes; it does not download multi-gigabyte model files.
+- Actions run `46323329604`: cancelled after a stale SDK-installation runner; no CI artifact was used as evidence.
 
 ## 2026-11-30 Direct Conv verification refresh
 
@@ -194,4 +195,14 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - APK SHA-256: `29E2E876689C288C146FFCC82806CF784793A2EA0E2214F142A57DCDAF9FE69A`.
 - AI auto-captioning and native LoRA training remain unimplemented and are not implied by this feature.
 
+# 2026-11-30 ControlNet catalog verification
+
+- Command: `gradlew.bat :app:testDebugUnitTest --tests com.localcanvas.app.ModelStatusTest --no-daemon --max-workers=1`
+- Result: PASS.
+- Full command: `gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`
+- Result: PASS; 70 tests, 0 failures, 0 errors; Lint PASS; ARM64 native CMake build and APK packaging PASS.
+- Added regression coverage for five verified SD1.5 ControlNet catalog entries and their sizes/hashes.
+- APK: `app/build/outputs/apk/debug/app-debug.apk`
+- SHA-256: `C95A3A924B71691D683363991857A96E018028130CA4386C0E62F1B878676DF6`
+- Not performed: physical-device Vulkan/CPU fallback, thermal, battery, and Adreno runtime validation.
 
