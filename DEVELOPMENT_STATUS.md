@@ -130,6 +130,15 @@
 - Latest local APK SHA-256: `91B2DF1209A2C504147CD23D83EF6D7CE9DAB001AC02AEBEC46F81DD61A0D1BD`.
 - Actions run `46282346377` is in progress; physical-device and real-model runtime validation remain excluded.
 
+## Latest generation metadata restore checkpoint
+
+- Local commit `92aa9aff710e37d171d86f7cbaef5b910f655059`: generated PNG metadata now records and restores model/VAE IDs, dimensions, batch, CLIP Skip, sampler, scheduler, and Hires state in addition to prompt, Steps, CFG, and Seed.
+- Remote source commit: `ecde56a70b5ee24c875f1890d505ff66e2c7ab9d`.
+- Local verification: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS.
+- Latest local APK SHA-256: `F20C7A73CB7DF786DDEF8DC12ADADB0B3A617802A51FFC7FFDE1D9B019ED391E`.
+- Webtoon editor CI run `46281865502` — SUCCESS; artifact `15318543142`; CI APK SHA-256 `d59877e0ea4511135217b104fd9f55a61f17d3d8b85b6194d66b8fb636fd671d`.
+- Metadata-restore CI run `46282714130` is still in progress.
+
 ## Latest editor-history CI checkpoint
 
 - Source: remote `fix/v16.1-core` commit `47878ec76c12be553795e08a74f0091c79f37f05`.
