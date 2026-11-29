@@ -139,6 +139,13 @@
 - Webtoon editor CI run `46281865502` — SUCCESS; artifact `15318543142`; CI APK SHA-256 `d59877e0ea4511135217b104fd9f55a61f17d3d8b85b6194d66b8fb636fd671d`.
 - Metadata-restore CI run `46282714130` is still in progress.
 
+## Latest queue retry checkpoint
+
+- Local commit `9419f757a766d4aecd6e4d60a0c15785fc585874`: failed/cancelled queue history entries can be re-submitted with their complete persisted configuration, and the queue screen exposes a real retry action.
+- Remote source commit: `b14d7ae02866b9ffdd8c9b0c757ee6c7c7c0277d`.
+- Regression test `failedJobCanBeRetriedFromHistory` passes; local Java/Lint/ARM64 APK build passes.
+- Latest local APK SHA-256: `E80EB3CA3E91DE674F78765F61A4E47A26393AA43E12C13C3D44CFC79BE67077`.
+
 ## Latest editor-history CI checkpoint
 
 - Source: remote `fix/v16.1-core` commit `47878ec76c12be553795e08a74f0091c79f37f05`.
