@@ -30,6 +30,15 @@ public class StorageAndStudioTest {
     }
 
     @Test
+    public void galleryFolderNamesAreSafeAndBounded() {
+        String normalized = GalleryRepository.normalizeFolder("  scenes\\episode/01\n  ");
+        assertEquals("scenes_episode_01", normalized);
+        assertEquals("", GalleryRepository.normalizeFolder(null));
+        String longName = GalleryRepository.normalizeFolder("123456789012345678901234567890123456789012345678901234");
+        assertEquals(48, longName.length());
+    }
+
+    @Test
     public void queuePauseReorderAndCancelWork() throws Exception {
         GenerationQueue q = new GenerationQueue();
         q.setPaused(true);
@@ -64,3 +73,4 @@ public class StorageAndStudioTest {
         q.shutdown();
     }
 }
+

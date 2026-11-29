@@ -82,6 +82,7 @@ public final class V14Activity extends Activity {
     private int galleryPage = 0;
     private boolean galleryFavoritesOnly = false;
     private GalleryRepository.SortOrder gallerySortOrder = GalleryRepository.SortOrder.RECENT;
+    private String galleryFolder = "";
     private final Set<String> galleryCompareSelection = new HashSet<>();
 
     // Rewarded-ad demo state. Credits are granted only after a user-started,
@@ -1499,6 +1500,13 @@ public final class V14Activity extends Activity {
             galleryPage = 0;
             showGallery();
         });
+        EditText folderBox = ui.input("폴더 필터(비우면 전체)", galleryFolder);
+        Button folderBtn = ui.button("폴더 적용");
+        folderBtn.setOnClickListener(v -> {
+            galleryFolder = GalleryRepository.normalizeFolder(folderBox.getText().toString());
+            galleryPage = 0;
+            showGallery();
+        });
 
         LinearLayout top = ui.row();
         top.addView(searchBox, ui.lp(0, ui.dp(46), 1));
@@ -1506,8 +1514,12 @@ public final class V14Activity extends Activity {
         top.addView(favBtn, ui.lp(ui.dp(48), ui.dp(46)));
         top.addView(sortBtn, ui.lp(ui.dp(96), ui.dp(46)));
         ui.card(content, top);
+        LinearLayout folderRow = ui.row();
+        folderRow.addView(folderBox, ui.lp(0, ui.dp(46), 1));
+        folderRow.addView(folderBtn, ui.lp(ui.dp(86), ui.dp(46)));
+        ui.card(content, folderRow);
 
-        List<GalleryRepository.GalleryItem> items = galleryRepo.listPaged(prefs.getString("gal_q", ""), galleryFavoritesOnly, galleryPage * 12, 12, gallerySortOrder);
+        List<GalleryRepository.GalleryItem> items = galleryRepo.listPaged(prefs.getString("gal_q", ""), galleryFavoritesOnly, galleryPage * 12, 12, gallerySortOrder, galleryFolder);
         if (items.isEmpty()) {
             ui.card(content, ui.text("표시할 이미지가 없습니다.", 14, ui.muted));
             if (galleryPage > 0) { Button back = ui.button("이전 페이지"); back.setOnClickListener(v -> { galleryPage--; showGallery(); }); ui.card(content, back); }
@@ -1526,7 +1538,8 @@ public final class V14Activity extends Activity {
             thumb.setOnClickListener(v -> showFullImageDialog(item));
 
             card.addView(ui.text(new Date(item.file.lastModified()) + " · " + (item.file.length() / 1024) + " KB"
-                    + (item.favorite ? " ★" : "") + (item.tags.isEmpty() ? "" : " · #" + item.tags), 12, ui.muted));
+                    + (item.favorite ? " ★" : "") + (item.folder.isEmpty() ? "" : " · 📁" + item.folder)
+                    + (item.tags.isEmpty() ? "" : " · #" + item.tags), 12, ui.muted));
             Button compareSelect = ui.button(galleryCompareSelection.contains(item.file.getAbsolutePath()) ? "비교 선택됨" : "비교 선택");
             compareSelect.setOnClickListener(v -> {
                 String key = item.file.getAbsolutePath();
@@ -1604,10 +1617,20 @@ public final class V14Activity extends Activity {
         Button reuseBtn = ui.button("설정 복사/재생성");
         Button shareBtn = ui.button("공유");
         Button delBtn = ui.button("삭제");
+        Button folderBtn = ui.button("폴더 지정");
         row.addView(reuseBtn, ui.lp(0, ui.dp(42), 1));
         row.addView(shareBtn, ui.lp(0, ui.dp(42), 1));
         row.addView(delBtn, ui.lp(0, ui.dp(42), 1));
         box.addView(row);
+        folderBtn.setOnClickListener(v -> {
+            EditText input = ui.input("폴더 이름", item.folder);
+            new AlertDialog.Builder(this).setTitle("갤러리 폴더 지정").setView(input)
+                    .setPositiveButton("저장", (d, w) -> {
+                        galleryRepo.setFolder(item.file, input.getText().toString());
+                        showGallery();
+                    }).setNegativeButton("취소", null).show();
+        });
+        box.addView(folderBtn);
 
         AlertDialog dlg = new AlertDialog.Builder(this).setTitle(item.file.getName()).setView(box)
                 .setPositiveButton("MediaStore 저장", (d, w) -> TaskRuntime.fileExecutor().submit(() -> {
@@ -2250,3 +2273,4 @@ public final class V14Activity extends Activity {
         }
     }
 }
+

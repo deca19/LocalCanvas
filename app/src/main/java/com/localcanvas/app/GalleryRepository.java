@@ -17,6 +17,9 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.LinkedHashSet;
+import java.util.Collections;
+import java.util.Set;
 import java.util.Map;
 
 /**
@@ -33,12 +36,14 @@ public final class GalleryRepository {
         public final File file;
         public final boolean favorite;
         public final String tags;
+        public final String folder;
         public final Map<String, String> pngMeta;
 
-        GalleryItem(File f, boolean fav, String tags, Map<String, String> meta) {
+        GalleryItem(File f, boolean fav, String tags, String folder, Map<String, String> meta) {
             this.file = f;
             this.favorite = fav;
             this.tags = tags;
+            this.folder = folder;
             this.pngMeta = meta;
         }
     }
@@ -64,11 +69,17 @@ public final class GalleryRepository {
     public File directory() { return galleryDir; }
 
     public List<GalleryItem> listPaged(String search, boolean favoritesOnly, int offset, int limit) {
-        return listPaged(search, favoritesOnly, offset, limit, SortOrder.RECENT);
+        return listPaged(search, favoritesOnly, offset, limit, SortOrder.RECENT, "");
     }
 
     public List<GalleryItem> listPaged(String search, boolean favoritesOnly, int offset, int limit,
                                        SortOrder sortOrder) {
+        return listPaged(search, favoritesOnly, offset, limit, sortOrder, "");
+    }
+
+    /** Lists gallery items while optionally restricting them to one user folder. */
+    public List<GalleryItem> listPaged(String search, boolean favoritesOnly, int offset, int limit,
+                                       SortOrder sortOrder, String folderFilter) {
         File[] files = galleryDir.listFiles((d, n) -> n.toLowerCase(Locale.US).endsWith(".png"));
         List<GalleryItem> result = new ArrayList<>();
         if (files == null || files.length == 0) return result;
@@ -84,13 +95,16 @@ public final class GalleryRepository {
             String key = f.getName();
             boolean fav = prefs.getBoolean("fav." + key, false);
             String tags = prefs.getString("tag." + key, "");
+            String folder = normalizeFolder(prefs.getString("folder." + key, ""));
             if (favoritesOnly && !fav) continue;
+            String wantedFolder = normalizeFolder(folderFilter);
+            if (!wantedFolder.isEmpty() && !wantedFolder.equals(folder)) continue;
             Map<String, String> meta = ImageEditProcessor.readPngMetadata(f);
             if (!q.isEmpty()) {
                 String haystack = (key + " " + tags + " " + meta.toString()).toLowerCase(Locale.US);
                 if (!haystack.contains(q)) continue;
             }
-            filtered.add(new GalleryItem(f, fav, tags, meta));
+            filtered.add(new GalleryItem(f, fav, tags, folder, meta));
         }
         if (order == SortOrder.FAVORITES) {
             filtered.sort((a, b) -> {
@@ -139,8 +153,42 @@ public final class GalleryRepository {
         prefs.edit().putString("tag." + file.getName(), tags != null ? tags.trim() : "").apply();
     }
 
+    /** Assigns an image to a named local folder. Empty means the inbox/root folder. */
+    public void setFolder(File file, String folder) {
+        String normalized = normalizeFolder(folder);
+        prefs.edit().putString("folder." + file.getName(), normalized).apply();
+    }
+
+    public String folderOf(File file) {
+        return normalizeFolder(prefs.getString("folder." + file.getName(), ""));
+    }
+
+    /** Returns persisted folders plus the implicit inbox folder when images exist. */
+    public List<String> listFolders() {
+        Set<String> folders = new LinkedHashSet<>();
+        folders.add("");
+        Map<String, ?> all = prefs.getAll();
+        for (Map.Entry<String, ?> e : all.entrySet()) {
+            if (!e.getKey().startsWith("folder.")) continue;
+            String folder = normalizeFolder(String.valueOf(e.getValue()));
+            if (!folder.isEmpty()) folders.add(folder);
+        }
+        List<String> result = new ArrayList<>(folders);
+        Collections.sort(result, String.CASE_INSENSITIVE_ORDER);
+        return result;
+    }
+
+    /** Safe folder names prevent path-like metadata and keep filtering deterministic. */
+    public static String normalizeFolder(String folder) {
+        if (folder == null) return "";
+        String value = folder.trim().replaceAll("[\\r\\n\\\\/]", "_");
+        if (value.length() > 48) value = value.substring(0, 48).trim();
+        return value;
+    }
+
     public boolean delete(File file) {
-        prefs.edit().remove("fav." + file.getName()).remove("tag." + file.getName()).apply();
+        prefs.edit().remove("fav." + file.getName()).remove("tag." + file.getName())
+                .remove("folder." + file.getName()).apply();
         return file.delete();
     }
 
@@ -161,3 +209,4 @@ public final class GalleryRepository {
         return uri;
     }
 }
+
