@@ -65,15 +65,29 @@ jobs:
       - name: 5. Install Android SDK NDK CMake and Vulkan tools
         run: |
           set -euo pipefail
-          timeout 10m sudo apt-get update
-          timeout 10m sudo apt-get install -y ninja-build glslc libvulkan-dev unzip binutils file
+          apt_missing=0
+          for tool in ninja glslc unzip readelf file; do
+            command -v "$tool" >/dev/null 2>&1 || apt_missing=1
+          done
+          if [ "$apt_missing" -eq 1 ]; then
+            timeout 10m sudo apt-get update
+            timeout 10m sudo apt-get install -y ninja-build glslc libvulkan-dev unzip binutils file
+          fi
           SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           SDKMANAGER=$(find "$SDK_ROOT" -type f -name sdkmanager | head -n 1)
           test -n "$SDKMANAGER"
-          timeout 5m bash -c "yes | '$SDKMANAGER' --sdk_root='$SDK_ROOT' --licenses" >/dev/null 2>&1 || true
-          timeout 20m "$SDKMANAGER" --sdk_root="$SDK_ROOT" \
-            "platform-tools" "platforms;android-35" "build-tools;35.0.0" \
-            "ndk;27.2.12479018" "cmake;3.22.1"
+          sdk_missing=0
+          for component in "platform-tools" "platforms/android-35" "build-tools/35.0.0" "ndk/27.2.12479018" "cmake/3.22.1"; do
+            test -e "$SDK_ROOT/$component" || sdk_missing=1
+          done
+          if [ "$sdk_missing" -eq 1 ]; then
+            timeout 5m bash -c "yes | '$SDKMANAGER' --sdk_root='$SDK_ROOT' --licenses" >/dev/null 2>&1 || true
+            timeout 20m "$SDKMANAGER" --sdk_root="$SDK_ROOT" \
+              "platform-tools" "platforms;android-35" "build-tools;35.0.0" \
+              "ndk;27.2.12479018" "cmake;3.22.1"
+          else
+            echo "Android SDK components restored from cache; skipping sdkmanager"
+          fi
 
       - name: 6. Fetch pinned stable-diffusion.cpp engine
         run: |
