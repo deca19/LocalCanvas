@@ -231,6 +231,14 @@
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Latest local APK SHA-256: `CA4DD2C5C51085322E978037A35179A8BBA0747D38D6B3AE26055630E931DD6E`.
 
+## V19.0 continuation checkpoint — generation-screen multi-ControlNet DGL input
+
+- The generation screen can now select 2–8 control images, assign a ControlNet type to each input, persist the selection, and resolve one installed compatible model per type.
+- Each input is preprocessed off the UI thread and passed as an ordered `Bitmap[]`-equivalent temporary-file array with matching models, types, and strengths to the existing multi-ControlNet DGL queue path.
+- Unsupported combinations (IP-Adapter, LoRA, Hires.fix, or Img2Img) are rejected before queue insertion. Depth/OpenPose still fail explicitly when their real preprocess model is unavailable.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Latest local APK SHA-256: `B46A3F7171F96700D9C1C320F037CF057DEF65555DCB8F7F9278A2663D442772`.
+
 ## V19.0 continuation checkpoint — director preview history integration
 
 - CPU Director previews (sketch, lineart, color grade, grayscale, invert, sharpen, denoise, and connected-color background removal) now become the current editor source after completion.

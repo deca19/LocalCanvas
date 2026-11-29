@@ -55,6 +55,7 @@ public final class V14Activity extends Activity {
     private static final int REQ_PICK_LORA_DATASET = 88;
     private static final int REQ_PICK_CONTROLNET_REFERENCE = 89;
     private static final int REQ_EXPORT_MODEL = 90;
+    private static final int REQ_PICK_MULTI_CONTROLNET_REFERENCE = 91;
 
     private static final String[] SAMPLERS = {
             "euler", "euler_a", "heun", "dpm2", "dpm++2s_a", "dpm++2m", "dpm++2mv2", "ddim_trailing", "lcm"
@@ -116,6 +117,8 @@ public final class V14Activity extends Activity {
     private String generationControlNetType = "none";
     private File generationControlNetReferenceFile;
     private float generationControlNetStrength = 0.8f;
+    private final java.util.List<File> generationMultiControlReferences = new java.util.ArrayList<>();
+    private final java.util.List<String> generationMultiControlTypes = new java.util.ArrayList<>();
     private String activeCharacterLoraId = "";
 
     // Webtoon scene generation target
@@ -123,6 +126,16 @@ public final class V14Activity extends Activity {
     private int activeWebtoonSceneIndex = -1;
     private String pendingLoraProjectId = "";
     private ModelManager.Model pendingExportModel;
+
+    private static final class MultiControlRequest {
+        final File[] sources;
+        File[] models;
+        final String[] types;
+        final float[] strengths;
+        MultiControlRequest(File[] s, File[] m, String[] t, float[] w) {
+            sources = s; models = m; types = t; strengths = w;
+        }
+    }
 
     // Store search results cache
     private List<ModelStoreRepository.StoreItem> lastStoreResults = new ArrayList<>();
@@ -258,6 +271,19 @@ public final class V14Activity extends Activity {
         String controlReference = prefs.getString("generation_controlnet_reference", "");
         generationControlNetReferenceFile = controlReference.isEmpty() ? null : new File(controlReference);
         generationControlNetStrength = Math.max(0f, Math.min(2f, prefs.getFloat("generation_controlnet_strength", 0.8f)));
+        String multiPaths = prefs.getString("generation_controlnet_multi_references", "");
+        String multiTypes = prefs.getString("generation_controlnet_multi_types", "");
+        if (!multiPaths.isEmpty()) {
+            for (String path : multiPaths.split("\\|")) {
+                File f = new File(path);
+                if (f.isFile()) generationMultiControlReferences.add(f);
+            }
+        }
+        if (!multiTypes.isEmpty()) {
+            for (String type : multiTypes.split(",")) {
+                if (!type.trim().isEmpty()) generationMultiControlTypes.add(type.trim().toLowerCase(Locale.US));
+            }
+        }
 
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         showHome();
@@ -682,6 +708,19 @@ public final class V14Activity extends Activity {
         form.addView(controlStrengthBar);
         form.addView(ui.text("Depth/OpenPose는 실제 전처리 모델이 설치된 경우에만 사용할 수 있습니다.", 11, ui.muted));
 
+        Button multiControlBtn = ui.button(generationMultiControlReferences.size() > 1
+                ? "다중 ControlNet " + generationMultiControlReferences.size() + "개 설정"
+                : "다중 ControlNet 입력 선택 (DGL)");
+        multiControlBtn.setOnClickListener(v -> {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.setType("image/*");
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+            startActivityForResult(i, REQ_PICK_MULTI_CONTROLNET_REFERENCE);
+        });
+        form.addView(multiControlBtn, ui.lp(-1, ui.dp(44)));
+        form.addView(ui.text("다중 DGL 경로는 2개 이상 입력을 실제 ControlNet 모델로 동시에 적용합니다. LoRA·Hires.fix·Img2Img·IP-Adapter와 함께 사용할 수 없습니다.", 11, ui.muted));
+
 
 
         genProgressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -759,6 +798,22 @@ public final class V14Activity extends Activity {
 
     /** Loads and preprocesses the generation-screen ControlNet input off the UI thread. */
     private void enqueueCurrentGeneration() {
+        if (generationMultiControlReferences.size() > 1) {
+            if (ipAdapterEnabled || !loras.activeLoras().isEmpty() || prefs.getBoolean("hires", false)) {
+                Toast.makeText(this, "다중 ControlNet DGL은 IP-Adapter·LoRA·Hires.fix와 함께 사용할 수 없습니다.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (generationMultiControlTypes.size() != generationMultiControlReferences.size()) {
+                configureMultiControlTypes();
+                return;
+            }
+            File[] sources = generationMultiControlReferences.toArray(new File[0]);
+            String[] types = generationMultiControlTypes.toArray(new String[0]);
+            enqueueGeneration(null, null, null, "none", 0.75f, 0.8f,
+                    new MultiControlRequest(sources, null, types,
+                            new float[types.length]));
+            return;
+        }
         if (!generationControlNetEnabled || "none".equalsIgnoreCase(generationControlNetType)) {
             enqueueGeneration(null, null, null, "none", 0.75f, 0.8f);
             return;
@@ -785,6 +840,52 @@ public final class V14Activity extends Activity {
                 runOnUiThread(() -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
             }
         });
+    }
+
+    private void configureMultiControlTypes() {
+        int count = generationMultiControlReferences.size();
+        EditText types = ui.input("이미지 순서대로 유형 (예: canny,lineart)",
+                generationMultiControlTypes.isEmpty() ? "canny,".repeat(Math.max(0, count)).replaceAll(",$", "")
+                        : String.join(",", generationMultiControlTypes));
+        new AlertDialog.Builder(this).setTitle("다중 ControlNet 유형 설정")
+                .setView(types)
+                .setMessage("지원 유형: canny, lineart, softedge, scribble, tile, depth, openpose")
+                .setNegativeButton("취소", null)
+                .setPositiveButton("저장", (d, w) -> {
+                    String[] raw = types.getText().toString().split(",");
+                    if (raw.length != count) {
+                        Toast.makeText(this, "선택한 이미지 수와 유형 수가 같아야 합니다.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    generationMultiControlTypes.clear();
+                    for (String value : raw) {
+                        String type = value.trim().toLowerCase(Locale.US);
+                        if ("none".equals(type) || !isGenerationControlType(type)) {
+                            Toast.makeText(this, "지원하지 않는 ControlNet 유형: " + type, Toast.LENGTH_LONG).show();
+                            generationMultiControlTypes.clear();
+                            return;
+                        }
+                        generationMultiControlTypes.add(type);
+                    }
+                    persistMultiControlReferences();
+                    showGenerate();
+                }).show();
+    }
+
+    private boolean isGenerationControlType(String type) {
+        return "canny".equals(type) || "lineart".equals(type) || "softedge".equals(type)
+                || "scribble".equals(type) || "tile".equals(type)
+                || "depth".equals(type) || "openpose".equals(type);
+    }
+
+    private void persistMultiControlReferences() {
+        StringBuilder paths = new StringBuilder();
+        for (File f : generationMultiControlReferences) {
+            if (paths.length() > 0) paths.append('|');
+            paths.append(f.getAbsolutePath());
+        }
+        prefs.edit().putString("generation_controlnet_multi_references", paths.toString())
+                .putString("generation_controlnet_multi_types", String.join(",", generationMultiControlTypes)).apply();
     }
 
     private void showEditScreen() {
@@ -2055,9 +2156,14 @@ public final class V14Activity extends Activity {
     }
 
     private void enqueueGeneration(Bitmap initBmp, Bitmap maskBmp, Bitmap ctrlBmp, String ctrlType, float strength, float ctrlStrength) {
+        enqueueGeneration(initBmp, maskBmp, ctrlBmp, ctrlType, strength, ctrlStrength, null);
+    }
+
+    private void enqueueGeneration(Bitmap initBmp, Bitmap maskBmp, Bitmap ctrlBmp, String ctrlType, float strength, float ctrlStrength,
+                                   MultiControlRequest multiControl) {
         if (ipAdapterEnabled) {
             List<LoraManager.LoraEntry> activeLoras = loras.activeLoras();
-            if (!activeLoras.isEmpty() || ctrlBmp != null || initBmp != null || prefs.getBoolean("hires", false)) {
+            if (!activeLoras.isEmpty() || ctrlBmp != null || initBmp != null || multiControl != null || prefs.getBoolean("hires", false)) {
                 Toast.makeText(this, "현재 IP-Adapter 그래프는 LoRA·ControlNet·Hires.fix·Img2Img와 함께 사용할 수 없습니다. 설정을 먼저 조정하세요.", Toast.LENGTH_LONG).show();
                 return;
             }
@@ -2157,6 +2263,25 @@ public final class V14Activity extends Activity {
                 }
             }
             final File finalControlNetFile = controlNetFile;
+            final MultiControlRequest requestedMultiControl = multiControl;
+            if (requestedMultiControl != null) {
+                if (requestedMultiControl.sources == null || requestedMultiControl.sources.length < 2
+                        || requestedMultiControl.types == null || requestedMultiControl.types.length != requestedMultiControl.sources.length) {
+                    Toast.makeText(this, "다중 ControlNet 입력 구성이 올바르지 않습니다.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                File[] selectedModels = new File[requestedMultiControl.types.length];
+                for (int i = 0; i < selectedModels.length; i++) {
+                    ModelManager.Model selected = ControlNetModelSelector.find(
+                            models.listByType(ModelManager.AssetType.CONTROLNET), requestedMultiControl.types[i]);
+                    if (selected == null) {
+                        Toast.makeText(this, "ControlNet " + requestedMultiControl.types[i] + " 모델을 먼저 설치하세요.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    selectedModels[i] = selected.file;
+                }
+                requestedMultiControl.models = selectedModels;
+            }
 
             if (generateBtn != null) generateBtn.setEnabled(false);
             if (cancelBtn != null) cancelBtn.setVisibility(View.VISIBLE);
@@ -2179,6 +2304,20 @@ public final class V14Activity extends Activity {
                         hires, 1.5f, 10, 0.5f, "latent",
                         initFile, maskFile, strength, ctrlFile, ctrlType, ctrlStrength,
                         ipReferenceFile, 0.8f, System.currentTimeMillis());
+                if (requestedMultiControl != null) {
+                    File[] controlInputs;
+                    try {
+                        controlInputs = prepareMultiControlFiles(requestedMultiControl.sources, requestedMultiControl.types, jobUid);
+                    } catch (IOException e) {
+                        runOnUiThread(() -> Toast.makeText(this, "다중 ControlNet 전처리 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                        return;
+                    }
+                    job.controlNetFiles = requestedMultiControl.models;
+                    job.controlImageFiles = controlInputs;
+                    job.controlTypes = requestedMultiControl.types.clone();
+                    job.controlStrengths = new float[controlInputs.length];
+                    for (int i = 0; i < controlInputs.length; i++) job.controlStrengths[i] = 0.8f;
+                }
                 if (finalIpReferences.size() > 1) {
                     java.util.ArrayList<File> copied = new java.util.ArrayList<>();
                     for (int i = 0; i < finalIpReferences.size(); i++) {
@@ -2212,6 +2351,33 @@ public final class V14Activity extends Activity {
         File f = new File(getCacheDir(), name);
         ImageEditProcessor.savePngWithMetadata(b, f, null, null);
         return f;
+    }
+
+    private File[] prepareMultiControlFiles(File[] sources, String[] types, String jobUid) throws IOException {
+        if (sources == null || types == null || sources.length != types.length || sources.length < 2) {
+            throw new IOException("다중 ControlNet 입력이 올바르지 않습니다");
+        }
+        File[] out = new File[sources.length];
+        try {
+            for (int i = 0; i < sources.length; i++) {
+                if (sources[i] == null || !sources[i].isFile()) throw new IOException("제어 이미지가 없습니다: " + i);
+                Bitmap source = BitmapFactory.decodeFile(sources[i].getAbsolutePath());
+                if (source == null) throw new IOException("제어 이미지를 읽을 수 없습니다: " + i);
+                try {
+                    Bitmap control = ImageEditProcessor.controlPreview(source, types[i]);
+                    out[i] = saveTempBitmap(control, "tmp_ctrl_" + jobUid + "_" + i + ".png");
+                    if (control != source && !control.isRecycled()) control.recycle();
+                } finally {
+                    if (!source.isRecycled()) source.recycle();
+                }
+                if (out[i] == null) throw new IOException("제어 이미지 전처리에 실패했습니다: " + i);
+            }
+            return out;
+        } catch (Exception e) {
+            for (File f : out) if (f != null) f.delete();
+            if (e instanceof IOException) throw (IOException) e;
+            throw new IOException("다중 ControlNet 전처리 실패: " + e.getMessage(), e);
+        }
     }
 
     private File saveGeneratedPng(GenerationQueue.Job job, Bitmap b, String genInfo, int idx) {
@@ -2488,6 +2654,41 @@ public final class V14Activity extends Activity {
                     runOnUiThread(this::showModelStore);
                 } catch (Exception e) {
                     runOnUiThread(() -> Toast.makeText(this, "LoRA 가져오기 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            });
+        } else if (req == REQ_PICK_MULTI_CONTROLNET_REFERENCE) {
+            TaskRuntime.fileExecutor().submit(() -> {
+                try {
+                    java.util.ArrayList<Uri> uris = new java.util.ArrayList<>();
+                    if (data.getClipData() != null) {
+                        for (int i = 0; i < data.getClipData().getItemCount() && i < 8; i++) {
+                            uris.add(data.getClipData().getItemAt(i).getUri());
+                        }
+                    } else if (uri != null) uris.add(uri);
+                    if (uris.size() < 2) throw new IOException("다중 ControlNet은 이미지 2장 이상이 필요합니다");
+                    File dir = new File(getFilesDir(), "references");
+                    if (!dir.exists() && !dir.mkdirs()) throw new IOException("참조 폴더를 만들 수 없습니다");
+                    java.util.ArrayList<File> imported = new java.util.ArrayList<>();
+                    for (int i = 0; i < uris.size(); i++) {
+                        File out = new File(dir, "controlnet_multi_" + System.currentTimeMillis() + "_" + i + ".png");
+                        try (java.io.InputStream in = getContentResolver().openInputStream(uris.get(i));
+                             java.io.OutputStream os = new java.io.BufferedOutputStream(new java.io.FileOutputStream(out))) {
+                            if (in == null) throw new IOException("제어 이미지 스트림을 열 수 없습니다");
+                            byte[] buf = new byte[64 * 1024]; int n;
+                            while ((n = in.read(buf)) != -1) os.write(buf, 0, n);
+                        }
+                        Bitmap check = BitmapFactory.decodeFile(out.getAbsolutePath());
+                        if (check == null) { out.delete(); throw new IOException("이미지 파일을 읽을 수 없습니다"); }
+                        check.recycle();
+                        imported.add(out);
+                    }
+                    generationMultiControlReferences.clear();
+                    generationMultiControlReferences.addAll(imported);
+                    generationMultiControlTypes.clear();
+                    persistMultiControlReferences();
+                    runOnUiThread(this::configureMultiControlTypes);
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(this, "다중 ControlNet 이미지 저장 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
                 }
             });
         } else if (req == REQ_PICK_CONTROLNET_REFERENCE) {
