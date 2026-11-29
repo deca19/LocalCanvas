@@ -8,7 +8,7 @@
 | 1. 엔진 | LoRA 네이티브 전달 (`jLoraPaths`/`jLoraWeights` JNI 연결 + `lora_apply_mode=at_runtime`) 및 IP-Adapter DGL 그래프의 sampler/scheduler 전달 | `PARTIAL / BUILD VERIFIED` | `localcanvas_jni.cpp`, `GenerationQueue.java`, `DglIpAdapterGraph.java` | JNI/Java wiring and graph source validation verified; device/model runtime still pending |
 | 2. 생성 설정 | Prompt/Negative, Seed, Steps, CFG, 해상도/비율, Batch, Sampler, Scheduler, CLIP Skip, Hires.fix, VAE | `IMPLEMENTED` | `V14Activity.java`, `GenerationQueue.java` | 실기기 검증 `BLOCKED` |
 | 3. LoRA | import/ON-OFF/강도/카테고리/트리거/캐릭터 연결, 검증 HTTPS 다운로드, 중단 후 Range/ETag·Last-Modified 재개, 학습 프로젝트·다중 이미지 데이터셋·기본 캡션·Rank/Steps/LR 설정 저장 및 검증 | `PARTIAL / BUILD VERIFIED` | `LoraManager.java`, `LoraTrainingProject.java`, `LoraTrainingProjectTest.java`, `V14Activity.java` | 실제 자동 캡셔닝·네이티브 학습 엔진·결과 `.safetensors` 생성은 미연결 |
-| 4. 편집 | Img2Img, Inpaint(`MaskCanvasView`), 멀티터치 확대·이동, Outpaint, 회전/자르기, CPU Canny/Lineart/Scribble/SoftEdge/Sketch/Color-grade/Grayscale/Invert/Sharpen/Denoise/Palette, 처리 결과 PNG 저장, ESRGAN AI 업스케일 vs Bicubic 분리, 전/후 비교 | `PARTIAL / BUILD VERIFIED` | `MaskCanvasView.java`, `MaskCoordinateTransform.java`, `ImageEditProcessor.java`, `V14Activity.java` | CPU 미리보기와 AI 기능을 구분; Depth는 proxy, OpenPose는 전용 모델 필요 |
+| 4. 편집 | Img2Img, Inpaint(`MaskCanvasView`), 멀티터치 확대·이동, Outpaint, 회전/자르기, CPU Canny/Lineart/Scribble/SoftEdge/Sketch/Color-grade/Grayscale/Invert/Sharpen/Denoise/Palette, 처리 결과 PNG 저장, ESRGAN AI 업스케일 vs Bicubic 분리, 전/후 비교 | `PARTIAL / BUILD VERIFIED` | `MaskCanvasView.java`, `MaskCoordinateTransform.java`, `ImageEditProcessor.java`, `V14Activity.java` | CPU 미리보기와 AI 기능을 구분; Depth는 실제 전처리 모델 없이는 거부하며 OpenPose는 전용 모델 필요 |
 | 5. 스토어 | HuggingFace & Civitai(SFW `nsfw=false`) 검색, 버전별/파일별 직접 다운로드 항목, 로컬 import, 구조·SHA·의존성 상태 구분 | `IMPLEMENTED / BUILD VERIFIED` | `ModelStoreRepository.java`, `ModelManager.java` | 실제 모델 추론 `INFERENCE_PENDING` |
 | 6. 다운로드 | HTTP 200/206/416, URL+ETag/Last-Modified 바인딩, 재시도 상한(3회), 속도/ETA, SHA-256, GGUF/SafeTensors 전체 구조 파서, 원자 교체 | `IMPLEMENTED / UNIT VERIFIED` | `ModelManager.java`, `DownloadValidator.java`, `AtomicModelFile.java`, `DownloadCoordinator.java` | HTTP 통합 시나리오 포함 |
 | 7. 모델 관리 | `ModelLeaseManager` 읽기/쓰기 락, ON/OFF, RAM/공간 확인 | `IMPLEMENTED` | `ModelLeaseManager.java`, `ModelManager.java` | - |
@@ -43,7 +43,7 @@
 - LoRA downloads now resume safely after cancellation and LoRA deletion normalizes installed `.safetensors`/legacy `.lora` paths while respecting active model leases.
 - Depth ControlNet no longer falls back to luminance; without a real depth vision model it fails explicitly, with a regression test covering this contract.
 - Gallery now supports Recent, Oldest, Name, and Favorites sorting while retaining search, favorites, pagination, thumbnails, comparison, metadata, and export.
-- Local verification: `:app:testDebugUnitTest` passed with 42 tests and `:app:assembleDebug` passed with ARM64 native output.
+- Local verification: `:app:testDebugUnitTest` passed with 43 tests and `:app:assembleDebug` passed with ARM64 native output.
 - Latest local APK SHA-256: `2E8B00323741B82401770A27C38548F0AFC2B6C8A62E8786B5FB7DA9A6D2EA26`.
 - Latest source checkpoint: local `7d1f00a`; the remote API checkpoint is `ea081a20479521e6faf4af410aaab324b01388d0`.
 ## V19.0 continuation checkpoint — multi-reference IP-Adapter
@@ -55,3 +55,4 @@
 - The multi-reference route intentionally rejects unsupported combinations currently absent from the DGL path: ControlNet, LoRA, Hires.fix, and Img2Img.
 - Verification: `:app:testDebugUnitTest` and `:app:assembleDebug` passed; ARM64 native CMake build passed. Local APK SHA-256: `C67813792E5E25AF6E1E447EA2196A2CF1ABF3FD6E2C056991E49B496245A521`.
 - Runtime generation with real IP-Adapter model files remains unverified here because no model assets or physical target device are available.
+- Final-head CI run `46254353135` succeeded with APK SHA-256 `df4b87836e15946e3c2d597da9899a0ed9102ba06af8242a2d3532c9d1b5caae`.
