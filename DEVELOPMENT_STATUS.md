@@ -114,6 +114,14 @@
 - Latest local APK SHA-256: `924B45EF75B8A298BC58F2FC12C8BB3545AF04EC3B91CACF7AC588C744B48E6B`.
 - Remote commits: folder organization `ad38b0a444f5888b95900e12b5851fadaa6dca76`, batch export `b86a360315aaf7b04be44a5b545916c211d774a0`. Actions runs `46280421308` and `46280957388` are in progress; CI APK hashes are recorded only after completion.
 
+## Latest webtoon editor checkpoint
+
+- Local commit `71532b3b4e9c4857340e46a322195b7c9b4219f8`: scene editing now exposes bubble X/Y, text size, dialogue, SFX, and spacing; values are clamped before persistence and round-trip tested through scene JSON.
+- Remote source commit: `7907766cf64b4706da1c19b112b7e2466dd9f64d`.
+- Local verification: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 native CMake build included.
+- Latest local APK SHA-256: `12B02D5084B10D82A6A51423BABAFDF94D2708DABF0D44E51DBAE20DE08FB9D4`.
+- Actions run `46281865502` is in progress; its CI APK hash will be recorded after artifact verification.
+
 ## Latest editor-history CI checkpoint
 
 - Source: remote `fix/v16.1-core` commit `47878ec76c12be553795e08a74f0091c79f37f05`.
