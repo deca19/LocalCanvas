@@ -64,3 +64,13 @@
 - Command: `./gradlew.bat --max-workers=2 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
 - Result: `BUILD SUCCESSFUL`; unit tests, lint, Java compilation, ARM64 CMake/native build, and debug APK packaging passed.
 
+## Latest incremental verification (2026-11-29)
+
+- `./gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon --max-workers=2`: PASS.
+- Unit test count: 41 passing, 0 failures.
+- ARM64 native CMake build and APK packaging: PASS.
+- Local APK SHA-256: `ACE2B7E3A929A3FBB0A427C4B3A53E911C799EF7F4D11EB7894D897E667C5631`.
+- Source checkpoint: `91a88a9d0b24146a37d5146f864124863450b692`.
+- IP-Adapter + ControlNet graph source assertions: PASS. Actual model inference remains unverified without compatible installed model files/runtime.
+- Physical device Vulkan, CPU fallback, thermal, battery, and Adreno checks: intentionally excluded.
+

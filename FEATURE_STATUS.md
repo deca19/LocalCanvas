@@ -25,3 +25,13 @@
 | 15. 저장공간 | 카테고리 용량, 캐시/임시파일 정리, 중복 SHA-256, JSON 백업/복원, v14→v15 마이그레이션 | `IMPLEMENTED` | `StorageCenter.java` | - |
 | 16. 진단 | 링 버퍼 로그, 오류 안내, 개인정보 제외 리포트 | `IMPLEMENTED` | `DiagnosticsCenter.java` | - |
 | CI / APK | GitHub Actions V16.1 `46129902303` (`lint test assembleDebug` + ARM64/JNI/Vulkan 검사) | `PASS` | `.github/workflows/build-apk.yml` | [실행 기록](https://github.com/deca19/LocalCanvas/actions/runs/46129902303) |
+
+## 2026-11-29 latest source checkpoint
+
+- Source checkpoint: `91a88a9d0b24146a37d5146f864124863450b692` on `fix/v16.1-core`.
+- Local verification: `:app:testDebugUnitTest` (41 tests), `:app:assembleDebug`, ARM64 CMake/native build: PASS.
+- The JNI generation path now retries a failed Vulkan `sd_generate_image` operation on a newly created CPU context when CPU fallback is enabled. This is compile-verified only; physical runtime fallback remains intentionally unverified.
+- IP-Adapter DGL now has a real combined IP-Adapter + one-ControlNet path using two named tensor inputs and official `ip_adapter::apply` / `controlnet::apply` operations. The ABI still represents one ControlNet per job; multi-ControlNet simultaneous application remains `PARTIAL`.
+- Prompt Studio now persists custom tags and favorites and ranks them in cursor autocomplete; the token count remains explicitly approximate until a model-specific tokenizer contract is exposed.
+- Latest local APK SHA-256: `ACE2B7E3A929A3FBB0A427C4B3A53E911C799EF7F4D11EB7894D897E667C5631`.
+- Actions run `46248266018` is the current remote APK build for this checkpoint; final CI SHA is recorded only after the run completes.

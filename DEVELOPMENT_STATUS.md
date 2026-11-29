@@ -54,3 +54,13 @@
 8. The IP-Adapter DGL builder now receives the queued job sampler and scheduler instead of hard-coding `dpm++2m`/`karras`; graph source validation covers custom values. Native DGL execution still requires an Android runtime with compatible installed model files.
 9. A real CPU-host DGL build was attempted twice. CMake/Ninja configured far enough to invoke NDK Clang, but the Windows host linker could not find system libraries (`kernel32`, `user32`, `msvcrt`, `libgcc`). See `DGL_HOST_VERIFICATION.md`; this is recorded as `HOST_BUILD_BLOCKED`, not as a successful DGL run.
 4. Keep runtime/model/device evidence separate from compile-time evidence in the reports.
+
+## Latest verified checkpoint (2026-11-29)
+
+- Source: `91a88a9d0b24146a37d5146f864124863450b692` (`fix/v16.1-core`).
+- Local `:app:testDebugUnitTest` passed with 41 tests; `:app:assembleDebug` passed with ARM64 native CMake output.
+- Local APK SHA-256: `ACE2B7E3A929A3FBB0A427C4B3A53E911C799EF7F4D11EB7894D897E667C5631`.
+- Native generation now retries a failed Vulkan diffusion operation on a newly created CPU context when the request enables fallback. This is source/build evidence, not physical-device runtime evidence.
+- IP-Adapter plus one ControlNet now has an official DGL composition path with named reference/control tensor inputs. Multi-ControlNet remains unsupported by the current one-slot native ABI.
+- Prompt Studio custom tags and favorites are persisted and exposed in autocomplete. Token count remains approximate and is not reported as model-tokenizer exact.
+- Remote APK Actions run `46248266018` is still in progress at the time of this update; no final CI SHA is recorded until it completes.
