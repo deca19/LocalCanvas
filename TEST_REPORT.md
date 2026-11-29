@@ -77,7 +77,7 @@
 ## CI final verification (2026-11-29)
 
 - Actions run `46251795515`: PASS.
-- CI `testDebugUnitTest`: 42 tests, 0 failures, 0 errors.
+- Previous CI `testDebugUnitTest`: 42 tests, 0 failures, 0 errors. Current local suite: 43 tests, 0 failures, 0 errors.
 - CI Java/resources/C++/JNI compilation, Lint, ARM64 native build, APK packaging: PASS.
 - CI APK archive contains `lib/arm64-v8a/liblocalcanvas_native.so` and `lib/arm64-v8a/libomp.so`.
 - Vulkan backend compile/link evidence is present in the CI build log; physical Vulkan execution remains intentionally excluded.
@@ -91,3 +91,9 @@
 - Added test: `DglIpAdapterGraphTest.multiReferenceGraphUsesIndependentNamedInputs`.
 - APK SHA-256: `C67813792E5E25AF6E1E447EA2196A2CF1ABF3FD6E2C056991E49B496245A521`.
 - Not performed: physical-device inference and Vulkan/CPU fallback runtime validation.
+
+## Final-head CI
+
+- Actions run `46254353135`: SUCCESS.
+- CI completed compilation, 43-test suite execution, Lint, ARM64 ELF/JNI/Vulkan checks, and APK packaging.
+- CI APK SHA-256: `df4b87836e15946e3c2d597da9899a0ed9102ba06af8242a2d3532c9d1b5caae`.
