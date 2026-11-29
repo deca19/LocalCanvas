@@ -71,6 +71,9 @@ public final class GenerationQueue {
         public File[] controlImageFiles;
         public String[] controlTypes;
         public float[] controlStrengths;
+        /** Original user-selected inputs retained for gallery settings restore. */
+        public File[] sourceIpAdapterImageFiles = new File[0];
+        public File[] sourceControlImageFiles = new File[0];
         public final float strength, controlStrength, ipAdapterStrength;
         public final String controlType;
         public final long createdAt;
@@ -175,6 +178,8 @@ public final class GenerationQueue {
             o.put("controlImageFiles", files(controlImageFiles));
             o.put("controlTypes", strings(controlTypes));
             o.put("controlStrengths", floats(controlStrengths));
+            o.put("sourceIpAdapterImages", files(sourceIpAdapterImageFiles));
+            o.put("sourceControlImages", files(sourceControlImageFiles));
             return o;
         }
 
@@ -216,6 +221,8 @@ public final class GenerationQueue {
             job.controlImageFiles = readFiles(o.optJSONArray("controlImageFiles"), job.controlImageFiles);
             if (o.has("controlTypes")) job.controlTypes = readStrings(o.optJSONArray("controlTypes"));
             if (o.has("controlStrengths")) job.controlStrengths = readFloats(o.optJSONArray("controlStrengths"));
+            job.sourceIpAdapterImageFiles = readFiles(o.optJSONArray("sourceIpAdapterImages"), job.sourceIpAdapterImageFiles);
+            job.sourceControlImageFiles = readFiles(o.optJSONArray("sourceControlImages"), job.sourceControlImageFiles);
             job.webtoonProjectPath = o.optString("webtoonProjectPath", "");
             job.webtoonSceneId = o.optString("webtoonSceneId", "");
             return job;

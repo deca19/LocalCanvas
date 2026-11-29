@@ -59,6 +59,8 @@ public class GenerationQueueTest {
         original.controlStrengths = new float[]{0.7f, 0.4f};
         original.ipAdapterImageFiles = new File[]{new File("/tmp/ref-a.png"), new File("/tmp/ref-b.png")};
         original.ipAdapterReferenceRoles = new String[]{"CHARACTER", "STYLE"};
+        original.sourceIpAdapterImageFiles = new File[]{new File("/source/ref-a.png"), new File("/source/ref-b.png")};
+        original.sourceControlImageFiles = new File[]{new File("/source/canny.png"), new File("/source/depth.png")};
         original.webtoonProjectPath = "/projects/storyboard";
         original.webtoonSceneId = "scene-stable-id";
 
@@ -77,6 +79,10 @@ public class GenerationQueueTest {
         assertEquals(2, restored.controlNetFiles.length);
         assertEquals(2, restored.ipAdapterImageFiles.length);
         assertArrayEquals(original.ipAdapterReferenceRoles, restored.ipAdapterReferenceRoles);
+        assertEquals(2, restored.sourceIpAdapterImageFiles.length);
+        assertTrue(restored.sourceIpAdapterImageFiles[0].getPath().replace('\\', '/').endsWith("/source/ref-a.png"));
+        assertEquals(2, restored.sourceControlImageFiles.length);
+        assertTrue(restored.sourceControlImageFiles[1].getPath().replace('\\', '/').endsWith("/source/depth.png"));
         assertEquals(original.webtoonProjectPath, restored.webtoonProjectPath);
         assertEquals(original.webtoonSceneId, restored.webtoonSceneId);
         assertEquals(original.hiresEnabled, restored.hiresEnabled);

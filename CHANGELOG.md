@@ -69,3 +69,10 @@
 - New local APK SHA-256: `766E01E2848796BB99AE904251CCAE210C622C35563520E824AFB8B834958812`.
 - Published prerelease `v19.0-local-20261130-preset` with this APK and source ZIP; source ZIP SHA-256 is `6D7384E55BE2F0961B479B10BADD8E43718639155F0A06C678F5E3949CD15D8B`.
 
+## 2026-11-30 — gallery restore input preservation
+
+- Generation jobs now retain original user-selected IP-Adapter and ControlNet input paths separately from temporary inference copies.
+- Queue persistence and generated PNG metadata include these source paths, and gallery “설정 복사/재생성” restores them only when the files still exist.
+- Added regression assertions for source-input persistence. Local verification passed with 63 tests, Lint, ARM64 native packaging, and APK assembly.
+- New local APK SHA-256: `56941D49B420C95DF50E8244CEAC2440F2456322043ACB18D1FD5A2766ECB161`.
+

@@ -1,5 +1,5 @@
-Warning: truncated output (original token count: 51899)
-Total output lines: 3507
+Warning: truncated output (original token count: 52742)
+Total output lines: 3557
 
 package com.localcanvas.app;
 
@@ -1085,7 +1085,327 @@ public final class V14Activity extends Activity {
         SeekBar brushSizeBar = new SeekBar(this);
         brushSizeBar.setMax(134);
         brushSizeBar.setProgress(26);
-        brushSizeBar.setOnSeekBarChangeLis…21899 tokens truncated…storCard.addView(restoreBtn);
+        brushSizeBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
+                float size = 6f + p;
+                maskView.setBrushSize(size);
+                brushSizeLabel.setText("브러시 크기: " + Math.round(size) + "px");
+            }
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
+        });
+        box.addView(brushSizeLabel);
+        box.addView(brushSizeBar);
+        TextView opacityLabel = ui.text("브러시 불투명도: 100%", 12, ui.muted);
+        SeekBar opacityBar = new SeekBar(this);
+        opacityBar.setMax(99);
+        opacityBar.setProgress(99);
+        opacityBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                float opacity = (progress + 1) / 100f;
+                maskView.setBrushOpacity(opacity);
+                opacityLabel.setText("브러시 불투명도: " + (progress + 1) + "%");
+            }
+            public void onStartTrackingTouch(SeekBar bar) {}
+            public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        box.addView(opacityLabel);
+        box.addView(opacityBar);
+
+        LinearLayout geoRow = ui.row();
+        Button rotBtn = ui.button("회전 90°");
+        rotBtn.setOnClickListener(v -> {
+            if (editSourceBitmap == null) return;
+            Bitmap next = ImageEditProcessor.rotate(editSourceBitmap, 90f);
+            editHistory.push(next);
+            editSourceBitmap = next;
+            maskView.setBackgroundBitmap(editSourceBitmap);
+        });
+        Button cropBtn = ui.button("1:1 자르기");
+        cropBtn.setOnClickListener(v -> {
+            if (editSourceBitmap == null) return;
+            Bitmap next = ImageEditProcessor.centerCropSquare(editSourceBitmap);
+            editHistory.push(next);
+            editSourceBitmap = next;
+            maskView.setBackgroundBitmap(editSourceBitmap);
+        });
+        Button resizeBtn = ui.button("크기 조절");
+        resizeBtn.setOnClickListener(v -> {
+            if (editSourceBitmap == null) return;
+            LinearLayout fields = ui.row();
+            EditText widthInput = ui.input("너비", String.valueOf(editSourceBitmap.getWidth()));
+            EditText heightInput = ui.input("높이", String.valueOf(editSourceBitmap.getHeight()));
+            fields.addView(widthInput, ui.lp(0, ui.dp(52), 1));
+            fields.addView(heightInput, ui.lp(0, ui.dp(52), 1));
+            new AlertDialog.Builder(this).setTitle("이미지 크기 조절 (일반 변환)").setView(fields)
+                    .setNegativeButton("취소", null)
+                    .setPositiveButton("적용", (d, w) -> {
+                        int targetW = Math.max(64, Math.min(4096, integer(widthInput, editSourceBitmap.getWidth())));
+                        int targetH = Math.max(64, Math.min(4096, integer(heightInput, editSourceBitmap.getHeight())));
+                        Bitmap next = ImageEditProcessor.resizeBicubic(editSourceBitmap, targetW, targetH);
+                        editHistory.push(next);
+                        editSourceBitmap = next;
+                        maskView.setBackgroundBitmap(editSourceBitmap);
+                    }).show();
+        });
+        Button outpaintBtn = ui.button("Outpaint 여백 설정");
+        outpaintBtn.setOnClickListener(v -> {
+            if (editSourceBitmap == null) return;
+            LinearLayout fields = ui.row();
+            EditText left = ui.input("왼쪽", "64");
+            EditText top = ui.input("위", "64");
+            EditText right = ui.input("오른쪽", "64");
+            EditText bottom = ui.input("아래", "64");
+            fields.addView(left, ui.lp(0, ui.dp(52), 1));
+            fields.addView(top, ui.lp(0, ui.dp(52), 1));
+            fields.addView(right, ui.lp(0, ui.dp(52), 1));
+            fields.addView(bottom, ui.lp(0, ui.dp(52), 1));
+            new AlertDialog.Builder(this).setTitle("Outpaint 확장 여백(px)").setView(fields)
+                    .setNegativeButton("취소", null)
+                    .setPositiveButton("적용", (d, w) -> {
+                        int l = Math.max(0, integer(left, 64));
+                        int t = Math.max(0, integer(top, 64));
+                        int r = Math.max(0, integer(right, 64));
+                        int b = Math.max(0, integer(bottom, 64));
+                        ImageEditProcessor.OutpaintPair pair = ImageEditProcessor.createOutpaintPair(editSourceBitmap, l, t, r, b);
+                        enqueueBitmapEdit(pair.initBitmap, pair.maskBitmap, null, "none", editDenoise);
+                    }).show();
+        });
+        Button imageUndoBtn = ui.button("이미지 실행취소");
+        imageUndoBtn.setOnClickListener(v -> {
+            Bitmap state = editHistory.undo();
+            if (state != null) { editSourceBitmap = state; maskView.setBackgroundBitmap(state); }
+        });
+        Button imageRedoBtn = ui.button("이미지 다시실행");
+        imageRedoBtn.setOnClickListener(v -> {
+            Bitmap state = editHistory.redo();
+            if (state != null) { editSourceBitmap = state; maskView.setBackgroundBitmap(state); }
+        });
+        geoRow.addView(rotBtn, ui.lp(0, ui.dp(42), 1));
+        geoRow.addView(cropBtn, ui.lp(0, ui.dp(42), 1));
+        geoRow.addView(resizeBtn, ui.lp(0, ui.dp(42), 1));
+        geoRow.addView(outpaintBtn, ui.lp(0, ui.dp(42), 1));
+        box.addView(geoRow);
+        LinearLayout imageHistoryRow = ui.row();
+        imageHistoryRow.addView(imageUndoBtn, ui.lp(0, ui.dp(42), 1));
+        imageHistoryRow.addView(imageRedoBtn, ui.lp(0, ui.dp(42), 1));
+        box.addView(imageHistoryRow);
+
+        LinearLayout cnRow = ui.row();
+        Button cnTypeBtn = ui.button("ControlNet: " + editControlType);
+        String[] cnTypes = {"none", "canny", "depth", "openpose", "lineart", "softedge", "scribble", "tile"};
+        cnTypeBtn.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("ControlNet 모드")
+                .setItems(cnTypes, (d, w) -> { editControlType = cnTypes[w]; cnTypeBtn.setText("ControlNet: " + editControlType); }).show());
+        Button cannyPreviewBtn = ui.button("전처리 미리보기");
+        cannyPreviewBtn.setOnClickListener(v -> {
+            if (editSourceBitmap == null) {
+                Toast.makeText(this, "먼저 이미지를 선택하세요.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            TaskRuntime.fileExecutor().submit(() -> {
+                try {
+                    Bitmap preview = ImageEditProcessor.controlPreview(editSourceBitmap, editControlType);
+                    editControlPreviewBitmap = preview;
+                    runOnUiThread(() -> { editCompareBitmap = preview; maskView.setBackgroundBitmap(preview); });
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            });
+        });
+        cnRow.addView(cnTypeBtn, ui.lp(0, ui.dp(42), 1));
+        cnRow.addView(cannyPreviewBtn, ui.lp(0, ui.dp(42), 1));
+        box.addView(cnRow);
+
+        LinearLayout directorRow = ui.row();
+        Button sketchBtn = ui.button("CPU 스케치");
+        sketchBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "sketch"));
+        Button lineBtn = ui.button("CPU 선화");
+        lineBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "lineart"));
+        Button colorBtn = ui.button("CPU 색감");
+        colorBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "color"));
+        Button grayBtn = ui.button("흑백");
+        grayBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "gray"));
+        Button colorInvertBtn = ui.button("반전");
+        colorInvertBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "invert"));
+        Button sharpBtn = ui.button("선명화");
+        sharpBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "sharp"));
+        Button denoiseBtn = ui.button("노이즈 제거");
+        denoiseBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "denoise"));
+        Button backgroundBtn = ui.button("CPU 배경 제거");
+        backgroundBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "background"));
+        directorRow.addView(sketchBtn, ui.lp(0, ui.dp(42), 1));
+        directorRow.addView(lineBtn, ui.lp(0, ui.dp(42), 1));
+        directorRow.addView(colorBtn, ui.lp(0, ui.dp(42), 1));
+        box.addView(directorRow);
+        LinearLayout directorRow2 = ui.row();
+        for (Button b : new Button[]{grayBtn, colorInvertBtn, sharpBtn, denoiseBtn, backgroundBtn}) directorRow2.addView(b, ui.lp(0, ui.dp(42), 1));
+        box.addView(directorRow2);
+        Button paletteBtn = ui.button("대표 색상 팔레트 (CPU 색감)");
+        paletteBtn.setOnClickListener(v -> showPaletteDialog(maskView));
+        box.addView(paletteBtn, ui.lp(-1, ui.dp(42)));
+
+        TextView denoiseLabel = ui.text("Denoise 강도: " + String.format(Locale.US, "%.2f", editDenoise), 12, ui.muted);
+        SeekBar denoiseBar = new SeekBar(this);
+        denoiseBar.setMax(100);
+        denoiseBar.setProgress((int) (editDenoise * 100));
+        denoiseBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean f) { editDenoise = Math.max(0.05f, p / 100f); denoiseLabel.setText("Denoise 강도: " + String.format(Locale.US, "%.2f", editDenoise)); }
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
+        });
+        box.addView(denoiseLabel);
+       …17742 tokens truncated… 무시했습니다: " + savedRole);
+                }
+            }
+        }
+        org.json.JSONArray savedLoras = o.optJSONArray("lora_paths");
+        org.json.JSONArray savedWeights = o.optJSONArray("lora_weights");
+        java.util.HashSet<String> wantedLoras = new java.util.HashSet<>();
+        java.util.HashMap<String, Float> wantedWeights = new java.util.HashMap<>();
+        if (savedLoras != null) {
+            for (int i = 0; i < savedLoras.length(); i++) {
+                String path = savedLoras.optString(i, "");
+                if (!path.isEmpty()) {
+                    wantedLoras.add(path);
+                    wantedWeights.put(path, savedWeights != null && i < savedWeights.length()
+                            ? (float) savedWeights.optDouble(i, 0.8) : 0.8f);
+                }
+            }
+        }
+        if (savedLoras != null) {
+            for (LoraManager.LoraEntry entry : loras.list(null, "All", false)) {
+                boolean enable = entry.isInstalled() && wantedLoras.contains(entry.file.getAbsolutePath());
+                float weight = wantedWeights.containsKey(entry.file.getAbsolutePath())
+                        ? wantedWeights.get(entry.file.getAbsolutePath()) : entry.weight;
+                loras.updateState(entry.id, enable, weight, entry.favorite);
+            }
+        }
+        prefs.edit()
+                .putString("prompt", o.optString("prompt", ""))
+                .putString("negative", o.optString("negative", ""))
+                .putString("width", String.valueOf(o.optInt("width", 512)))
+                .putString("height", String.valueOf(o.optInt("height", 512)))
+                .putString("steps", String.valueOf(o.optInt("steps", 20)))
+                .putString("cfg", String.valueOf(o.optDouble("cfg", 7.0)))
+                .putString("seed", String.valueOf(o.optLong("seed", -1L)))
+                .putString("batch", String.valueOf(o.optInt("batch", 1)))
+                .putString("clip_skip", String.valueOf(o.optInt("clip_skip", 1)))
+                .putString("sampler", selectedSampler)
+                .putString("scheduler", selectedScheduler)
+                .putBoolean("hires", o.optBoolean("hires", false))
+                .putBoolean("generation_controlnet_enabled", generationControlNetEnabled)
+                .putString("generation_controlnet_type", generationControlNetType)
+                .putFloat("generation_controlnet_strength", generationControlNetStrength)
+                .putBoolean("ip_adapter_enabled", ipAdapterEnabled)
+                .apply();
+    }
+
+    private void showSettings() {
+        screen("settings", "설정 · 저장공간 · 진단");
+        PerformanceMonitor.Snapshot perf = PerformanceMonitor.capture(this);
+
+        LinearLayout perfCard = ui.col();
+        perfCard.addView(ui.text("시스템 진단\n" + (engineReady() ? NativeEngine.nativeBackendStatus() : "네이티브 라이브러리 없음")
+                + "\nRAM: " + perf.availRamMb + "/" + perf.totalRamMb + " MB · 발열: " + perf.thermalLabel
+                + "\n권장 스레드: " + perf.recommendedThreads, 13, ui.text));
+
+        CheckBox vkCb = new CheckBox(this);
+        vkCb.setText("Vulkan GPU 가속 사용 (권장)");
+        vkCb.setTextColor(ui.text);
+        vkCb.setChecked(prefs.getBoolean("use_vulkan", true));
+        vkCb.setOnCheckedChangeListener((b, c) -> prefs.edit().putBoolean("use_vulkan", c).apply());
+        perfCard.addView(vkCb);
+
+        CheckBox cpuCb = new CheckBox(this);
+        cpuCb.setText("Vulkan 실패 시 CPU 폴백 허용");
+        cpuCb.setTextColor(ui.text);
+        cpuCb.setChecked(prefs.getBoolean("cpu_fallback", true));
+        cpuCb.setOnCheckedChangeListener((b, c) -> prefs.edit().putBoolean("cpu_fallback", c).apply());
+        perfCard.addView(cpuCb);
+
+        CheckBox lowMemCb = new CheckBox(this);
+        lowMemCb.setText("저메모리 모드 (VAE Tiling + Direct Conv)");
+        lowMemCb.setTextColor(ui.text);
+        lowMemCb.setChecked(prefs.getBoolean("low_mem_mode", perf.recommendLowMemMode));
+        lowMemCb.setOnCheckedChangeListener((b, c) -> prefs.edit().putBoolean("low_mem_mode", c).apply());
+        perfCard.addView(lowMemCb);
+
+        Button themeBtn = ui.button(ui.dark ? "라이트 테마로 전환" : "다크 테마로 전환");
+        themeBtn.setOnClickListener(v -> {
+            boolean next = !ui.dark;
+            prefs.edit().putBoolean("dark_theme", next).apply();
+            ui = new UiKit(this, next);
+            showSettings();
+        });
+        perfCard.addView(themeBtn);
+        ui.card(content, perfCard);
+
+        LinearLayout storCard = ui.col();
+        storCard.addView(ui.text("저장 공간 센터\n" + storage.report(), 13, ui.muted));
+        Button cleanBtn = ui.button("캐시 및 임시 파일 정리");
+        cleanBtn.setOnClickListener(v -> {
+            int n = storage.cleanCacheAndOrphans();
+            Toast.makeText(this, n + "개 파일 정리됨", Toast.LENGTH_SHORT).show();
+            showSettings();
+        });
+        Button dupBtn = ui.button("중복 모델 SHA-256 검사");
+        dupBtn.setOnClickListener(v -> TaskRuntime.fileExecutor().submit(() -> {
+            List<String> dups = storage.findDuplicateModels();
+            runOnUiThread(() -> Toast.makeText(this, dups.isEmpty() ? "중복 모델 없음" : "중복 발견: " + String.join(", ", dups), Toast.LENGTH_LONG).show());
+        }));
+        Button backupBtn = ui.button("설정/스튜디오 JSON 백업");
+        backupBtn.setOnClickListener(v -> TaskRuntime.fileExecutor().submit(() -> {
+            try {
+                File f = storage.exportBackup(characters);
+                runOnUiThread(() -> Toast.makeText(this, "백업 완료: " + f.getName(), Toast.LENGTH_SHORT).show());
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }));
+        Button restoreBtn = ui.button("최신 백업 복원");
+        restoreBtn.setOnClickListener(v -> {
+            boolean ok = storage.restoreLatestBackup(characters);
+            if (ok) {
+                boolean queueReloaded = generationQueue.reloadFromDiskIfIdle(new GenerationQueue.Listener() {
+                    public void started(int index, int total) { mainHandler.post(progressPoller); }
+                    public void completed(Bitmap image, int index) {}
+                    public void failed(String message, int index) {}
+                });
+                Toast.makeText(this, queueReloaded
+                        ? "캐릭터/설정/대기열 복원 완료"
+                        : "캐릭터/설정 복원 완료 · 실행 중인 대기열은 다음 앱 시작에 적용됩니다.", Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(this, "복원할 백업 파일이 없습니다.", Toast.LENGTH_SHORT).show();
+            }
+        });
+        Button diagBtn = ui.button("진단 리포트 내보내기 (개인정보 제외)");
+        diagBtn.setOnClickListener(v -> TaskRuntime.fileExecutor().submit(() -> {
+            try {
+                File f = DiagnosticsCenter.exportSanitizedReport(this);
+                runOnUiThread(() -> Toast.makeText(this, "리포트 저장: " + f.getName(), Toast.LENGTH_LONG).show());
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }));
+        Button shareDiagBtn = ui.button("진단 리포트 공유");
+        shareDiagBtn.setOnClickListener(v -> TaskRuntime.fileExecutor().submit(() -> {
+            try {
+                File f = DiagnosticsCenter.exportSanitizedReport(this);
+                runOnUiThread(() -> {
+                    try {
+                        DiagnosticsCenter.shareSanitizedReport(this, f);
+                    } catch (Exception e) {
+                        Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }));
+        storCard.addView(cleanBtn);
+        storCard.addView(dupBtn);
+        storCard.addView(backupBtn);
+        storCard.addView(restoreBtn);
         storCard.addView(diagBtn);
         storCard.addView(shareDiagBtn);
         ui.card(content, storCard);
@@ -1220,6 +1540,7 @@ public final class V14Activity extends Activity {
             }
             final File finalControlNetFile = controlNetFile;
             final MultiControlRequest requestedMultiControl = multiControl;
+            final File finalSingleControlSource = generationControlNetReferenceFile;
             if (requestedMultiControl != null) {
                 if (requestedMultiControl.sources == null || requestedMultiControl.sources.length < 2
                         || requestedMultiControl.types == null || requestedMultiControl.types.length != requestedMultiControl.sources.length) {
@@ -1263,6 +1584,12 @@ public final class V14Activity extends Activity {
                 job.webtoonProjectPath = targetProjectPath;
                 job.webtoonSceneId = targetSceneId;
                 job.ipAdapterReferenceRoles = finalIpReferenceRoles.clone();
+                job.sourceIpAdapterImageFiles = finalIpReferences.toArray(new File[0]);
+                if (requestedMultiControl != null) {
+                    job.sourceControlImageFiles = requestedMultiControl.sources.clone();
+                } else if (finalSingleControlSource != null && finalSingleControlSource.isFile()) {
+                    job.sourceControlImageFiles = new File[]{finalSingleControlSource};
+                }
                 if (requestedMultiControl != null) {
                     File[] controlInputs;
                     try {
@@ -1396,12 +1723,26 @@ public final class V14Activity extends Activity {
                 meta.put("controlnet_types", controlTypes);
                 meta.put("controlnet_strengths", controlStrengths);
             }
+            if (job.sourceControlImageFiles != null && job.sourceControlImageFiles.length > 0) {
+                org.json.JSONArray sourceControls = new org.json.JSONArray();
+                for (File source : job.sourceControlImageFiles) {
+                    if (source != null && source.isFile()) sourceControls.put(source.getAbsolutePath());
+                }
+                if (sourceControls.length() > 0) meta.put("control_source_images", sourceControls);
+            }
             meta.put("ip_adapter", job.ipAdapter != null);
             meta.put("ip_adapter_strength", job.ipAdapterStrength);
             if (job.ipAdapterReferenceStrengths != null && job.ipAdapterReferenceStrengths.length > 0) {
                 org.json.JSONArray referenceStrengths = new org.json.JSONArray();
                 for (float value : job.ipAdapterReferenceStrengths) referenceStrengths.put(clampReferenceStrength(value));
                 meta.put("ip_adapter_reference_strengths", referenceStrengths);
+            }
+            if (job.sourceIpAdapterImageFiles != null && job.sourceIpAdapterImageFiles.length > 0) {
+                org.json.JSONArray sourceReferences = new org.json.JSONArray();
+                for (File source : job.sourceIpAdapterImageFiles) {
+                    if (source != null && source.isFile()) sourceReferences.put(source.getAbsolutePath());
+                }
+                if (sourceReferences.length() > 0) meta.put("ip_adapter_source_references", sourceReferences);
             }
             org.json.JSONArray loraFiles = new org.json.JSONArray();
             org.json.JSONArray loraWeights = new org.json.JSONArray();

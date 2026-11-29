@@ -134,3 +134,11 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - Source ZIP: `https://github.com/deca19/LocalCanvas/releases/download/v19.0-local-20261130-preset/LocalCanvas-v19.0-local-20261130-preset-source-2.zip`
 - Source ZIP SHA-256: `6D7384E55BE2F0961B479B10BADD8E43718639155F0A06C678F5E3949CD15D8B`
 
+## Gallery restore input preservation increment
+
+- Queue jobs retain original IP-Adapter and ControlNet source paths in addition to temporary inference files.
+- Gallery metadata and settings restore now use those source paths when they remain available; missing files are not fabricated.
+- Command: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`
+- Result: SUCCESS; 63 tests, 0 failures, 0 errors; ARM64 native build and APK packaging passed.
+- APK SHA-256: `56941D49B420C95DF50E8244CEAC2440F2456322043ACB18D1FD5A2766ECB161`
+
