@@ -1,6 +1,7 @@
 package com.localcanvas.app;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Build;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -62,4 +63,16 @@ public final class DiagnosticsCenter {
         Files.write(out.toPath(), sb.toString().getBytes(StandardCharsets.UTF_8));
         return out;
     }
+
+    /** Shares the saved privacy-safe report through the platform chooser. */
+    public static void shareSanitizedReport(Context c, File report) throws Exception {
+        if (report == null || !report.isFile()) throw new java.io.FileNotFoundException("진단 리포트 파일이 없습니다");
+        String body = new String(Files.readAllBytes(report.toPath()), StandardCharsets.UTF_8);
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("text/plain");
+        send.putExtra(Intent.EXTRA_SUBJECT, "LocalCanvas 진단 리포트");
+        send.putExtra(Intent.EXTRA_TEXT, body);
+        c.startActivity(Intent.createChooser(send, "진단 리포트 공유"));
+    }
 }
+

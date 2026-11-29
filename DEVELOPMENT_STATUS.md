@@ -170,6 +170,12 @@
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Latest local APK SHA-256: `F4BEF625F4FFF473E5D27F4438BCCF60C129479C8880980CB0BCB0724CE1C823`.
 - Physical Vulkan/CPU-fallback execution remains excluded from validation; real model inference is not claimed.
+
+## V19.0 continuation checkpoint — diagnostic report sharing
+
+- Added a real Android share-sheet action for the privacy-sanitized diagnostic report. The report is still written to the app cache first, then its text is shared through `ACTION_SEND`; no private paths or raw prompt/model files are included.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Latest local APK SHA-256: `0E375EB10ED1A9842E8D3CBE8FF9C5F46772D30875FB4FF92B3F15D39C58011A`.
 ## Latest continuation — multi-reference IP-Adapter
 
 Implemented and locally verified a multi-reference IP-Adapter path. The Android picker can import up to 16 images, the queue stores each reference as a temporary PNG, and JNI passes named Bitmap inputs to a DGL graph that independently encodes and applies each reference. This is an actual engine graph path, not a prompt merge.

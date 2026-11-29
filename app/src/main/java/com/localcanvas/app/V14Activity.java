@@ -1867,11 +1867,27 @@ public final class V14Activity extends Activity {
                 runOnUiThread(() -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
             }
         }));
+        Button shareDiagBtn = ui.button("진단 리포트 공유");
+        shareDiagBtn.setOnClickListener(v -> TaskRuntime.fileExecutor().submit(() -> {
+            try {
+                File f = DiagnosticsCenter.exportSanitizedReport(this);
+                runOnUiThread(() -> {
+                    try {
+                        DiagnosticsCenter.shareSanitizedReport(this, f);
+                    } catch (Exception e) {
+                        Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }));
         storCard.addView(cleanBtn);
         storCard.addView(dupBtn);
         storCard.addView(backupBtn);
         storCard.addView(restoreBtn);
         storCard.addView(diagBtn);
+        storCard.addView(shareDiagBtn);
         ui.card(content, storCard);
     }
 
