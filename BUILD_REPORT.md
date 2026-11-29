@@ -117,3 +117,18 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - APK SHA-256: `7abeb9f25dd447d35f323ea7d9947094bf32aad1b0bcf3a39ffc578930dd3e1a`
 - Local APK SHA-256: `DB782AD92493591DC635B9868DA81A4F6A149423363181BEFD72D1F993B34334`
 
+## Character binding checkpoint — 2026-11-30
+
+- Source: `99719aba056e73513b8fb3d3131dab93f6f0ee46`
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS.
+- Unit test result: 63 tests, 0 failures, 0 errors.
+- APK: `app/build/outputs/apk/debug/app-debug.apk`
+- APK size: 1,163,137 bytes.
+- APK SHA-256: `F484D04EBA02F7260D809EABA0BE27167AC12CAAC4F7E7190F3D932FC25885AA`
+- Manifest check: versionCode 161, target SDK 35.
+- ARM64 ELF check: `liblocalcanvas_native.so` is ELF64 AArch64.
+- JNI symbols found: `nativeGenerateEx`, `nativeUpscale`, `nativePreprocessCanny`.
+- Vulkan linkage found: `NEEDED libvulkan.so`.
+- GitHub Actions `46310546921` was cancelled after the runner remained in the same Gradle step for more than nine hours; no CI APK artifact or CI SHA was claimed for this run.
+
+
