@@ -116,6 +116,7 @@ public final class V14Activity extends Activity {
     private final java.util.List<File> ipAdapterReferenceFiles = new java.util.ArrayList<>();
     private ReferenceImageStore referenceStore;
     private ReferenceImageStore.Role selectedReferenceRole = ReferenceImageStore.Role.CHARACTER;
+    private float ipAdapterStrength = 0.8f;
     private boolean generationControlNetEnabled;
     private String generationControlNetType = "none";
     private File generationControlNetReferenceFile;
@@ -262,6 +263,7 @@ public final class V14Activity extends Activity {
         selectedSampler = prefs.getString("sampler", "euler");
         selectedScheduler = prefs.getString("scheduler", "auto");
         ipAdapterEnabled = prefs.getBoolean("ip_adapter_enabled", false);
+        ipAdapterStrength = Math.max(0f, Math.min(1f, prefs.getFloat("ip_adapter_strength", 0.8f)));
         try {
             selectedReferenceRole = ReferenceImageStore.Role.valueOf(
                     prefs.getString("ip_adapter_reference_role", ReferenceImageStore.Role.CHARACTER.name()));
@@ -700,6 +702,22 @@ public final class V14Activity extends Activity {
                 }).show());
         ipRoleRow.addView(ipRoleBtn, ui.lp(-1, ui.dp(44)));
         form.addView(ipRoleRow);
+        TextView ipStrengthLabel = ui.text("IP-Adapter 참조 강도: " + String.format(Locale.US, "%.2f", ipAdapterStrength), 12, ui.muted);
+        SeekBar ipStrengthBar = new SeekBar(this);
+        ipStrengthBar.setMax(100);
+        ipStrengthBar.setProgress(Math.round(ipAdapterStrength * 100f));
+        ipStrengthBar.setContentDescription("IP-Adapter 참조 강도");
+        ipStrengthBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                ipAdapterStrength = progress / 100f;
+                ipStrengthLabel.setText("IP-Adapter 참조 강도: " + String.format(Locale.US, "%.2f", ipAdapterStrength));
+                if (fromUser) prefs.edit().putFloat("ip_adapter_strength", ipAdapterStrength).apply();
+            }
+            public void onStartTrackingTouch(SeekBar bar) {}
+            public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        form.addView(ipStrengthLabel);
+        form.addView(ipStrengthBar);
         form.addView(ui.text("역할은 참조 파일과 함께 저장됩니다. 현재 DGL 엔진은 역할별 독립 강도 적용을 아직 지원하지 않습니다.", 11, ui.muted));
 
         LinearLayout controlRow = ui.row();
@@ -2262,6 +2280,10 @@ public final class V14Activity extends Activity {
         if (o.has("ip_adapter")) {
             ipAdapterEnabled = o.optBoolean("ip_adapter", false)
                     && ipAdapterReferenceFile != null && ipAdapterReferenceFile.isFile();
+            if (o.has("ip_adapter_strength")) {
+                ipAdapterStrength = Math.max(0f, Math.min(1f, (float) o.optDouble("ip_adapter_strength", 0.8)));
+                prefs.edit().putFloat("ip_adapter_strength", ipAdapterStrength).apply();
+            }
             String savedRole = o.optString("ip_adapter_reference_role", "");
             if (!savedRole.isEmpty()) {
                 try {
@@ -2573,7 +2595,7 @@ public final class V14Activity extends Activity {
                         useVulkan, cpuFallback, true, true, vaeTiling,
                         hires, 1.5f, 10, 0.5f, "latent",
                         initFile, maskFile, strength, ctrlFile, ctrlType, ctrlStrength,
-                        ipReferenceFile, 0.8f, System.currentTimeMillis());
+                        ipReferenceFile, ipAdapterStrength, System.currentTimeMillis());
                 if (requestedMultiControl != null) {
                     File[] controlInputs;
                     try {
@@ -3110,7 +3132,7 @@ public final class V14Activity extends Activity {
                     if (uris.isEmpty()) throw new IllegalArgumentException("참조 이미지가 없습니다");
                     java.util.ArrayList<File> imported = new java.util.ArrayList<>();
                     for (int i = 0; i < uris.size(); i++) {
-                        imported.add(referenceStore.importUri(uris.get(i), selectedReferenceRole, 0.8f).file);
+                        imported.add(referenceStore.importUri(uris.get(i), selectedReferenceRole, ipAdapterStrength).file);
                     }
                     ipAdapterReferenceFiles.clear(); ipAdapterReferenceFiles.addAll(imported);
                     ipAdapterReferenceFile = imported.get(0);

@@ -363,6 +363,7 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Existing multi-reference input limits and unsupported-combination guards remain unchanged.
 - Targeted `:app:testDebugUnitTest` passed after the Java integration; full APK verification follows this checkpoint.
 - Gallery PNG metadata now records the selected reference role, and settings restoration validates and reapplies known roles while logging unknown metadata.
+- IP-Adapter reference strength now has a 0.00–1.00 UI control, is persisted in settings and gallery metadata, and is passed into the GenerationQueue/native DGL request instead of using a hard-coded `0.8`.
 
 ## Latest continuation — complete webtoon project archive
 
