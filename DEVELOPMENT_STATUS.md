@@ -396,4 +396,13 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Added an `전체 장면 순차 생성` action. Each non-empty scene is queued as an individual job, preserving its prompt, negative prompt, selected installed model, and destination scene ID while the single-consumer queue performs generation sequentially.
 - Added persistence regression coverage for webtoon destination fields in `GenerationQueueTest`.
 - Verification: `:app:testDebugUnitTest --tests com.localcanvas.app.GenerationQueueTest` passed. The full build before the test-only change passed; a final APK rebuild is still required after this checkpoint.
+# V19.0 LoRA import safety checkpoint — 2026-11-30
+
+- Local commit: `75fbeb2d8e700b1d396c95f806a1c88dab7cff0f`.
+- Remote checkpoint: `dd36aba8d4c8b90f85bf7b090e6233c4cfc6ca93`.
+- LoRA import now acquires the shared write lease, rejects replacement while queued work uses the file, validates the model payload, rejects exact duplicates by size plus SHA-256, and atomically activates the file.
+- Local verification: 65 unit tests, lint, ARM64 CMake/native build, and APK packaging passed.
+- APK SHA-256: `8F30A6126C2BEE630E90CA90632F2B51825A4C0965DD649BC507437DD82CC7F5`.
+- Actions run `46316586278` was manually dispatched for the remote checkpoint; completion is recorded separately.
+
 

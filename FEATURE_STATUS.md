@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 LoRA import safety checkpoint
+
+- LoRA 가져오기는 모델 쓰기 잠금을 사용하고, 생성 대기열에서 사용 중인 파일의 교체를 차단한다.
+- SafeTensors/GGUF 형식 검증 후 크기와 SHA-256이 모두 같은 중복 파일을 원자 교체 전에 거부한다.
+- `LoraCompatibilityTest`에 동일 파일·다른 파일 해시 비교 회귀 테스트를 추가했다.
+- 로컬 검증: 65 tests, Lint, ARM64 CMake/native build, APK packaging 통과.
+- APK SHA-256: `8F30A6126C2BEE630E90CA90632F2B51825A4C0965DD649BC507437DD82CC7F5`.
+
 > 최신 소스 기준. 실기기/GPU 런타임과 실제 모델 추론은 별도로 표시하며 완료로 표시하지 않는다.
 
 ## 2026-11-30 latest verified checkpoint
