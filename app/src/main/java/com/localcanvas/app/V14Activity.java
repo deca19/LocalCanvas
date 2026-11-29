@@ -553,8 +553,11 @@ public final class V14Activity extends Activity {
             prompts.addCustomTag(tag);
             Toast.makeText(this, "사용자 태그로 저장했습니다.", Toast.LENGTH_SHORT).show();
         });
+        Button weightTagBtn = ui.button("태그 가중치");
+        weightTagBtn.setOnClickListener(v -> showPromptWeightDialog());
         tagTools.addView(favoriteTagBtn, ui.lp(0, ui.dp(44), 1));
         tagTools.addView(customTagBtn, ui.lp(0, ui.dp(44), 1));
+        tagTools.addView(weightTagBtn, ui.lp(0, ui.dp(44), 1));
         form.addView(tagTools);
         TextView tokenCountView = ui.text("추정 태그 토큰: " + prompts.estimatedTokenCount(promptInput.getText().toString()), 12, ui.muted);
         form.addView(tokenCountView);
@@ -2661,6 +2664,42 @@ public final class V14Activity extends Activity {
         }));
         dialog.setOnDismissListener(d -> cancel.set(true));
         dialog.show();
+    }
+
+    private void showPromptWeightDialog() {
+        if (promptInput == null) return;
+        String raw = promptInput.getText().toString();
+        int comma = raw.lastIndexOf(',');
+        String tag = raw.substring(comma + 1).trim();
+        if (tag.isEmpty()) {
+            Toast.makeText(this, "프롬프트 끝에 가중치를 적용할 태그를 입력하세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        LinearLayout body = ui.col();
+        TextView value = ui.text("가중치: 1.00", 14, ui.text);
+        SeekBar bar = new SeekBar(this);
+        bar.setMax(175); // 0.25 .. 2.00
+        bar.setProgress(75);
+        bar.setContentDescription("프롬프트 태그 가중치");
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                value.setText(String.format(Locale.US, "가중치: %.2f", 0.25f + progress / 100f));
+            }
+            public void onStartTrackingTouch(SeekBar seekBar) {}
+            public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
+        body.addView(value);
+        body.addView(bar);
+        new AlertDialog.Builder(this).setTitle("태그 가중치")
+                .setMessage(tag)
+                .setView(body)
+                .setPositiveButton("적용", (d, which) -> {
+                    float weight = 0.25f + bar.getProgress() / 100f;
+                    String prefix = comma >= 0 ? raw.substring(0, comma + 1) + " " : "";
+                    promptInput.setText(prefix + prompts.applyWeight(tag, weight));
+                    promptInput.setSelection(promptInput.length());
+                })
+                .setNegativeButton("취소", null).show();
     }
 
     private void presetDialog() {

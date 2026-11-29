@@ -319,3 +319,10 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Multi-ControlNet generation now carries persisted strengths, using `0.8` for legacy settings instead of passing zero-strength values.
 - Existing single-ControlNet metadata remains backward compatible.
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+
+## Latest continuation — prompt weight control
+
+- Connected the existing `PromptStudio.applyWeight` implementation to the generation screen with a 0.25–2.00 seekbar dialog for the current comma-delimited tag.
+- The weighted tag replaces only the active prompt segment; other prompt segments remain unchanged and the normal prompt history/autocomplete flow is preserved.
+- Local verification after this UI change: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Local APK SHA-256: `3009FF4360B2B8A6A955111DF10F01B8DEDE27AD795824259A41EF6CBAD97F39`.
