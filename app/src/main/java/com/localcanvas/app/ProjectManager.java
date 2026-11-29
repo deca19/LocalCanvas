@@ -195,8 +195,7 @@ public final class ProjectManager {
             while ((entry = zip.getNextEntry()) != null) {
                 if (++entries > 10000) throw new IOException("ZIP 항목 수가 너무 많습니다");
                 String name = entry.getName();
-                if (name == null || name.isEmpty() || name.startsWith("/") || name.startsWith("\\")
-                        || name.contains("\\") || name.contains("../") || name.equals("..") || name.startsWith("../")) {
+                if (!isSafeArchiveEntryName(name)) {
                     throw new IOException("허용되지 않은 ZIP 경로입니다");
                 }
                 File target = new File(temp, name);
@@ -242,6 +241,12 @@ public final class ProjectManager {
         File[] children = file.listFiles();
         if (children != null) for (File child : children) deleteRecursively(child);
         file.delete();
+    }
+
+    /** Returns whether a ZIP entry is a relative, slash-normalized project path. */
+    static boolean isSafeArchiveEntryName(String name) {
+        return name != null && !name.isEmpty() && !name.startsWith("/") && !name.startsWith("\\")
+                && !name.contains("\\") && !name.contains("../") && !name.equals("..") && !name.startsWith("../");
     }
 
     private static void zipDirectory(File current, File base, ZipOutputStream zip) throws IOException {

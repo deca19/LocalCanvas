@@ -63,6 +63,16 @@ public class StorageAndStudioTest {
     }
 
     @Test
+    public void projectArchiveEntryValidationRejectsTraversal() {
+        assertTrue(ProjectManager.isSafeArchiveEntryName("storyboard.json"));
+        assertTrue(ProjectManager.isSafeArchiveEntryName("scenes/scene-1.json"));
+        assertFalse(ProjectManager.isSafeArchiveEntryName("../outside.txt"));
+        assertFalse(ProjectManager.isSafeArchiveEntryName("scenes\\outside.txt"));
+        assertFalse(ProjectManager.isSafeArchiveEntryName("/absolute.txt"));
+        assertFalse(ProjectManager.isSafeArchiveEntryName(""));
+    }
+
+    @Test
     public void webtoonBubbleLayoutRoundTripsThroughSceneJson() {
         ProjectManager.Scene scene = new ProjectManager.Scene("scene-1", "컷 1", "city");
         scene.negative = "blurry";
@@ -127,4 +137,3 @@ public class StorageAndStudioTest {
         q.shutdown();
     }
 }
-
