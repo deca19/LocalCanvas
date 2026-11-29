@@ -103,3 +103,5 @@
 - `./gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon --max-workers=2`: SUCCESS.
 - Test suite now contains 45 tests, including independent multi-ControlNet graph coverage.
 - ARM64 native CMake build and APK packaging: SUCCESS.
+
+Latest multi-ControlNet CI run `46256378458` also passed compilation, unit tests, Lint, ARM64/JNI/Vulkan checks, and APK packaging. APK SHA-256: `a441193c6cbf536c871bbd7f84e7413e0ee0d025d16a1da6ed0aa2af212f29e1`.
