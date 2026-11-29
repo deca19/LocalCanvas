@@ -4,12 +4,14 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.OpenableColumns;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
@@ -1493,7 +1495,8 @@ public final class V14Activity extends Activity {
                     addImages.setOnClickListener(v -> {
                         pendingLoraProjectId = project.id;
                         Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                        pick.setType("image/*");
+                        pick.setType("*/*");
+                        pick.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "text/plain"});
                         pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                         pick.addCategory(Intent.CATEGORY_OPENABLE);
                         startActivityForResult(pick, REQ_PICK_LORA_DATASET);
@@ -3537,8 +3540,26 @@ public final class V14Activity extends Activity {
                     if (data.getClipData() != null) {
                         for (int i = 0; i < data.getClipData().getItemCount(); i++) uris.add(data.getClipData().getItemAt(i).getUri());
                     } else if (data.getData() != null) uris.add(data.getData());
+                    Map<String, String> selectedCaptions = new java.util.HashMap<>();
+                    for (Uri selected : uris) {
+                        String displayName = documentDisplayName(selected);
+                        if (!displayName.toLowerCase(Locale.ROOT).endsWith(".txt")) continue;
+                        try (java.io.InputStream in = getContentResolver().openInputStream(selected);
+                             java.io.Reader reader = in == null ? null
+                                     : new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)) {
+                            if (reader == null) continue;
+                            StringBuilder text = new StringBuilder();
+                            char[] chars = new char[4096];
+                            int count;
+                            while ((count = reader.read(chars)) != -1) text.append(chars, 0, count);
+                            String caption = normalizeDatasetCaption(text.toString());
+                            if (!caption.isEmpty()) selectedCaptions.put(datasetCaptionKey(displayName), caption);
+                        }
+                    }
                     int added = 0;
                     for (Uri selected : uris) {
+                        String displayName = documentDisplayName(selected);
+                        if (displayName.toLowerCase(Locale.ROOT).endsWith(".txt")) continue;
                         String filename = "image_" + System.currentTimeMillis() + "_" + added + ".img";
                         File out = new File(imageDir, filename);
                         File temp = new File(out.getPath() + ".part");
@@ -3555,17 +3576,50 @@ public final class V14Activity extends Activity {
                             if (check == null) { out.delete(); continue; }
                             check.recycle();
                         } catch (Exception invalid) { out.delete(); continue; }
-                        project.addImage(out, project.triggerWords);
+                        String caption = selectedCaptions.get(datasetCaptionKey(displayName));
+                        project.addImage(out, caption == null || caption.isEmpty() ? project.triggerWords : caption);
                         added++;
                     }
                     project.save(projectDir);
                     int imported = added;
-                    runOnUiThread(() -> { Toast.makeText(this, "학습 이미지 " + imported + "개 추가됨", Toast.LENGTH_SHORT).show(); showModelStore(); });
+                    int captions = selectedCaptions.size();
+                    runOnUiThread(() -> { Toast.makeText(this, "학습 이미지 " + imported + "개 추가됨 (캡션 " + captions + "개 매칭)", Toast.LENGTH_SHORT).show(); showModelStore(); });
                 } catch (Exception e) {
                     runOnUiThread(() -> Toast.makeText(this, "학습 이미지 추가 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
                 }
             });
         }
+    }
+
+    private String documentDisplayName(Uri uri) {
+        try (Cursor cursor = getContentResolver().query(uri,
+                new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (index >= 0) {
+                    String value = cursor.getString(index);
+                    if (value != null && !value.trim().isEmpty()) return value.trim();
+                }
+            }
+        } catch (Exception ignored) {
+            // Some document providers do not expose DISPLAY_NAME; use the URI below.
+        }
+        String fallback = uri == null ? "" : uri.getLastPathSegment();
+        return fallback == null ? "" : fallback;
+    }
+
+    private static String datasetCaptionKey(String filename) {
+        if (filename == null) return "";
+        String name = filename.trim().toLowerCase(Locale.ROOT);
+        int slash = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
+        if (slash >= 0) name = name.substring(slash + 1);
+        int dot = name.lastIndexOf('.');
+        return dot > 0 ? name.substring(0, dot) : name;
+    }
+
+    private static String normalizeDatasetCaption(String text) {
+        if (text == null) return "";
+        return text.replace('\r', ' ').replace('\n', ' ').replaceAll("\\s+", " ").trim();
     }
 }
 
