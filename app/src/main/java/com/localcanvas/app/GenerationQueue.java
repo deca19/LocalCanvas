@@ -72,6 +72,9 @@ public final class GenerationQueue {
         public final float strength, controlStrength, ipAdapterStrength;
         public final String controlType;
         public final long createdAt;
+        /** Optional durable webtoon destination. A scene ID is used instead of a mutable index. */
+        public String webtoonProjectPath;
+        public String webtoonSceneId;
 
         public Job(File m, String p, String n, int w, int h, int s, float c, long sd, int th, String sm, String sc) {
             this(UUID.randomUUID().toString(), m, null, null, null, null, null, null, p, n, w, h, s, c, sd,
@@ -158,6 +161,8 @@ public final class GenerationQueue {
                     .put("controlType", controlType).put("controlStrength", controlStrength)
                     .put("ipAdapterImage", path(ipAdapterImageFile))
                     .put("ipAdapterStrength", ipAdapterStrength).put("createdAt", createdAt);
+            o.put("webtoonProjectPath", webtoonProjectPath == null ? "" : webtoonProjectPath);
+            o.put("webtoonSceneId", webtoonSceneId == null ? "" : webtoonSceneId);
             o.put("loraPaths", strings(loraPaths));
             o.put("loraWeights", floats(loraWeights));
             o.put("ipAdapterImages", files(ipAdapterImageFiles));
@@ -202,6 +207,8 @@ public final class GenerationQueue {
             job.controlImageFiles = readFiles(o.optJSONArray("controlImageFiles"), job.controlImageFiles);
             if (o.has("controlTypes")) job.controlTypes = readStrings(o.optJSONArray("controlTypes"));
             if (o.has("controlStrengths")) job.controlStrengths = readFloats(o.optJSONArray("controlStrengths"));
+            job.webtoonProjectPath = o.optString("webtoonProjectPath", "");
+            job.webtoonSceneId = o.optString("webtoonSceneId", "");
             return job;
         }
 
@@ -772,3 +779,4 @@ public final class GenerationQueue {
     private static void safeCompleted(Listener l, Bitmap b, int i) { try { l.completed(b, i); } catch (Throwable ignored) {} }
     private static void safeFailed(Listener l, String m, int i) { try { l.failed(m, i); } catch (Throwable ignored) {} }
 }
+

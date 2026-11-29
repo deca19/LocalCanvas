@@ -181,16 +181,19 @@ public final class V14Activity extends Activity {
                         savedCount++;
                     }
                 }
-                if (firstSaved != null && activeWebtoonProject != null && activeWebtoonSceneIndex >= 0) {
+                if (firstSaved != null && job.webtoonProjectPath != null && !job.webtoonProjectPath.isEmpty()
+                        && job.webtoonSceneId != null && !job.webtoonSceneId.isEmpty()) {
                     try {
-                        List<ProjectManager.Scene> scenes = projects.loadScenes(activeWebtoonProject);
-                        if (activeWebtoonSceneIndex < scenes.size()) {
-                            scenes.get(activeWebtoonSceneIndex).imagePath = firstSaved.getAbsolutePath();
-                            projects.saveScenes(activeWebtoonProject, scenes);
+                        File targetProject = new File(job.webtoonProjectPath);
+                        List<ProjectManager.Scene> scenes = projects.loadScenes(targetProject);
+                        for (ProjectManager.Scene scene : scenes) {
+                            if (job.webtoonSceneId.equals(scene.id)) {
+                                scene.imagePath = firstSaved.getAbsolutePath();
+                                projects.saveScenes(targetProject, scenes);
+                                break;
+                            }
                         }
                     } catch (Exception ignored) {}
-                    activeWebtoonProject = null;
-                    activeWebtoonSceneIndex = -1;
                 }
                 final int saved = savedCount;
                 DiagnosticsCenter.log("GEN", "완료: " + saved + "장 (" + job.width + "x" + job.height + ")");
@@ -1780,6 +1783,9 @@ public final class V14Activity extends Activity {
         }));
         top.addView(addScene, ui.lp(0, ui.dp(44), 1));
         top.addView(exportBtn, ui.lp(0, ui.dp(44), 1));
+        Button generateAllBtn = ui.accentButton("전체 장면 순차 생성");
+        generateAllBtn.setOnClickListener(v -> enqueueAllWebtoonScenes(proj));
+        top.addView(generateAllBtn, ui.lp(0, ui.dp(44), 1));
         Button backupBtn = ui.button("프로젝트 ZIP 백업");
         backupBtn.setOnClickListener(v -> TaskRuntime.fileExecutor().submit(() -> {
             try {
@@ -1822,7 +1828,7 @@ public final class V14Activity extends Activity {
                 prefs.edit().putString("prompt", scenePrompt).putString("negative", s.negative != null ? s.negative : "").apply();
                 if (promptInput != null) promptInput.setText(scenePrompt);
                 if (negativeInput != null) negativeInput.setText(s.negative != null ? s.negative : "");
-                enqueueGeneration(null, null, null, "none", 0.75f, 0.8f);
+                enqueueGeneration(null, null, null, "none", 0.75f, 0.8f, null, proj, s.id);
             });
             Button editBtn = ui.button("편집");
             editBtn.setOnClickListener(v -> editSceneDialog(proj, scenes, idx));
@@ -1854,6 +1860,35 @@ public final class V14Activity extends Activity {
             card.addView(row);
             ui.card(content, card);
         }
+    }
+
+    /** Queues each scene as its own job; completion is matched by immutable scene ID. */
+    private void enqueueAllWebtoonScenes(File proj) {
+        List<ProjectManager.Scene> scenes = projects.loadScenes(proj);
+        if (scenes.isEmpty()) {
+            Toast.makeText(this, "생성할 장면이 없습니다.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        int queued = 0;
+        for (ProjectManager.Scene scene : scenes) {
+            if (scene == null || scene.prompt == null || scene.prompt.trim().isEmpty()) continue;
+            String scenePrompt = scene.prompt;
+            if (scene.characterName != null && !scene.characterName.trim().isEmpty()) {
+                CharacterStudio.CharacterProfile cp = characters.get(scene.characterName.trim());
+                if (cp != null) scenePrompt += ", " + cp.prompt();
+            }
+            ModelManager.Model sceneModel = scene.modelId == null ? null : models.find(scene.modelId.trim());
+            if (sceneModel != null && sceneModel.isInstalled()) selectedModel = sceneModel.id;
+            if (promptInput != null) promptInput.setText(scenePrompt);
+            if (negativeInput != null) negativeInput.setText(scene.negative == null ? "" : scene.negative);
+            prefs.edit().putString("prompt", scenePrompt)
+                    .putString("negative", scene.negative == null ? "" : scene.negative).apply();
+            activeWebtoonProject = proj;
+            activeWebtoonSceneIndex = -1;
+            enqueueGeneration(null, null, null, "none", 0.75f, 0.8f, null, proj, scene.id);
+            queued++;
+        }
+        Toast.makeText(this, queued + "개 장면을 생성 대기열에 추가했습니다.", Toast.LENGTH_LONG).show();
     }
 
     private void exportWebtoonSegmentsWithDialog(File project, boolean jpeg) {
@@ -2471,11 +2506,27 @@ public final class V14Activity extends Activity {
     }
 
     private void enqueueGeneration(Bitmap initBmp, Bitmap maskBmp, Bitmap ctrlBmp, String ctrlType, float strength, float ctrlStrength) {
-        enqueueGeneration(initBmp, maskBmp, ctrlBmp, ctrlType, strength, ctrlStrength, null);
+        enqueueGeneration(initBmp, maskBmp, ctrlBmp, ctrlType, strength, ctrlStrength, null, null, null);
     }
 
     private void enqueueGeneration(Bitmap initBmp, Bitmap maskBmp, Bitmap ctrlBmp, String ctrlType, float strength, float ctrlStrength,
                                    MultiControlRequest multiControl) {
+        enqueueGeneration(initBmp, maskBmp, ctrlBmp, ctrlType, strength, ctrlStrength, multiControl,
+                activeWebtoonProject, activeWebtoonSceneIndex >= 0 ? sceneIdAt(activeWebtoonProject, activeWebtoonSceneIndex) : null);
+    }
+
+    private String sceneIdAt(File project, int index) {
+        if (project == null || index < 0) return null;
+        try {
+            List<ProjectManager.Scene> scenes = projects.loadScenes(project);
+            return index < scenes.size() ? scenes.get(index).id : null;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private void enqueueGeneration(Bitmap initBmp, Bitmap maskBmp, Bitmap ctrlBmp, String ctrlType, float strength, float ctrlStrength,
+                                   MultiControlRequest multiControl, File webtoonProject, String webtoonSceneId) {
         if (ipAdapterEnabled) {
             List<LoraManager.LoraEntry> activeLoras = loras.activeLoras();
             if (!activeLoras.isEmpty() || ctrlBmp != null || initBmp != null || multiControl != null || prefs.getBoolean("hires", false)) {
@@ -2532,6 +2583,8 @@ public final class V14Activity extends Activity {
             return;
         }
         final String jobSampler = selectedSampler, jobScheduler = selectedScheduler;
+        final String targetProjectPath = webtoonProject == null ? "" : webtoonProject.getAbsolutePath();
+        final String targetSceneId = webtoonSceneId == null ? "" : webtoonSceneId;
         if (seed >= 0) prefs.edit().putLong("last_seed", seed).apply();
 
         PerformanceMonitor.Snapshot perf = PerformanceMonitor.capture(this);
@@ -2619,6 +2672,8 @@ public final class V14Activity extends Activity {
                         hires, 1.5f, 10, 0.5f, "latent",
                         initFile, maskFile, strength, ctrlFile, ctrlType, ctrlStrength,
                         ipReferenceFile, ipAdapterStrength, System.currentTimeMillis());
+                job.webtoonProjectPath = targetProjectPath;
+                job.webtoonSceneId = targetSceneId;
                 if (requestedMultiControl != null) {
                     File[] controlInputs;
                     try {
@@ -3333,3 +3388,4 @@ public final class V14Activity extends Activity {
         }
     }
 }
+

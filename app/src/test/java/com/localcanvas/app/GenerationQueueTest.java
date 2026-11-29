@@ -58,6 +58,8 @@ public class GenerationQueueTest {
         original.controlTypes = new String[]{"canny", "depth"};
         original.controlStrengths = new float[]{0.7f, 0.4f};
         original.ipAdapterImageFiles = new File[]{new File("/tmp/ref-a.png"), new File("/tmp/ref-b.png")};
+        original.webtoonProjectPath = "/projects/storyboard";
+        original.webtoonSceneId = "scene-stable-id";
 
         GenerationQueue.Job restored = GenerationQueue.Job.fromPersistenceJson(
                 new org.json.JSONObject(original.toPersistenceJson().toString()));
@@ -73,6 +75,8 @@ public class GenerationQueueTest {
         assertArrayEquals(original.controlTypes, restored.controlTypes);
         assertEquals(2, restored.controlNetFiles.length);
         assertEquals(2, restored.ipAdapterImageFiles.length);
+        assertEquals(original.webtoonProjectPath, restored.webtoonProjectPath);
+        assertEquals(original.webtoonSceneId, restored.webtoonSceneId);
         assertEquals(original.hiresEnabled, restored.hiresEnabled);
         assertEquals(original.hiresDenoise, restored.hiresDenoise, 0.0001f);
     }

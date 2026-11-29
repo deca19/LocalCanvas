@@ -380,3 +380,11 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Export paths are restricted to the app's project root and the dedicated project export directory; existing project data is never moved or deleted.
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Local APK SHA-256: `6E0363D8BA13ACF682785776B71C52A366D5AB91556A010C4AAB2DD8896E4835`.
+
+## Latest continuation — webtoon sequential generation targets
+
+- Webtoon generation jobs now persist an optional project path and immutable scene ID. Completion writes the generated image back by scene ID instead of a mutable scene index or global active target.
+- Added an `전체 장면 순차 생성` action. Each non-empty scene is queued as an individual job, preserving its prompt, negative prompt, selected installed model, and destination scene ID while the single-consumer queue performs generation sequentially.
+- Added persistence regression coverage for webtoon destination fields in `GenerationQueueTest`.
+- Verification: `:app:testDebugUnitTest --tests com.localcanvas.app.GenerationQueueTest` passed. The full build before the test-only change passed; a final APK rebuild is still required after this checkpoint.
+
