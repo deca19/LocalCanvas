@@ -787,6 +787,25 @@ public final class V14Activity extends Activity {
             editSourceBitmap = next;
             maskView.setBackgroundBitmap(editSourceBitmap);
         });
+        Button resizeBtn = ui.button("크기 조절");
+        resizeBtn.setOnClickListener(v -> {
+            if (editSourceBitmap == null) return;
+            LinearLayout fields = ui.row();
+            EditText widthInput = ui.input("너비", String.valueOf(editSourceBitmap.getWidth()));
+            EditText heightInput = ui.input("높이", String.valueOf(editSourceBitmap.getHeight()));
+            fields.addView(widthInput, ui.lp(0, ui.dp(52), 1));
+            fields.addView(heightInput, ui.lp(0, ui.dp(52), 1));
+            new AlertDialog.Builder(this).setTitle("이미지 크기 조절 (일반 변환)").setView(fields)
+                    .setNegativeButton("취소", null)
+                    .setPositiveButton("적용", (d, w) -> {
+                        int targetW = Math.max(64, Math.min(4096, integer(widthInput, editSourceBitmap.getWidth())));
+                        int targetH = Math.max(64, Math.min(4096, integer(heightInput, editSourceBitmap.getHeight())));
+                        Bitmap next = ImageEditProcessor.resizeBicubic(editSourceBitmap, targetW, targetH);
+                        editHistory.push(next);
+                        editSourceBitmap = next;
+                        maskView.setBackgroundBitmap(editSourceBitmap);
+                    }).show();
+        });
         Button outpaintBtn = ui.button("Outpaint 여백 설정");
         outpaintBtn.setOnClickListener(v -> {
             if (editSourceBitmap == null) return;
@@ -822,6 +841,7 @@ public final class V14Activity extends Activity {
         });
         geoRow.addView(rotBtn, ui.lp(0, ui.dp(42), 1));
         geoRow.addView(cropBtn, ui.lp(0, ui.dp(42), 1));
+        geoRow.addView(resizeBtn, ui.lp(0, ui.dp(42), 1));
         geoRow.addView(outpaintBtn, ui.lp(0, ui.dp(42), 1));
         box.addView(geoRow);
         LinearLayout imageHistoryRow = ui.row();

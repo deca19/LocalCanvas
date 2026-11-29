@@ -184,6 +184,13 @@
 - Added a regression test for successful idle reload and rejection while pending work exists.
 - Local verification: 52 JVM tests, `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Latest local APK SHA-256: `E7EF4B565733BAF62C3A2FD4430C7397AEB5760A6B814841C83701ABF4C0B659`.
+
+## V19.0 continuation checkpoint — editor resize control
+
+- Added an editor resize dialog with bounded width/height input (64–4096 px).
+- The operation uses the existing bicubic image transform, is labeled as a normal conversion rather than AI upscaling, and enters the existing image Undo/Redo history.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Latest local APK SHA-256: `70AA6D62FD202A4E6478439004D3249989CEE6AC335FD3159B4E9492482CC262`.
 ## Latest continuation — multi-reference IP-Adapter
 
 Implemented and locally verified a multi-reference IP-Adapter path. The Android picker can import up to 16 images, the queue stores each reference as a temporary PNG, and JNI passes named Bitmap inputs to a DGL graph that independently encodes and applies each reference. This is an actual engine graph path, not a prompt merge.
