@@ -12,6 +12,10 @@ on:
       - '*.gradle'
       - 'gradle.properties'
 
+concurrency:
+  group: localcanvas-v16-core
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
