@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   build:
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     permissions:
       contents: read
