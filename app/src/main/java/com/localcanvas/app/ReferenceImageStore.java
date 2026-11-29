@@ -43,8 +43,8 @@ public final class ReferenceImageStore {
             while ((n = in.read(buf)) != -1) fos.write(buf, 0, n);
         }
         prefs.edit().putString(id + ".role", role.name())
-                .putFloat(id + ".strength", clamp(strength)).apply();
-        return new Reference(id, role, out, clamp(strength));
+                .putFloat(id + ".strength", clampForStorage(strength)).apply();
+        return new Reference(id, role, out, clampForStorage(strength));
     }
 
     public List<Reference> list(Role role) {
@@ -55,20 +55,25 @@ public final class ReferenceImageStore {
             String id = f.getName().substring(0, f.getName().length() - 4);
             Role r; try { r = Role.valueOf(prefs.getString(id + ".role", Role.CHARACTER.name())); }
             catch (Exception e) { continue; }
-            if (role == null || role == r) out.add(new Reference(id, r, f, prefs.getFloat(id + ".strength", 0.8f)));
+            if (role == null || role == r) out.add(new Reference(id, r, f,
+                    clampForStorage(prefs.getFloat(id + ".strength", 0.8f))));
         }
         Collections.sort(out, (a, b) -> a.id.compareTo(b.id));
         return out;
     }
 
-    public void setStrength(String id, float strength) { if (id != null) prefs.edit().putFloat(id + ".strength", clamp(strength)).apply(); }
+    public void setStrength(String id, float strength) { if (id != null) prefs.edit().putFloat(id + ".strength", clampForStorage(strength)).apply(); }
     public boolean remove(String id) {
         if (id == null) return false;
         File f = new File(root, id + ".png");
         prefs.edit().remove(id + ".role").remove(id + ".strength").apply();
         return !f.exists() || f.delete();
     }
-    private static float clamp(float v) { return Math.max(0f, Math.min(1f, v)); }
+    /** IP-Adapter accepts the same 0..2 range used by the DGL graph. */
+    static float clampForStorage(float v) {
+        if (!Float.isFinite(v)) return 0.8f;
+        return Math.max(0f, Math.min(2f, v));
+    }
 }
 
 
