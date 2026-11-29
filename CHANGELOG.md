@@ -26,3 +26,10 @@
 - Verified the real stable-diffusion.cpp ARM64 CPU integration and produced an engine-included APK.
 - Added reproducible development status and local-build evidence.
 
+## 2026-11-29 — V19 integration checkpoint
+
+- Added runtime Vulkan-generation failure invalidation and CPU-context retry.
+- Added official DGL IP-Adapter + one-ControlNet composition with separate reference/control tensor inputs.
+- Expanded Prompt Studio tags, user-defined tags, and favorites with persistent autocomplete ranking.
+- Synchronized status, feature, test, and build reports to source checkpoint `91a88a9d0b24146a37d5146f864124863450b692`.
+

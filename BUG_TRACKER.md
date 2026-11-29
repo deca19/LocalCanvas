@@ -15,3 +15,4 @@
 - `LOCAL-ENV-001` — Windows local Vulkan build is blocked by missing `glslc`; use the existing CI Linux Vulkan toolchain or install an official Vulkan shader compiler before claiming Vulkan verification.
 - `DEVICE-001` — No ADB device is connected; physical install and inference remain pending.
 
+- `LOCAL-REMOTE-002` — An intermediate Git Data API upload truncated a large Java blob and caused CI `illegal character` errors. The source was re-uploaded in verified chunks; recovery Actions `46247683960` passed. Current code checkpoint is `91a88a9d0b24146a37d5146f864124863450b692`.

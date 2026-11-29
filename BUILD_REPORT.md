@@ -36,3 +36,13 @@
 ## CI gate
 
 The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native compilation, APK assembly, ELF/JNI/Vulkan checks, and uploads logs with `if: always()`. APK upload is allowed only after all gates pass.
+## 2026-11-29 latest incremental build
+
+- Source checkpoint: `91a88a9d0b24146a37d5146f864124863450b692`.
+- `:app:testDebugUnitTest`: PASS (41 tests).
+- `:app:assembleDebug`: PASS; ARM64 CMake/native library included.
+- Local APK: `app/build/outputs/apk/debug/app-debug.apk`.
+- Local APK SHA-256: `ACE2B7E3A929A3FBB0A427C4B3A53E911C799EF7F4D11EB7894D897E667C5631`.
+- Remote APK Actions for the code checkpoint: `46248266018` (still running when this entry was written).
+- Physical Android runtime and Vulkan/CPU fallback execution are not claimed.
+
