@@ -1633,6 +1633,7 @@ public final class V14Activity extends Activity {
         screen("studio", "캐릭터 스튜디오");
         LinearLayout form = ui.col();
         String[] labels = {"이름", "설명", "헤어스타일", "머리카락 색상", "눈 색상", "의상", "표정", "자세", "배경",
+                "참조 이미지 경로", "연결 LoRA ID", "LoRA 강도", "고정 Seed",
                 "행동", "행동 대상 캐릭터", "영역 X(0~1)", "영역 Y(0~1)", "영역 W(0~1)", "영역 H(0~1)"};
         EditText[] fields = new EditText[labels.length];
         for (int i = 0; i < labels.length; i++) {
@@ -1643,7 +1644,9 @@ public final class V14Activity extends Activity {
         if (editing != null) {
             String[] values = {editing.name, editing.description, editing.hair, editing.hairColor,
                     editing.eyeColor, editing.clothing, editing.expression, editing.pose, editing.background,
-                    editing.action, editing.actionTarget, String.valueOf(editing.regionX), String.valueOf(editing.regionY),
+                    editing.refImagePath, editing.linkedLoraId, String.valueOf(editing.loraWeight),
+                    String.valueOf(editing.fixedSeed), editing.action, editing.actionTarget,
+                    String.valueOf(editing.regionX), String.valueOf(editing.regionY),
                     String.valueOf(editing.regionW), String.valueOf(editing.regionH)};
             for (int i = 0; i < fields.length; i++) fields[i].setText(values[i]);
         }
@@ -1654,10 +1657,11 @@ public final class V14Activity extends Activity {
             characters.save(new CharacterStudio.CharacterProfile(name, fields[1].getText().toString(),
                     fields[2].getText().toString(), fields[3].getText().toString(), fields[4].getText().toString(),
                     fields[5].getText().toString(), fields[6].getText().toString(), fields[7].getText().toString(),
-                    fields[8].getText().toString(), "", "", 0.8f, -1L,
-                    fields[9].getText().toString(), fields[10].getText().toString(),
-                    floatVal(fields[11], 0.5f), floatVal(fields[12], 0.5f),
-                    floatVal(fields[13], 0.4f), floatVal(fields[14], 0.8f)));
+                    fields[8].getText().toString(), fields[9].getText().toString(),
+                    fields[10].getText().toString(), floatVal(fields[11], 0.8f), longVal(fields[12], -1L),
+                    fields[13].getText().toString(), fields[14].getText().toString(),
+                    floatVal(fields[15], 0.5f), floatVal(fields[16], 0.5f),
+                    floatVal(fields[17], 0.4f), floatVal(fields[18], 0.8f)));
             Toast.makeText(this, "저장 완료", Toast.LENGTH_SHORT).show();
             showCharacterEditor();
         });
