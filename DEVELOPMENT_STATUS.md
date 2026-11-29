@@ -340,3 +340,10 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Selecting a history entry restores the prompt into the generation editor without overwriting the negative prompt or generation settings.
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Local APK SHA-256: `BCB8225FA7C35E7CC4ED40D970C0A0C510B7EC632E72EFEE6B859AFCE673D7E3`.
+
+## Latest continuation — editor palette control
+
+- Added an editor palette dialog that extracts six representative colors from the current image and lets the user choose one for a restrained CPU color-grade pass.
+- The output enters the existing editor Undo/Redo history and gallery, with `palette=...;ai=false` metadata so it is not confused with AI style transfer.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Local APK SHA-256: `7E4F7347A2BFE67AE68E42CF10B98361AB651FBB2D50A8FF9DCE7C92D2EBF875`.

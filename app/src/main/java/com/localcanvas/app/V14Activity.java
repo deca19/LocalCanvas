@@ -1173,6 +1173,9 @@ public final class V14Activity extends Activity {
         LinearLayout directorRow2 = ui.row();
         for (Button b : new Button[]{grayBtn, colorInvertBtn, sharpBtn, denoiseBtn, backgroundBtn}) directorRow2.addView(b, ui.lp(0, ui.dp(42), 1));
         box.addView(directorRow2);
+        Button paletteBtn = ui.button("대표 색상 팔레트 (CPU 색감)");
+        paletteBtn.setOnClickListener(v -> showPaletteDialog(maskView));
+        box.addView(paletteBtn, ui.lp(-1, ui.dp(42)));
 
         TextView denoiseLabel = ui.text("Denoise 강도: " + String.format(Locale.US, "%.2f", editDenoise), 12, ui.muted);
         SeekBar denoiseBar = new SeekBar(this);
@@ -1241,6 +1244,53 @@ public final class V14Activity extends Activity {
         upRow.addView(swResizeBtn, ui.lp(0, ui.dp(44), 1));
         box.addView(upRow);
         ui.card(content, box);
+    }
+
+    private void showPaletteDialog(MaskCanvasView maskView) {
+        if (editSourceBitmap == null) {
+            Toast.makeText(this, "먼저 이미지를 선택하세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final Bitmap source = editSourceBitmap;
+        TaskRuntime.fileExecutor().submit(() -> {
+            try {
+                int[] palette = ImageEditProcessor.dominantPalette(source, 6);
+                String[] labels = new String[palette.length];
+                for (int i = 0; i < palette.length; i++) {
+                    labels[i] = String.format(Locale.US, "색상 %d · #%02X%02X%02X", i + 1,
+                            android.graphics.Color.red(palette[i]),
+                            android.graphics.Color.green(palette[i]),
+                            android.graphics.Color.blue(palette[i]));
+                }
+                runOnUiThread(() -> new AlertDialog.Builder(this)
+                        .setTitle("대표 색상 선택 · CPU 색감")
+                        .setMessage("선택한 대표 색상을 약하게 혼합합니다. AI 스타일 전이가 아닙니다.")
+                        .setItems(labels, (dialog, which) -> applyPalettePreview(maskView, source, palette[which]))
+                        .setNegativeButton("취소", null).show());
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, "팔레트 추출 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
+    private void applyPalettePreview(MaskCanvasView maskView, Bitmap source, int tint) {
+        TaskRuntime.fileExecutor().submit(() -> {
+            try {
+                Bitmap result = ImageEditProcessor.colorGrade(source, tint, 0.22f);
+                editCompareBitmap = result;
+                File saved = new File(galleryRepo.directory(), "Palette_" + System.currentTimeMillis() + ".png");
+                ImageEditProcessor.savePngWithMetadata(result, saved, "LocalCanvas",
+                        String.format(Locale.US, "palette=%06X;ai=false", tint & 0xFFFFFF));
+                runOnUiThread(() -> {
+                    editHistory.push(result);
+                    editSourceBitmap = result;
+                    maskView.setBackgroundBitmap(result);
+                    Toast.makeText(this, "CPU 팔레트 색감 적용됨 (AI 모델 아님)", Toast.LENGTH_SHORT).show();
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, "팔레트 적용 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        });
     }
 
     private void applyDirectorPreview(MaskCanvasView maskView, String type) {
