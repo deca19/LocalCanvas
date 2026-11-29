@@ -73,7 +73,7 @@
 - LoRA download cancellation/resume and normalized deletion paths are implemented and locally compiled.
 - Depth preprocessing explicitly rejects missing real vision models instead of passing a luminance proxy to ControlNet.
 - Gallery sorting was added for recent, oldest, name, and favorites order.
-- Local verification passed: 42 unit tests and ARM64 `assembleDebug`.
+- Local verification passed: 43 unit tests and ARM64 `assembleDebug`.
 - Local APK SHA-256: `2E8B00323741B82401770A27C38548F0AFC2B6C8A62E8786B5FB7DA9A6D2EA26`.
 - Latest remote Actions run for the gallery checkpoint: `46251795515`; it is still running at the time of this update.
 ## Latest continuation — multi-reference IP-Adapter
@@ -85,3 +85,5 @@ The path intentionally rejects ControlNet/LoRA/Hires.fix/Img2Img combinations un
 Latest local build: `app/build/outputs/apk/debug/app-debug.apk`  
 SHA-256: `C67813792E5E25AF6E1E447EA2196A2CF1ABF3FD6E2C056991E49B496245A521`  
 Verification: `./gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon --max-workers=2` — success; ARM64 CMake native build included.
+
+Latest final-head CI: [Actions 46254353135](https://github.com/deca19/LocalCanvas/actions/runs/46254353135) — success. CI APK SHA-256: `df4b87836e15946e3c2d597da9899a0ed9102ba06af8242a2d3532c9d1b5caae`. CI completed Java/resources/C++/JNI compilation, Lint, ARM64 ELF, Vulkan linkage, APK verification, and artifact upload.
