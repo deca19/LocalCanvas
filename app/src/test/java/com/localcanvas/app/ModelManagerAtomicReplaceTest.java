@@ -40,4 +40,21 @@ public class ModelManagerAtomicReplaceTest {
         oldFile.delete();
         dir.delete();
     }
+
+    @Test
+    public void detectsDuplicateModelByHashAndIgnoresDifferentContent() throws Exception {
+        File root = new File(System.getProperty("java.io.tmpdir"), "lc-duplicate-" + System.nanoTime());
+        assertTrue(root.mkdirs());
+        ModelManager manager = new ModelManager(root, false);
+        File installed = new File(manager.directory(), "installed.model");
+        File same = new File(root, "candidate.model");
+        File different = new File(root, "different.model");
+        java.nio.file.Files.write(installed.toPath(), "same-model".getBytes(StandardCharsets.UTF_8));
+        java.nio.file.Files.write(same.toPath(), "same-model".getBytes(StandardCharsets.UTF_8));
+        java.nio.file.Files.write(different.toPath(), "other-model".getBytes(StandardCharsets.UTF_8));
+        assertEquals(installed, manager.findDuplicateFile(ModelManager.AssetType.CHECKPOINT, same));
+        assertEquals(null, manager.findDuplicateFile(ModelManager.AssetType.CHECKPOINT, different));
+        installed.delete(); same.delete(); different.delete(); root.delete();
+    }
 }
+

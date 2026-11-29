@@ -142,3 +142,10 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - Result: SUCCESS; 63 tests, 0 failures, 0 errors; ARM64 native build and APK packaging passed.
 - APK SHA-256: `56941D49B420C95DF50E8244CEAC2440F2456322043ACB18D1FD5A2766ECB161`
 
+## Model duplicate protection increment
+
+- Model import rejects exact duplicate files using size plus SHA-256 before atomic replacement; different content remains importable.
+- Command: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`
+- Result: SUCCESS; 64 tests, 0 failures, 0 errors; ARM64 native build and APK packaging passed.
+- APK SHA-256: `F41B5453D5A4D015AD13EDEB21DDC5E7C683C6693A5A2111EA19B40248351E34`
+

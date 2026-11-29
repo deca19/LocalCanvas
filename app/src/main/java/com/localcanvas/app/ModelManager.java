@@ -330,6 +330,10 @@ public final class ModelManager {
             if (type == AssetType.CHECKPOINT || type == AssetType.VAE || type == AssetType.CONTROLNET) {
                 validateFormat(part);
             }
+            File duplicate = findDuplicateFile(type, part, dest);
+            if (duplicate != null) {
+                throw new IOException("동일한 모델 파일이 이미 설치되어 있습니다: " + duplicate.getName());
+            }
             atomicReplace(part, dest);
             statusCache.remove(dest.getAbsolutePath());
             return dest;
@@ -337,6 +341,32 @@ public final class ModelManager {
             part.delete();
             ModelLeaseManager.shared().releaseWrite(path);
         }
+    }
+
+    /** Finds an installed file with identical size and SHA-256 without loading it into memory. */
+    File findDuplicateFile(AssetType type, File candidate) throws IOException {
+        return findDuplicateFile(type, candidate, null);
+    }
+
+    private File findDuplicateFile(AssetType type, File candidate, File excluded) throws IOException {
+        if (type == null || candidate == null || !candidate.isFile()) return null;
+        File dir = directoryFor(type);
+        File[] files = dir.listFiles((d, name) -> name.endsWith(type.ext));
+        if (files == null) return null;
+        long length = candidate.length();
+        String candidateHash = null;
+        for (File existing : files) {
+            if (!existing.isFile() || existing.equals(candidate)
+                    || (excluded != null && existing.equals(excluded))
+                    || existing.length() != length) continue;
+            try {
+                if (candidateHash == null) candidateHash = hash(candidate);
+                if (candidateHash.equalsIgnoreCase(hash(existing))) return existing;
+            } catch (Exception e) {
+                throw new IOException("중복 모델 해시 계산 실패", e);
+            }
+        }
+        return null;
     }
 
     public File download(String id, String url, String expectedSha256, Progress progress, AtomicBoolean cancel) throws Exception {
@@ -618,3 +648,4 @@ public final class ModelManager {
         return s.toString();
     }
 }
+

@@ -76,3 +76,10 @@
 - Added regression assertions for source-input persistence. Local verification passed with 63 tests, Lint, ARM64 native packaging, and APK assembly.
 - New local APK SHA-256: `56941D49B420C95DF50E8244CEAC2440F2456322043ACB18D1FD5A2766ECB161`.
 
+## 2026-11-30 — model duplicate protection
+
+- Model import now compares candidate size and SHA-256 against installed files of the same asset type and rejects exact duplicates before atomic replacement.
+- Added regression coverage for equal-content and different-content files.
+- Local verification passed with 64 tests, Lint, ARM64 native packaging, and APK assembly.
+- New local APK SHA-256: `F41B5453D5A4D015AD13EDEB21DDC5E7C683C6693A5A2111EA19B40248351E34`.
+
