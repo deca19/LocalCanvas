@@ -65,3 +65,7 @@
 - Runtime generation with real IP-Adapter model files remains unverified here because no model assets or physical target device are available.
 - Final-head CI run `46254353135` succeeded with APK SHA-256 `df4b87836e15946e3c2d597da9899a0ed9102ba06af8242a2d3532c9d1b5caae`.
 
+## Latest continuation — IP-Adapter reference role persistence
+
+- Per-reference roles are now preserved through queued jobs and gallery metadata. This remains metadata and delivery preservation only; role-specific semantic conditioning is still not implemented.
+

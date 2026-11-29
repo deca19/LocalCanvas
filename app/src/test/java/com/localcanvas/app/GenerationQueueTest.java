@@ -58,6 +58,7 @@ public class GenerationQueueTest {
         original.controlTypes = new String[]{"canny", "depth"};
         original.controlStrengths = new float[]{0.7f, 0.4f};
         original.ipAdapterImageFiles = new File[]{new File("/tmp/ref-a.png"), new File("/tmp/ref-b.png")};
+        original.ipAdapterReferenceRoles = new String[]{"CHARACTER", "STYLE"};
         original.webtoonProjectPath = "/projects/storyboard";
         original.webtoonSceneId = "scene-stable-id";
 
@@ -75,6 +76,7 @@ public class GenerationQueueTest {
         assertArrayEquals(original.controlTypes, restored.controlTypes);
         assertEquals(2, restored.controlNetFiles.length);
         assertEquals(2, restored.ipAdapterImageFiles.length);
+        assertArrayEquals(original.ipAdapterReferenceRoles, restored.ipAdapterReferenceRoles);
         assertEquals(original.webtoonProjectPath, restored.webtoonProjectPath);
         assertEquals(original.webtoonSceneId, restored.webtoonSceneId);
         assertEquals(original.hiresEnabled, restored.hiresEnabled);

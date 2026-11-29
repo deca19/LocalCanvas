@@ -64,6 +64,8 @@ public final class GenerationQueue {
         public File[] ipAdapterImageFiles;
         /** Per-reference IP-Adapter strengths; legacy jobs use the scalar strength for every file. */
         public float[] ipAdapterReferenceStrengths;
+        /** Per-reference semantic role metadata. The current DGL graph preserves this metadata but does not apply role-specific conditioning. */
+        public String[] ipAdapterReferenceRoles;
         /** Optional multi-ControlNet set for the DGL path. Legacy single fields remain authoritative for one binding. */
         public File[] controlNetFiles;
         public File[] controlImageFiles;
@@ -132,6 +134,7 @@ public final class GenerationQueue {
             this.ipAdapterImageFile = ipAdapterImageFile;
             this.ipAdapterImageFiles = ipAdapterImageFile == null ? new File[0] : new File[]{ipAdapterImageFile};
             this.ipAdapterReferenceStrengths = ipAdapterImageFile == null ? new float[0] : new float[]{ipAdapterStrength};
+            this.ipAdapterReferenceRoles = ipAdapterImageFile == null ? new String[0] : new String[]{"CHARACTER"};
             this.controlNetFiles = controlNet == null ? new File[0] : new File[]{controlNet};
             this.controlImageFiles = controlImageFile == null ? new File[0] : new File[]{controlImageFile};
             this.controlTypes = controlNet == null ? new String[0] : new String[]{controlType};
@@ -167,6 +170,7 @@ public final class GenerationQueue {
             o.put("loraWeights", floats(loraWeights));
             o.put("ipAdapterImages", files(ipAdapterImageFiles));
             o.put("ipAdapterReferenceStrengths", floats(ipAdapterReferenceStrengths));
+            o.put("ipAdapterReferenceRoles", strings(ipAdapterReferenceRoles));
             o.put("controlNetFiles", files(controlNetFiles));
             o.put("controlImageFiles", files(controlImageFiles));
             o.put("controlTypes", strings(controlTypes));
@@ -202,6 +206,11 @@ public final class GenerationQueue {
             if (job.ipAdapterReferenceStrengths.length != job.ipAdapterImageFiles.length) {
                 job.ipAdapterReferenceStrengths = new float[job.ipAdapterImageFiles.length];
                 java.util.Arrays.fill(job.ipAdapterReferenceStrengths, job.ipAdapterStrength);
+            }
+            job.ipAdapterReferenceRoles = readStrings(o.optJSONArray("ipAdapterReferenceRoles"));
+            if (job.ipAdapterReferenceRoles.length != job.ipAdapterImageFiles.length) {
+                job.ipAdapterReferenceRoles = new String[job.ipAdapterImageFiles.length];
+                java.util.Arrays.fill(job.ipAdapterReferenceRoles, "CHARACTER");
             }
             job.controlNetFiles = readFiles(o.optJSONArray("controlNetFiles"), job.controlNetFiles);
             job.controlImageFiles = readFiles(o.optJSONArray("controlImageFiles"), job.controlImageFiles);

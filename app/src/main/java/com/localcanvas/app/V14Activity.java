@@ -2616,6 +2616,8 @@ public final class V14Activity extends Activity {
             final File finalIpReference = ipAdapterEnabled ? ipAdapterReferenceFile : null;
             final java.util.ArrayList<File> finalIpReferences = new java.util.ArrayList<>(
                     ipAdapterEnabled ? ipAdapterReferenceFiles : java.util.Collections.emptyList());
+            final String[] finalIpReferenceRoles = referenceRolesForFiles(
+                    finalIpReferences.toArray(new File[0]));
             File controlNetFile = null;
             if (ctrlBmp != null && ctrlType != null && !"none".equalsIgnoreCase(ctrlType)) {
                 ModelManager.Model selectedControl = ControlNetModelSelector.find(
@@ -2674,6 +2676,7 @@ public final class V14Activity extends Activity {
                         ipReferenceFile, ipAdapterStrength, System.currentTimeMillis());
                 job.webtoonProjectPath = targetProjectPath;
                 job.webtoonSceneId = targetSceneId;
+                job.ipAdapterReferenceRoles = finalIpReferenceRoles.clone();
                 if (requestedMultiControl != null) {
                     File[] controlInputs;
                     try {
@@ -2776,7 +2779,14 @@ public final class V14Activity extends Activity {
             meta.put("hires", job.hiresEnabled);
             meta.put("control_type", job.controlType == null ? "none" : job.controlType);
             meta.put("control_strength", job.controlStrength);
-            if (job.ipAdapter != null) meta.put("ip_adapter_reference_role", selectedReferenceRole.name());
+            if (job.ipAdapter != null) {
+                meta.put("ip_adapter_reference_role", selectedReferenceRole.name());
+                org.json.JSONArray roles = new org.json.JSONArray();
+                if (job.ipAdapterReferenceRoles != null) {
+                    for (String role : job.ipAdapterReferenceRoles) roles.put(role == null ? "CHARACTER" : role);
+                }
+                meta.put("ip_adapter_reference_roles", roles);
+            }
             if (job.controlNetFiles != null && job.controlNetFiles.length > 1) {
                 org.json.JSONArray controlModels = new org.json.JSONArray();
                 org.json.JSONArray controlImages = new org.json.JSONArray();
@@ -3095,6 +3105,26 @@ public final class V14Activity extends Activity {
                 Math.min(ipAdapterReferenceStrengths.length, next.length));
         for (int i = 0; i < next.length; i++) next[i] = clampReferenceStrength(next[i]);
         ipAdapterReferenceStrengths = next;
+    }
+
+    private String[] referenceRolesForFiles(File[] files) {
+        if (files == null || files.length == 0) return new String[0];
+        String[] roles = new String[files.length];
+        java.util.List<ReferenceImageStore.Reference> stored = referenceStore == null
+                ? java.util.Collections.emptyList() : referenceStore.list(null);
+        for (int i = 0; i < files.length; i++) {
+            String role = selectedReferenceRole == null ? "CHARACTER" : selectedReferenceRole.name();
+            if (files[i] != null) {
+                for (ReferenceImageStore.Reference ref : stored) {
+                    if (ref.file != null && files[i].getAbsolutePath().equals(ref.file.getAbsolutePath())) {
+                        role = ref.role == null ? role : ref.role.name();
+                        break;
+                    }
+                }
+            }
+            roles[i] = role;
+        }
+        return roles;
     }
 
     private void persistIpAdapterReferenceStrengths() {
