@@ -2262,6 +2262,15 @@ public final class V14Activity extends Activity {
         if (o.has("ip_adapter")) {
             ipAdapterEnabled = o.optBoolean("ip_adapter", false)
                     && ipAdapterReferenceFile != null && ipAdapterReferenceFile.isFile();
+            String savedRole = o.optString("ip_adapter_reference_role", "");
+            if (!savedRole.isEmpty()) {
+                try {
+                    selectedReferenceRole = ReferenceImageStore.Role.valueOf(savedRole);
+                    prefs.edit().putString("ip_adapter_reference_role", selectedReferenceRole.name()).apply();
+                } catch (Exception ignored) {
+                    DiagnosticsCenter.log("REF_META", "알 수 없는 참조 역할 메타데이터를 무시했습니다: " + savedRole);
+                }
+            }
         }
         org.json.JSONArray savedLoras = o.optJSONArray("lora_paths");
         org.json.JSONArray savedWeights = o.optJSONArray("lora_weights");
@@ -2665,6 +2674,7 @@ public final class V14Activity extends Activity {
             meta.put("hires", job.hiresEnabled);
             meta.put("control_type", job.controlType == null ? "none" : job.controlType);
             meta.put("control_strength", job.controlStrength);
+            if (job.ipAdapter != null) meta.put("ip_adapter_reference_role", selectedReferenceRole.name());
             if (job.controlNetFiles != null && job.controlNetFiles.length > 1) {
                 org.json.JSONArray controlModels = new org.json.JSONArray();
                 org.json.JSONArray controlImages = new org.json.JSONArray();

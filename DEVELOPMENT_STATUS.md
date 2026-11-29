@@ -362,6 +362,7 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - The generation screen exposes the role selector and explicitly states that the current DGL path stores role metadata but does not pretend to apply independent role-specific engine conditioning.
 - Existing multi-reference input limits and unsupported-combination guards remain unchanged.
 - Targeted `:app:testDebugUnitTest` passed after the Java integration; full APK verification follows this checkpoint.
+- Gallery PNG metadata now records the selected reference role, and settings restoration validates and reapplies known roles while logging unknown metadata.
 
 ## Latest continuation — complete webtoon project archive
 
