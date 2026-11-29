@@ -224,6 +224,13 @@
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Latest local APK SHA-256: `8968CBF91EEBF2F47DD232FAA44CD509ACABD4F02A75647F618E37E59FB6E11A`.
 
+## V19.0 continuation checkpoint — installed model export
+
+- Added a real Android document-export flow for installed checkpoints, VAEs, ControlNet models, IP-Adapter assets, image encoders, and upscalers.
+- Export streams the original file to a user-selected destination while holding a read lease, so active generation/import/delete operations cannot race the copy. The copied byte count is checked before reporting success; the installed model is never overwritten or moved.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Latest local APK SHA-256: `CA4DD2C5C51085322E978037A35179A8BBA0747D38D6B3AE26055630E931DD6E`.
+
 ## V19.0 continuation checkpoint — director preview history integration
 
 - CPU Director previews (sketch, lineart, color grade, grayscale, invert, sharpen, denoise, and connected-color background removal) now become the current editor source after completion.
@@ -267,4 +274,3 @@ Latest final-head CI: [Actions 46254353135](https://github.com/deca19/LocalCanva
 Latest multi-ControlNet source CI: [Actions 46256378458](https://github.com/deca19/LocalCanvas/actions/runs/46256378458) — success. APK SHA-256: `a441193c6cbf536c871bbd7f84e7413e0ee0d025d16a1da6ed0aa2af212f29e1`.
 
 Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanvas/actions/runs/46273290480) — success. APK artifact `15315566348`; APK SHA-256: `1816d889b6dc74c340976048ffae1051dbd371bc944b592893459d7653cba03d`.
-

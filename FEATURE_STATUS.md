@@ -9,7 +9,7 @@
 | 2. 생성 설정 | Prompt/Negative, Seed, Steps, CFG, 해상도/비율, Batch, Sampler, Scheduler, CLIP Skip, Hires.fix, VAE | `IMPLEMENTED` | `V14Activity.java`, `GenerationQueue.java` | 실기기 검증 `BLOCKED` |
 | 3. LoRA | import/ON-OFF/강도/카테고리/트리거/캐릭터 연결, 기본 모델 아키텍처 호환성 차단, 검증 HTTPS 다운로드, 중단 후 Range/ETag·Last-Modified 재개, 학습 프로젝트·다중 이미지 데이터셋·기본 캡션·Rank/Steps/LR 설정 저장·검증, JSONL 데이터셋 매니페스트 내보내기 | `PARTIAL / BUILD VERIFIED` | `LoraManager.java`, `LoraTrainingProject.java`, `LoraTrainingProjectTest.java`, `LoraCompatibilityTest.java`, `V14Activity.java` | 실제 자동 캡셔닝·네이티브 학습 엔진·결과 `.safetensors` 생성과 실모델 추론은 미연결 |
 | 4. 편집 | Img2Img, Inpaint(`MaskCanvasView`), 멀티터치 확대·이동, 마스크 Undo/Redo, 이미지 변환·Director 미리보기 Undo/Redo, Outpaint, 회전/자르기/크기 조절, CPU Canny/Lineart/Scribble/SoftEdge/Sketch/Color-grade/Grayscale/Invert/Sharpen/Denoise/Palette/연결 배경 제거, 처리 결과 PNG 저장, ESRGAN AI 업스케일 vs Bicubic 분리, 전/후 비교 | `PARTIAL / BUILD VERIFIED` | `MaskCanvasView.java`, `BitmapHistory.java`, `MaskCoordinateTransform.java`, `ImageEditProcessor.java`, `V14Activity.java` | 크기 조절은 일반 bicubic 변환이며 AI 업스케일과 구분; 배경 제거는 경계 색상 기반 CPU 편집 유틸리티이며 AI 세그멘테이션으로 표시하지 않음; Depth는 실제 전처리 모델 없이는 거부하며 OpenPose는 전용 모델 필요 |
-| 5. 스토어 | HuggingFace & Civitai(SFW `nsfw=false`) 검색, 버전별/파일별 직접 다운로드 항목, 로컬 import, 구조·SHA·의존성 상태 구분 | `IMPLEMENTED / BUILD VERIFIED` | `ModelStoreRepository.java`, `ModelManager.java` | 실제 모델 추론 `INFERENCE_PENDING` |
+| 5. 스토어 | HuggingFace & Civitai(SFW `nsfw=false`) 검색, 버전별/파일별 직접 다운로드 항목, 로컬 import/export, 구조·SHA·의존성 상태 구분 | `IMPLEMENTED / BUILD VERIFIED` | `ModelStoreRepository.java`, `ModelManager.java`, `V14Activity.java` | 실제 모델 추론 `INFERENCE_PENDING`; export는 읽기 잠금과 바이트 검증 후 사용자 문서로 복사 |
 | 6. 다운로드 | HTTP 200/206/416, URL+ETag/Last-Modified 바인딩, 재시도 상한(3회), 속도/ETA, SHA-256, GGUF/SafeTensors 전체 구조 파서, 원자 교체 | `IMPLEMENTED / UNIT VERIFIED` | `ModelManager.java`, `DownloadValidator.java`, `AtomicModelFile.java`, `DownloadCoordinator.java` | HTTP 통합 시나리오 포함 |
 | 7. 모델 관리 | `ModelLeaseManager` 읽기/쓰기 락, ON/OFF, RAM/공간 확인 | `IMPLEMENTED` | `ModelLeaseManager.java`, `ModelManager.java` | - |
 | 8. 프롬프트 스튜디오 | 오프라인 태그 DB, 한글→영어 태그, 중복/충돌 감지, 가중치, 프리셋, 기록, 랜덤 태그, 프롬프트 혼합, 입력 중 실시간 추정 토큰 수 | `IMPLEMENTED / BUILD VERIFIED` | `PromptStudio.java`, `V14Activity.java` | 모델별 실제 토크나이저 수는 미연결 |
@@ -64,4 +64,3 @@
 - Verification: `:app:testDebugUnitTest` and `:app:assembleDebug` passed; ARM64 native CMake build passed. Local APK SHA-256: `C67813792E5E25AF6E1E447EA2196A2CF1ABF3FD6E2C056991E49B496245A521`.
 - Runtime generation with real IP-Adapter model files remains unverified here because no model assets or physical target device are available.
 - Final-head CI run `46254353135` succeeded with APK SHA-256 `df4b87836e15946e3c2d597da9899a0ed9102ba06af8242a2d3532c9d1b5caae`.
-

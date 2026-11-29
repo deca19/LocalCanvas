@@ -282,6 +282,34 @@ public final class ModelManager {
         return importFile(uri, id, AssetType.CHECKPOINT);
     }
 
+    /** Copies an installed model to a user-selected document without touching the active file. */
+    public long exportFile(Model model, Uri destination) throws IOException {
+        if (context == null) throw new IOException("Android Context가 필요합니다");
+        if (model == null || !model.isInstalled()) throw new IOException("설치된 모델 파일이 없습니다");
+        if (destination == null) throw new IOException("내보낼 위치가 없습니다");
+        String path = model.file.getAbsolutePath();
+        if (!ModelLeaseManager.shared().tryAcquireRead(path)) {
+            throw new IOException("모델이 변경 중이어서 내보낼 수 없습니다");
+        }
+        long expected = model.file.length();
+        long copied = 0;
+        try (InputStream in = new BufferedInputStream(new FileInputStream(model.file));
+             OutputStream out = new BufferedOutputStream(context.getContentResolver().openOutputStream(destination, "w"))) {
+            if (out == null) throw new IOException("내보낼 파일을 열 수 없습니다");
+            byte[] buffer = new byte[1024 * 1024];
+            int n;
+            while ((n = in.read(buffer)) != -1) {
+                out.write(buffer, 0, n);
+                copied += n;
+            }
+            out.flush();
+        } finally {
+            ModelLeaseManager.shared().releaseRead(path);
+        }
+        if (copied != expected) throw new IOException("모델 복사 크기가 일치하지 않습니다");
+        return copied;
+    }
+
     public File importFile(Uri uri, String id, AssetType type) throws IOException {
         if (context == null) throw new IOException("Android Context가 필요합니다");
         validId(id);

@@ -54,6 +54,7 @@ public final class V14Activity extends Activity {
     private static final int REQ_PICK_WEBTOON_IMAGE = 87;
     private static final int REQ_PICK_LORA_DATASET = 88;
     private static final int REQ_PICK_CONTROLNET_REFERENCE = 89;
+    private static final int REQ_EXPORT_MODEL = 90;
 
     private static final String[] SAMPLERS = {
             "euler", "euler_a", "heun", "dpm2", "dpm++2s_a", "dpm++2m", "dpm++2mv2", "ddim_trailing", "lcm"
@@ -121,6 +122,7 @@ public final class V14Activity extends Activity {
     private File activeWebtoonProject;
     private int activeWebtoonSceneIndex = -1;
     private String pendingLoraProjectId = "";
+    private ModelManager.Model pendingExportModel;
 
     // Store search results cache
     private List<ModelStoreRepository.StoreItem> lastStoreResults = new ArrayList<>();
@@ -1287,6 +1289,11 @@ public final class V14Activity extends Activity {
             actions.addView(select, ui.lp(0, ui.dp(44), 1));
             actions.addView(toggle, ui.lp(ui.dp(76), ui.dp(44)));
             box.addView(actions);
+            if (m.isInstalled()) {
+                Button export = ui.button("파일 내보내기");
+                export.setOnClickListener(v -> beginModelExport(m));
+                box.addView(export, ui.lp(-1, ui.dp(42)));
+            }
             ui.card(content, box);
         }
 
@@ -2398,6 +2405,19 @@ public final class V14Activity extends Activity {
         startActivityForResult(i, reqCode);
     }
 
+    private void beginModelExport(ModelManager.Model model) {
+        if (model == null || !model.isInstalled()) {
+            Toast.makeText(this, "설치된 모델만 내보낼 수 있습니다.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        pendingExportModel = model;
+        Intent out = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        out.setType("application/octet-stream");
+        out.putExtra(Intent.EXTRA_TITLE, model.file.getName());
+        out.addCategory(Intent.CATEGORY_OPENABLE);
+        startActivityForResult(out, REQ_EXPORT_MODEL);
+    }
+
     private EditText numericInput(String hint, String value) {
         EditText x = ui.input(hint, value);
         x.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED | InputType.TYPE_NUMBER_FLAG_DECIMAL);
@@ -2432,7 +2452,19 @@ public final class V14Activity extends Activity {
         super.onActivityResult(req, resultCode, data);
         if (resultCode != RESULT_OK || data == null) return;
         Uri uri = data.getData();
-        if (req == REQ_IMPORT_MODEL || req == REQ_IMPORT_VAE || req == REQ_IMPORT_UPSCALER) {
+        if (req == REQ_EXPORT_MODEL) {
+            final ModelManager.Model model = pendingExportModel;
+            pendingExportModel = null;
+            TaskRuntime.fileExecutor().submit(() -> {
+                try {
+                    long bytes = models.exportFile(model, uri);
+                    runOnUiThread(() -> Toast.makeText(this,
+                            "모델 내보내기 완료: " + (bytes / (1024 * 1024)) + " MB", Toast.LENGTH_LONG).show());
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(this, "모델 내보내기 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            });
+        } else if (req == REQ_IMPORT_MODEL || req == REQ_IMPORT_VAE || req == REQ_IMPORT_UPSCALER) {
             ModelManager.AssetType type = (req == REQ_IMPORT_VAE) ? ModelManager.AssetType.VAE
                     : (req == REQ_IMPORT_UPSCALER ? ModelManager.AssetType.UPSCALER : ModelManager.AssetType.CHECKPOINT);
             TaskRuntime.fileExecutor().submit(() -> {
