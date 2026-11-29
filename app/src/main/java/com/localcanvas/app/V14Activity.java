@@ -1,5 +1,5 @@
-Warning: truncated output (original token count: 35882)
-Total output lines: 2464
+Warning: truncated output (original token count: 36079)
+Total output lines: 2477
 
 package com.localcanvas.app;
 
@@ -758,7 +758,7 @@ public final class V14Activity extends Activity {
         box.addView(brushSizeLabel);
         box.addView(brushSizeBar);
         TextView opacityLabel = ui.text("브러시 불투명도: 100%", 12, ui.muted);
-        …15882 tokens truncated…
+        …16079 tokens truncated…
             dlg.dismiss();
             showGallery();
         });

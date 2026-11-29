@@ -215,6 +215,14 @@
 - CPU Director previews (sketch, lineart, color grade, grayscale, invert, sharpen, denoise, and connected-color background removal) now become the current editor source after completion.
 - The result is pushed into the existing image Undo/Redo history, while the exported PNG remains a separate gallery item with `ai=false` metadata.
 - This keeps CPU filters distinct from AI generation and makes the editor history behavior consistent across transforms and previews.
+
+## V19.0 continuation checkpoint — webtoon panel gesture layout
+
+- Added a real webtoon panel preview with one-finger drag and two-finger scale gestures.
+- Gesture values update the same normalized X/Y/scale fields used by `ProjectManager` export, so the preview and PNG/JPEG output share one coordinate contract.
+- Legacy scenes without an image remain numeric-editor only; no image generation is implied by the gesture view.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Latest local APK SHA-256: `FA52E9405A91E409C1E866C59472EFCB5865D361327EFD4D29670AB062C0AD44`.
 ## Latest continuation — multi-reference IP-Adapter
 
 Implemented and locally verified a multi-reference IP-Adapter path. The Android picker can import up to 16 images, the queue stores each reference as a temporary PNG, and JNI passes named Bitmap inputs to a DGL graph that independently encodes and applies each reference. This is an actual engine graph path, not a prompt merge.
