@@ -74,3 +74,13 @@
 - IP-Adapter + ControlNet graph source assertions: PASS. Actual model inference remains unverified without compatible installed model files/runtime.
 - Physical device Vulkan, CPU fallback, thermal, battery, and Adreno checks: intentionally excluded.
 
+## CI final verification (2026-11-29)
+
+- Actions run `46251795515`: PASS.
+- CI `testDebugUnitTest`: 42 tests, 0 failures, 0 errors.
+- CI Java/resources/C++/JNI compilation, Lint, ARM64 native build, APK packaging: PASS.
+- CI APK archive contains `lib/arm64-v8a/liblocalcanvas_native.so` and `lib/arm64-v8a/libomp.so`.
+- Vulkan backend compile/link evidence is present in the CI build log; physical Vulkan execution remains intentionally excluded.
+- CI APK SHA-256: `8525666DF3CA1F40B4085D3FBB551C09371A4A77E4F7640FB578E2B3C1828EC1`.
+
+
