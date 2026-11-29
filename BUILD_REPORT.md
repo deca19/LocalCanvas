@@ -99,3 +99,12 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - Verified: Java/resources, C++/JNI, unit tests, Lint, ARM64 ELF, Vulkan linkage, APK integrity, and upload.
 - Physical-device Vulkan/CPU fallback, Adreno compatibility, thermal/battery behavior, and real model inference remain unverified.
 
+## Editor-history CI build — 2026-11-29
+
+- Run: [46277577080](https://github.com/deca19/LocalCanvas/actions/runs/46277577080)
+- Source: `47878ec76c12be553795e08a74f0091c79f37f05`
+- Result: SUCCESS.
+- APK artifact: [15316739522](https://github.com/deca19/LocalCanvas/actions/runs/46277577080/artifacts/15316739522)
+- APK SHA-256: `4623ade0468db8b7e53f8dafc8bc6dca2dc67bd7355a024db7c820e42c23acab`
+- Local APK SHA-256: `D1FA1672E2250A5D74BF7C37411141AE86FBBBECF7A7B381EEEE4830BD1A7321`
+
