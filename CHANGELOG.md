@@ -33,3 +33,11 @@
 - Expanded Prompt Studio tags, user-defined tags, and favorites with persistent autocomplete ranking.
 - Synchronized status, feature, test, and build reports to source checkpoint `91a88a9d0b24146a37d5146f864124863450b692`.
 
+## 2026-11-29 — continuation checkpoint
+
+- Added resumable LoRA downloads and normalized safe LoRA deletion paths.
+- Prevented Depth ControlNet from using a luminance proxy when no real vision model is installed; added regression coverage.
+- Added Gallery sorting by recent, oldest, name, and favorites.
+- CI run `46251795515` passed with 42 tests, ARM64 native packaging, Vulkan compile/link checks, and APK SHA-256 `8525666DF3CA1F40B4085D3FBB551C09371A4A77E4F7640FB578E2B3C1828EC1`.
+
+
