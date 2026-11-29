@@ -92,6 +92,36 @@ public final class LoraTrainingProject {
         finally { if (temp.isFile()) temp.delete(); }
     }
 
+    /**
+     * Exports a deterministic JSONL dataset manifest for an external trainer.
+     * This prepares data only; it never claims to perform LoRA optimization.
+     */
+    public File exportDatasetManifest(File directory) throws IOException {
+        if (directory == null) throw new IOException("데이터셋 폴더가 없습니다");
+        List<String> errors = validate();
+        if (!errors.isEmpty()) throw new IOException("학습 데이터 검증 실패: " + String.join(", ", errors));
+        if (!directory.exists() && !directory.mkdirs()) throw new IOException("데이터셋 폴더를 만들 수 없습니다");
+        File temp = new File(directory, "metadata.jsonl.tmp");
+        File target = new File(directory, "metadata.jsonl");
+        StringBuilder out = new StringBuilder();
+        try {
+            for (int i = 0; i < imagePaths.size(); i++) {
+                JSONObject item = new JSONObject();
+                item.put("file_name", new File(imagePaths.get(i)).getName());
+                item.put("absolute_path", imagePaths.get(i));
+                item.put("text", i < captions.size() ? captions.get(i) : "");
+                out.append(item.toString()).append('\n');
+            }
+            Files.write(temp.toPath(), out.toString().getBytes(StandardCharsets.UTF_8));
+            Files.move(temp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            return target;
+        } catch (org.json.JSONException e) {
+            throw new IOException("데이터셋 매니페스트 생성 실패", e);
+        } finally {
+            if (temp.isFile()) temp.delete();
+        }
+    }
+
     public static LoraTrainingProject load(File directory) throws IOException {
         File f = new File(directory, "project.json");
         if (!f.isFile()) throw new IOException("LoRA 프로젝트 설정을 찾을 수 없습니다");
