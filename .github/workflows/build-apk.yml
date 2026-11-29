@@ -133,7 +133,7 @@ jobs:
           command -v glslc
           export CMAKE_PREFIX_PATH="$GITHUB_WORKSPACE/spirv-install"
           export SPIRV_HEADERS_DIR="$GITHUB_WORKSPACE/spirv-install/lib/cmake/SPIRV-Headers"
-          ./gradlew --no-daemon --stacktrace lint test assembleDebug \
+          timeout 35m ./gradlew --no-daemon --max-workers=2 --console=plain --stacktrace lint test assembleDebug \
             -PsdCppDir="$GITHUB_WORKSPACE/native/stable-diffusion.cpp" \
             -PspirvHeadersDir="$GITHUB_WORKSPACE/spirv-install/lib/cmake/SPIRV-Headers" \
             -PrequireSdCpp=ON 2>&1 | tee "$GITHUB_WORKSPACE/v16.1-build.log"
@@ -185,3 +185,4 @@ jobs:
           name: localcanvas-v16.1-native-arm64-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
