@@ -84,6 +84,7 @@ public final class V14Activity extends Activity {
     private GalleryRepository.SortOrder gallerySortOrder = GalleryRepository.SortOrder.RECENT;
     private String galleryFolder = "";
     private final Set<String> galleryCompareSelection = new HashSet<>();
+    private final Set<String> galleryBatchSelection = new HashSet<>();
 
     // Rewarded-ad demo state. Credits are granted only after a user-started,
     // simulated viewing session reaches the completion callback.
@@ -1519,6 +1520,18 @@ public final class V14Activity extends Activity {
         folderRow.addView(folderBtn, ui.lp(ui.dp(86), ui.dp(46)));
         ui.card(content, folderRow);
 
+        LinearLayout batchRow = ui.row();
+        batchRow.addView(ui.text("일괄 선택: " + galleryBatchSelection.size(), 13, ui.muted), ui.lp(0, ui.dp(42), 1));
+        Button clearBatch = ui.button("선택 해제");
+        clearBatch.setEnabled(!galleryBatchSelection.isEmpty());
+        clearBatch.setOnClickListener(v -> { galleryBatchSelection.clear(); showGallery(); });
+        Button exportBatch = ui.accentButton("일괄 저장");
+        exportBatch.setEnabled(!galleryBatchSelection.isEmpty());
+        exportBatch.setOnClickListener(v -> exportSelectedGalleryItems());
+        batchRow.addView(clearBatch, ui.lp(ui.dp(86), ui.dp(42)));
+        batchRow.addView(exportBatch, ui.lp(ui.dp(86), ui.dp(42)));
+        ui.card(content, batchRow);
+
         List<GalleryRepository.GalleryItem> items = galleryRepo.listPaged(prefs.getString("gal_q", ""), galleryFavoritesOnly, galleryPage * 12, 12, gallerySortOrder, galleryFolder);
         if (items.isEmpty()) {
             ui.card(content, ui.text("표시할 이미지가 없습니다.", 14, ui.muted));
@@ -1549,6 +1562,13 @@ public final class V14Activity extends Activity {
                 showGallery();
             });
             card.addView(compareSelect);
+            Button batchSelect = ui.button(galleryBatchSelection.contains(item.file.getAbsolutePath()) ? "일괄 선택됨" : "일괄 선택");
+            batchSelect.setOnClickListener(v -> {
+                String key = item.file.getAbsolutePath();
+                if (!galleryBatchSelection.add(key)) galleryBatchSelection.remove(key);
+                showGallery();
+            });
+            card.addView(batchSelect);
             ui.card(content, card);
         }
         Button previousPage = ui.button("이전 페이지");
@@ -1563,6 +1583,36 @@ public final class V14Activity extends Activity {
         compareBtn.setEnabled(galleryCompareSelection.size() == 2);
         compareBtn.setOnClickListener(v -> showGalleryCompare());
         ui.card(content, compareBtn);
+    }
+
+    private void exportSelectedGalleryItems() {
+        if (galleryBatchSelection.isEmpty()) return;
+        List<File> files = new ArrayList<>();
+        for (String path : new ArrayList<>(galleryBatchSelection)) {
+            File f = new File(path);
+            if (f.isFile()) files.add(f);
+        }
+        TaskRuntime.fileExecutor().submit(() -> {
+            int exported = 0;
+            String firstError = null;
+            for (File file : files) {
+                try {
+                    galleryRepo.exportToMediaStore(file);
+                    exported++;
+                } catch (Exception e) {
+                    if (firstError == null) firstError = e.getMessage();
+                }
+            }
+            final int count = exported;
+            final String error = firstError;
+            runOnUiThread(() -> {
+                if (count == files.size()) galleryBatchSelection.clear();
+                String message = count + "개 이미지를 저장했습니다.";
+                if (error != null) message += "\n일부 실패: " + error;
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                showGallery();
+            });
+        });
     }
 
     private String gallerySortOrderLabel() {
