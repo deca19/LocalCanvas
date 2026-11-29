@@ -215,6 +215,15 @@
 - The gallery disk thumbnail cache now has a 32 MiB derived-data budget and removes the oldest thumbnails when the limit is exceeded.
 - Only cache PNGs are removed; gallery originals, folders, favorites, tags, and PNG metadata are never touched.
 
+## V19.0 continuation checkpoint — generation-screen ControlNet input
+
+- The generation screen now accepts a ControlNet type, a persisted reference image, and a 0.00–2.00 strength slider.
+- Canny, Lineart, SoftEdge, Scribble, and Tile inputs are preprocessed off the UI thread and passed into the existing native ControlNet queue path.
+- Depth and OpenPose continue to fail explicitly until their real vision preprocess models are installed; a raw image is never mislabeled as a pose/depth map.
+- IP-Adapter + ControlNet remains rejected where the current DGL graph does not support that combination.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Latest local APK SHA-256: `8968CBF91EEBF2F47DD232FAA44CD509ACABD4F02A75647F618E37E59FB6E11A`.
+
 ## V19.0 continuation checkpoint — director preview history integration
 
 - CPU Director previews (sketch, lineart, color grade, grayscale, invert, sharpen, denoise, and connected-color background removal) now become the current editor source after completion.

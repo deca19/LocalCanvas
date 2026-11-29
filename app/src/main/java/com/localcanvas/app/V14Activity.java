@@ -53,6 +53,7 @@ public final class V14Activity extends Activity {
     private static final int REQ_PICK_IP_ADAPTER_REFERENCE = 86;
     private static final int REQ_PICK_WEBTOON_IMAGE = 87;
     private static final int REQ_PICK_LORA_DATASET = 88;
+    private static final int REQ_PICK_CONTROLNET_REFERENCE = 89;
 
     private static final String[] SAMPLERS = {
             "euler", "euler_a", "heun", "dpm2", "dpm++2s_a", "dpm++2m", "dpm++2mv2", "ddim_trailing", "lcm"
@@ -110,6 +111,10 @@ public final class V14Activity extends Activity {
     private boolean ipAdapterEnabled;
     private File ipAdapterReferenceFile;
     private final java.util.List<File> ipAdapterReferenceFiles = new java.util.ArrayList<>();
+    private boolean generationControlNetEnabled;
+    private String generationControlNetType = "none";
+    private File generationControlNetReferenceFile;
+    private float generationControlNetStrength = 0.8f;
     private String activeCharacterLoraId = "";
 
     // Webtoon scene generation target
@@ -246,6 +251,11 @@ public final class V14Activity extends Activity {
         if (ipAdapterReferenceFiles.isEmpty() && ipAdapterReferenceFile != null && ipAdapterReferenceFile.isFile()) {
             ipAdapterReferenceFiles.add(ipAdapterReferenceFile);
         }
+        generationControlNetEnabled = prefs.getBoolean("generation_controlnet_enabled", false);
+        generationControlNetType = prefs.getString("generation_controlnet_type", "none");
+        String controlReference = prefs.getString("generation_controlnet_reference", "");
+        generationControlNetReferenceFile = controlReference.isEmpty() ? null : new File(controlReference);
+        generationControlNetStrength = Math.max(0f, Math.min(2f, prefs.getFloat("generation_controlnet_strength", 0.8f)));
 
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         showHome();
@@ -622,7 +632,53 @@ public final class V14Activity extends Activity {
         ipRow.addView(ipCb, ui.lp(0, ui.dp(48), 1));
         ipRow.addView(ipRefBtn, ui.lp(0, ui.dp(48), 1));
         form.addView(ipRow);
-        form.addView(ui.text("IP-Adapter는 설치된 SD1.5 모델과 이미지 인코더가 모두 필요합니다. 현재 JNI는 참조 이미지와 어댑터 모델만 전달하며, 인코더 별도 경로는 아직 엔진 계약에 없습니다.", 11, ui.muted));
+        form.addView(ui.text("IP-Adapter는 설치된 어댑터 모델·이미지 인코더·참조 이미지가 필요합니다.", 11, ui.muted));
+
+        LinearLayout controlRow = ui.row();
+        CheckBox controlCb = new CheckBox(this);
+        controlCb.setText("ControlNet 사용");
+        controlCb.setTextColor(ui.text);
+        controlCb.setChecked(generationControlNetEnabled);
+        Button controlTypeBtn = ui.button("유형: " + generationControlNetType);
+        Button controlRefBtn = ui.button(generationControlNetReferenceFile != null && generationControlNetReferenceFile.isFile()
+                ? "제어 이미지 변경" : "제어 이미지 선택");
+        controlCb.setOnCheckedChangeListener((b, checked) -> {
+            generationControlNetEnabled = checked;
+            prefs.edit().putBoolean("generation_controlnet_enabled", checked).apply();
+        });
+        String[] generationControlTypes = {"none", "canny", "lineart", "softedge", "scribble", "tile", "depth", "openpose"};
+        controlTypeBtn.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("생성 ControlNet 유형")
+                .setItems(generationControlTypes, (d, which) -> {
+                    generationControlNetType = generationControlTypes[which];
+                    prefs.edit().putString("generation_controlnet_type", generationControlNetType).apply();
+                    controlTypeBtn.setText("유형: " + generationControlNetType);
+                }).show());
+        controlRefBtn.setOnClickListener(v -> {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.setType("image/*");
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            startActivityForResult(i, REQ_PICK_CONTROLNET_REFERENCE);
+        });
+        controlRow.addView(controlCb, ui.lp(0, ui.dp(48), 1));
+        controlRow.addView(controlTypeBtn, ui.lp(0, ui.dp(48), 1));
+        controlRow.addView(controlRefBtn, ui.lp(0, ui.dp(48), 1));
+        form.addView(controlRow);
+        TextView controlStrengthLabel = ui.text("ControlNet 강도: " + String.format(Locale.US, "%.2f", generationControlNetStrength), 12, ui.muted);
+        SeekBar controlStrengthBar = new SeekBar(this);
+        controlStrengthBar.setMax(200);
+        controlStrengthBar.setProgress(Math.round(generationControlNetStrength * 100f));
+        controlStrengthBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                generationControlNetStrength = progress / 100f;
+                controlStrengthLabel.setText("ControlNet 강도: " + String.format(Locale.US, "%.2f", generationControlNetStrength));
+                if (fromUser) prefs.edit().putFloat("generation_controlnet_strength", generationControlNetStrength).apply();
+            }
+            public void onStartTrackingTouch(SeekBar bar) {}
+            public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        form.addView(controlStrengthLabel);
+        form.addView(controlStrengthBar);
+        form.addView(ui.text("Depth/OpenPose는 실제 전처리 모델이 설치된 경우에만 사용할 수 있습니다.", 11, ui.muted));
 
 
 
@@ -635,7 +691,7 @@ public final class V14Activity extends Activity {
         form.addView(genStatusView);
 
         generateBtn = ui.accentButton("실제 이미지 생성 / 대기열 추가");
-        generateBtn.setOnClickListener(v -> enqueueGeneration(null, null, null, "none", 0.75f, 0.8f));
+        generateBtn.setOnClickListener(v -> enqueueCurrentGeneration());
         form.addView(generateBtn, ui.lp(-1, ui.dp(50)));
 
         Button compareParamsBtn = ui.button("파라미터 비교 생성 (대기열)");
@@ -658,34 +714,75 @@ public final class V14Activity extends Activity {
         EditText steps = ui.input("Steps 목록 (예: 12,20,30)", stepsInput == null ? "20" : stepsInput.getText().toString());
         EditText cfg = ui.input("CFG 목록 (예: 6,7,8)", cfgInput == null ? "7" : cfgInput.getText().toString());
         EditText seed = ui.input("Seed 목록 (-1=각 작업 랜덤)", seedInput == null ? "-1" : seedInput.getText().toString());
+        EditText samplers = ui.input("Sampler 목록", selectedSampler);
+        EditText schedulers = ui.input("Scheduler 목록", selectedScheduler);
         box.addView(steps);
         box.addView(cfg);
         box.addView(seed);
-        box.addView(ui.text("현재 모델·프롬프트·LoRA·편집 설정을 유지하고 Steps/CFG만 비교합니다. 실제 생성 작업이므로 모델과 엔진이 필요합니다.", 12, ui.muted));
+        box.addView(samplers);
+        box.addView(schedulers);
+        box.addView(ui.text("모델·프롬프트·LoRA·편집 설정을 유지하고 입력한 축을 비교합니다. 실제 생성 작업이므로 모델과 엔진이 필요합니다.", 12, ui.muted));
         new AlertDialog.Builder(this).setTitle("생성 파라미터 비교")
                 .setView(box)
                 .setPositiveButton("대기열에 추가", (d, w) -> {
                     try {
                         List<GenerationComparisonPlan.Variant> plan = GenerationComparisonPlan.parseCartesian(
-                                steps.getText().toString(), cfg.getText().toString(), seed.getText().toString(), 32);
+                                steps.getText().toString(), cfg.getText().toString(), seed.getText().toString(),
+                                samplers.getText().toString(), schedulers.getText().toString(), 32);
                         String oldSteps = stepsInput.getText().toString();
                         String oldCfg = cfgInput.getText().toString();
                         String oldSeed = seedInput.getText().toString();
+                        String oldSampler = selectedSampler;
+                        String oldScheduler = selectedScheduler;
                         for (GenerationComparisonPlan.Variant variant : plan) {
                             stepsInput.setText(String.valueOf(variant.steps));
                             cfgInput.setText(String.valueOf(variant.cfg));
                             seedInput.setText(String.valueOf(variant.seed));
+                            selectedSampler = variant.sampler;
+                            selectedScheduler = variant.scheduler;
                             enqueueGeneration(null, null, null, "none", 0.75f, 0.8f);
                         }
                         stepsInput.setText(oldSteps);
                         cfgInput.setText(oldCfg);
                         seedInput.setText(oldSeed);
+                        selectedSampler = oldSampler;
+                        selectedScheduler = oldScheduler;
                         Toast.makeText(this, plan.size() + "개 비교 작업을 대기열에 추가했습니다.", Toast.LENGTH_SHORT).show();
                     } catch (RuntimeException e) {
                         Toast.makeText(this, "비교 설정 오류: " + e.getMessage(), Toast.LENGTH_LONG).show();
                     }
                 })
                 .setNegativeButton("취소", null).show();
+    }
+
+    /** Loads and preprocesses the generation-screen ControlNet input off the UI thread. */
+    private void enqueueCurrentGeneration() {
+        if (!generationControlNetEnabled || "none".equalsIgnoreCase(generationControlNetType)) {
+            enqueueGeneration(null, null, null, "none", 0.75f, 0.8f);
+            return;
+        }
+        if (generationControlNetReferenceFile == null || !generationControlNetReferenceFile.isFile()) {
+            Toast.makeText(this, "ControlNet 제어 이미지를 먼저 선택하세요.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        final String type = generationControlNetType;
+        final File sourceFile = generationControlNetReferenceFile;
+        final float strength = generationControlNetStrength;
+        TaskRuntime.decodeExecutor().submit(() -> {
+            Bitmap source = BitmapFactory.decodeFile(sourceFile.getAbsolutePath());
+            if (source == null) {
+                runOnUiThread(() -> Toast.makeText(this, "ControlNet 제어 이미지를 읽을 수 없습니다.", Toast.LENGTH_LONG).show());
+                return;
+            }
+            try {
+                Bitmap control = ImageEditProcessor.controlPreview(source, type);
+                if (control != source) source.recycle();
+                runOnUiThread(() -> enqueueGeneration(null, null, control, type, 0.75f, strength));
+            } catch (Exception e) {
+                if (!source.isRecycled()) source.recycle();
+                runOnUiThread(() -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        });
     }
 
     private void showEditScreen() {
@@ -1968,6 +2065,13 @@ public final class V14Activity extends Activity {
             showModelStore();
             return;
         }
+        for (LoraManager.LoraEntry entry : loras.activeLoras()) {
+            if (!LoraManager.isCompatible(entry.architecture, model.architecture)) {
+                Toast.makeText(this, "LoRA 호환성 오류: " + entry.name + " (" + entry.architecture
+                        + ")는 선택한 모델(" + model.architecture + ")과 함께 사용할 수 없습니다.", Toast.LENGTH_LONG).show();
+                return;
+            }
+        }
         String rawPrompt = promptInput != null ? promptInput.getText().toString().trim() : prefs.getString("prompt", "");
         if (rawPrompt.isEmpty()) {
             Toast.makeText(this, "프롬프트를 입력하세요.", Toast.LENGTH_SHORT).show();
@@ -2352,6 +2456,25 @@ public final class V14Activity extends Activity {
                     runOnUiThread(this::showModelStore);
                 } catch (Exception e) {
                     runOnUiThread(() -> Toast.makeText(this, "LoRA 가져오기 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            });
+        } else if (req == REQ_PICK_CONTROLNET_REFERENCE) {
+            TaskRuntime.fileExecutor().submit(() -> {
+                try {
+                    File dir = new File(getFilesDir(), "references");
+                    dir.mkdirs();
+                    File out = new File(dir, "controlnet_generation_reference.png");
+                    try (java.io.InputStream in = getContentResolver().openInputStream(uri);
+                         java.io.OutputStream os = new java.io.FileOutputStream(out)) {
+                        if (in == null) throw new java.io.IOException("제어 이미지 스트림을 열 수 없습니다");
+                        byte[] buf = new byte[8192]; int n;
+                        while ((n = in.read(buf)) >= 0) os.write(buf, 0, n);
+                    }
+                    generationControlNetReferenceFile = out;
+                    prefs.edit().putString("generation_controlnet_reference", out.getAbsolutePath()).apply();
+                    runOnUiThread(() -> { Toast.makeText(this, "ControlNet 제어 이미지가 저장되었습니다.", Toast.LENGTH_SHORT).show(); showGenerate(); });
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(this, "ControlNet 이미지 저장 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
                 }
             });
         } else if (req == REQ_PICK_IP_ADAPTER_REFERENCE) {
