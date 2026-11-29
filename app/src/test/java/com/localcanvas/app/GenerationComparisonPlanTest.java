@@ -26,6 +26,15 @@ public class GenerationComparisonPlanTest {
         assertEquals(6, GenerationComparisonPlan.parse("12,20", "6,7,8", -1L).size());
     }
 
+    @Test public void includesSamplerAndSchedulerAxes() {
+        List<GenerationComparisonPlan.Variant> plan = GenerationComparisonPlan.parseCartesian(
+                "20", "7", "42", "euler,euler_a", "auto,karras", 32);
+        assertEquals(4, plan.size());
+        assertEquals("euler_a", plan.get(2).sampler);
+        assertEquals("auto", plan.get(2).scheduler);
+        assertEquals("karras", plan.get(3).scheduler);
+    }
+
     @Test public void rejectsOutOfRangeValues() {
         assertThrows(IllegalArgumentException.class,
                 () -> GenerationComparisonPlan.parse("0", "7", -1L));
@@ -33,5 +42,8 @@ public class GenerationComparisonPlanTest {
                 () -> GenerationComparisonPlan.parse("20", "31", -1L));
         assertThrows(IllegalArgumentException.class,
                 () -> GenerationComparisonPlan.parseCartesian("12,20", "6,7", "1,2", 4));
+        assertThrows(IllegalArgumentException.class,
+                () -> GenerationComparisonPlan.parseCartesian("20", "7", "1", "unknown", "auto", 32));
     }
 }
+

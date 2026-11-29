@@ -223,6 +223,14 @@
 - Legacy scenes without an image remain numeric-editor only; no image generation is implied by the gesture view.
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Latest local APK SHA-256: `FA52E9405A91E409C1E866C59472EFCB5865D361327EFD4D29670AB062C0AD44`.
+
+## V19.0 continuation checkpoint — comparison sampler axes
+
+- Parameter comparison generation now accepts validated comma-separated sampler and scheduler lists in addition to Steps, CFG, and Seed.
+- Each comparison variant temporarily sets its own sampler/scheduler before enqueueing, so the values are captured in the individual `GenerationQueue.Job`.
+- Unsupported sampler or scheduler names are rejected before jobs are added; the existing 32-job cap applies to the full Cartesian product.
+- Added unit coverage for sampler/scheduler expansion and invalid-choice rejection.
+- Targeted `GenerationComparisonPlanTest` passed; full APK verification follows this checkpoint.
 ## Latest continuation — multi-reference IP-Adapter
 
 Implemented and locally verified a multi-reference IP-Adapter path. The Android picker can import up to 16 images, the queue stores each reference as a temporary PNG, and JNI passes named Bitmap inputs to a DGL graph that independently encodes and applies each reference. This is an actual engine graph path, not a prompt merge.
