@@ -1724,13 +1724,7 @@ public final class V14Activity extends Activity {
             if (rawJson != null) {
                 try {
                     JSONObject o = new JSONObject(rawJson);
-                    prefs.edit()
-                            .putString("prompt", o.optString("prompt", ""))
-                            .putString("negative", o.optString("negative", ""))
-                            .putString("steps", String.valueOf(o.optInt("steps", 20)))
-                            .putString("cfg", String.valueOf(o.optDouble("cfg", 7.0)))
-                            .putString("seed", String.valueOf(o.optLong("seed", -1L)))
-                            .apply();
+                    restoreGenerationSettings(o);
                 } catch (Exception ignored) {}
             }
             dlg.dismiss();
@@ -1754,6 +1748,32 @@ public final class V14Activity extends Activity {
             showGallery();
         });
         dlg.show();
+    }
+
+    /** Restores persisted generation controls without claiming that expired input files still exist. */
+    private void restoreGenerationSettings(JSONObject o) {
+        String modelId = o.optString("model_id", "");
+        ModelManager.Model restoredModel = modelId.isEmpty() ? null : models.find(modelId);
+        if (restoredModel != null && restoredModel.isInstalled()) selectedModel = restoredModel.id;
+        String vaeId = o.optString("vae_id", "");
+        ModelManager.Model restoredVae = vaeId.isEmpty() ? null : models.find(vaeId);
+        if (restoredVae != null && restoredVae.isInstalled()) selectedVae = restoredVae.id;
+        selectedSampler = o.optString("sampler", selectedSampler);
+        selectedScheduler = o.optString("scheduler", selectedScheduler);
+        prefs.edit()
+                .putString("prompt", o.optString("prompt", ""))
+                .putString("negative", o.optString("negative", ""))
+                .putString("width", String.valueOf(o.optInt("width", 512)))
+                .putString("height", String.valueOf(o.optInt("height", 512)))
+                .putString("steps", String.valueOf(o.optInt("steps", 20)))
+                .putString("cfg", String.valueOf(o.optDouble("cfg", 7.0)))
+                .putString("seed", String.valueOf(o.optLong("seed", -1L)))
+                .putString("batch", String.valueOf(o.optInt("batch", 1)))
+                .putString("clip_skip", String.valueOf(o.optInt("clip_skip", 1)))
+                .putString("sampler", selectedSampler)
+                .putString("scheduler", selectedScheduler)
+                .putBoolean("hires", o.optBoolean("hires", false))
+                .apply();
     }
 
     private void showSettings() {
@@ -2000,10 +2020,26 @@ public final class V14Activity extends Activity {
             meta.put("prompt", job.prompt);
             meta.put("negative", job.negative);
             meta.put("model", job.model != null ? job.model.getName() : "");
+            if (job.model != null) {
+                for (ModelManager.Model candidate : models.list()) {
+                    if (job.model.equals(candidate.file)) { meta.put("model_id", candidate.id); break; }
+                }
+            }
             meta.put("steps", job.steps);
             meta.put("cfg", job.cfg);
             meta.put("seed", job.seed);
+            meta.put("width", job.width);
+            meta.put("height", job.height);
+            meta.put("batch", job.batchCount);
+            meta.put("clip_skip", job.clipSkip);
             meta.put("sampler", job.sampler);
+            meta.put("scheduler", job.scheduler);
+            meta.put("hires", job.hiresEnabled);
+            if (job.vae != null) {
+                for (ModelManager.Model candidate : models.list()) {
+                    if (job.vae.equals(candidate.file)) { meta.put("vae_id", candidate.id); break; }
+                }
+            }
             if (genInfo != null && !genInfo.isEmpty()) meta.put("engine_info", genInfo);
         } catch (Exception ignored) {}
         return ImageEditProcessor.savePngWithMetadata(b, target, "LocalCanvas", meta.toString()) ? target : null;
