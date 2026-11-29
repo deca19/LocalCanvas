@@ -730,6 +730,10 @@ public final class V14Activity extends Activity {
             startActivityForResult(i, REQ_PICK_MULTI_CONTROLNET_REFERENCE);
         });
         form.addView(multiControlBtn, ui.lp(-1, ui.dp(44)));
+        Button multiControlStrengthBtn = ui.button("다중 ControlNet 강도 설정");
+        multiControlStrengthBtn.setEnabled(generationMultiControlReferences.size() > 1);
+        multiControlStrengthBtn.setOnClickListener(v -> configureMultiControlStrengths());
+        form.addView(multiControlStrengthBtn, ui.lp(-1, ui.dp(44)));
         form.addView(ui.text("다중 DGL 경로는 2개 이상 입력을 실제 ControlNet 모델로 동시에 적용합니다. LoRA·Hires.fix·Img2Img·IP-Adapter와 함께 사용할 수 없습니다.", 11, ui.muted));
 
 
@@ -855,6 +859,43 @@ public final class V14Activity extends Activity {
                 runOnUiThread(() -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
             }
         });
+    }
+
+    private void configureMultiControlStrengths() {
+        int count = generationMultiControlReferences.size();
+        if (count < 2) return;
+        StringBuilder initial = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            if (i > 0) initial.append(',');
+            float value = generationMultiControlStrengths.size() == count
+                    ? generationMultiControlStrengths.get(i) : 0.8f;
+            initial.append(String.format(Locale.US, "%.2f", value));
+        }
+        EditText strengths = ui.input("이미지 순서대로 강도 (0.0~2.0)", initial.toString());
+        new AlertDialog.Builder(this).setTitle("다중 ControlNet 강도")
+                .setView(strengths)
+                .setMessage("각 입력 이미지의 영향도를 개별 설정합니다.")
+                .setNegativeButton("취소", null)
+                .setPositiveButton("저장", (d, w) -> {
+                    String[] raw = strengths.getText().toString().split(",");
+                    if (raw.length != count) {
+                        Toast.makeText(this, "선택한 이미지 수와 강도 수가 같아야 합니다.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    generationMultiControlStrengths.clear();
+                    try {
+                        for (String value : raw) {
+                            float parsed = Float.parseFloat(value.trim());
+                            if (!Float.isFinite(parsed) || parsed < 0f || parsed > 2f) throw new NumberFormatException();
+                            generationMultiControlStrengths.add(parsed);
+                        }
+                        persistMultiControlReferences();
+                        showGenerate();
+                    } catch (NumberFormatException e) {
+                        generationMultiControlStrengths.clear();
+                        Toast.makeText(this, "강도는 0.0~2.0 사이 숫자로 입력하세요.", Toast.LENGTH_LONG).show();
+                    }
+                }).show();
     }
 
     private void configureMultiControlTypes() {

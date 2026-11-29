@@ -326,3 +326,10 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - The weighted tag replaces only the active prompt segment; other prompt segments remain unchanged and the normal prompt history/autocomplete flow is preserved.
 - Local verification after this UI change: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Local APK SHA-256: `3009FF4360B2B8A6A955111DF10F01B8DEDE27AD795824259A41EF6CBAD97F39`.
+
+## Latest continuation — per-input ControlNet strength UI
+
+- Added a generation-screen dialog for configuring each multi-ControlNet input strength independently in the range `0.0..2.0`.
+- Values are persisted with the multi-input references and are passed into the DGL request in input order; legacy multi-input settings default to `0.8`.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Local APK SHA-256: `27C59A3AD19A8E5B48032F63969CC982715BBA69D13E2B4197ED3F4D060C7BC7`.
