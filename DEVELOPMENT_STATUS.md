@@ -122,6 +122,14 @@
 - Latest local APK SHA-256: `12B02D5084B10D82A6A51423BABAFDF94D2708DABF0D44E51DBAE20DE08FB9D4`.
 - Actions run `46281865502` is in progress; its CI APK hash will be recorded after artifact verification.
 
+## Latest per-scene generation checkpoint
+
+- Local commit `cacf70f132c1f3a0136ac1c7d7113ee66ae8208a`: webtoon scene negative prompt, character profile reuse, and model ID now feed the actual generation form and queue. This is prompt/profile reuse, not independent regional generation.
+- Remote source commit: `c7f841e941761f7b17fe0222fccd34e5fb3cfab1`.
+- Local verification: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS.
+- Latest local APK SHA-256: `91B2DF1209A2C504147CD23D83EF6D7CE9DAB001AC02AEBEC46F81DD61A0D1BD`.
+- Actions run `46282346377` is in progress; physical-device and real-model runtime validation remain excluded.
+
 ## Latest editor-history CI checkpoint
 
 - Source: remote `fix/v16.1-core` commit `47878ec76c12be553795e08a74f0091c79f37f05`.
