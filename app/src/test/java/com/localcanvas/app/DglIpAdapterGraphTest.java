@@ -46,6 +46,20 @@ public class DglIpAdapterGraphTest {
         assertTrue(graph.contains("encode_vision(vision, image2"));
         assertTrue(graph.contains("positive = ip_adapter::apply(positive"));
         assertTrue(graph.contains("negative = ip_adapter::apply(negative"));
+        String weighted = DglIpAdapterGraph.buildWithReferences(model, encoder, adapter, 3,
+                "scene", "bad", 512, 512, 20, 7, 42, new float[]{.2f, 0.8f, 1.4f},
+                "euler", "discrete");
+        assertTrue(weighted.contains("strength = 0.2"));
+        assertTrue(weighted.contains("strength = 0.8"));
+        assertTrue(weighted.contains("strength = 1.4"));
+        try {
+            DglIpAdapterGraph.buildWithReferences(model, encoder, adapter, 3,
+                    "scene", "bad", 512, 512, 20, 7, 42, new float[]{.2f},
+                    "euler", "discrete");
+            throw new AssertionError("mismatched per-reference strengths must be rejected");
+        } catch (IllegalArgumentException expected) {
+            // expected
+        }
         model.delete(); encoder.delete(); adapter.delete(); root.delete();
     }
 

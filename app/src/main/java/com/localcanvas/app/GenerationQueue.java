@@ -62,6 +62,8 @@ public final class GenerationQueue {
         public final File initImageFile, maskImageFile, controlImageFile, ipAdapterImageFile;
         /** Optional multi-reference set. The legacy single file remains for compatibility. */
         public File[] ipAdapterImageFiles;
+        /** Per-reference IP-Adapter strengths; legacy jobs use the scalar strength for every file. */
+        public float[] ipAdapterReferenceStrengths;
         /** Optional multi-ControlNet set for the DGL path. Legacy single fields remain authoritative for one binding. */
         public File[] controlNetFiles;
         public File[] controlImageFiles;
@@ -126,6 +128,7 @@ public final class GenerationQueue {
             this.controlStrength = controlStrength;
             this.ipAdapterImageFile = ipAdapterImageFile;
             this.ipAdapterImageFiles = ipAdapterImageFile == null ? new File[0] : new File[]{ipAdapterImageFile};
+            this.ipAdapterReferenceStrengths = ipAdapterImageFile == null ? new float[0] : new float[]{ipAdapterStrength};
             this.controlNetFiles = controlNet == null ? new File[0] : new File[]{controlNet};
             this.controlImageFiles = controlImageFile == null ? new File[0] : new File[]{controlImageFile};
             this.controlTypes = controlNet == null ? new String[0] : new String[]{controlType};
@@ -158,6 +161,7 @@ public final class GenerationQueue {
             o.put("loraPaths", strings(loraPaths));
             o.put("loraWeights", floats(loraWeights));
             o.put("ipAdapterImages", files(ipAdapterImageFiles));
+            o.put("ipAdapterReferenceStrengths", floats(ipAdapterReferenceStrengths));
             o.put("controlNetFiles", files(controlNetFiles));
             o.put("controlImageFiles", files(controlImageFiles));
             o.put("controlTypes", strings(controlTypes));
@@ -189,6 +193,11 @@ public final class GenerationQueue {
                     file(o.optString("ipAdapterImage", "")),
                     (float) o.optDouble("ipAdapterStrength", 0.8), o.optLong("createdAt", System.currentTimeMillis()));
             job.ipAdapterImageFiles = readFiles(o.optJSONArray("ipAdapterImages"), job.ipAdapterImageFiles);
+            job.ipAdapterReferenceStrengths = readFloats(o.optJSONArray("ipAdapterReferenceStrengths"));
+            if (job.ipAdapterReferenceStrengths.length != job.ipAdapterImageFiles.length) {
+                job.ipAdapterReferenceStrengths = new float[job.ipAdapterImageFiles.length];
+                java.util.Arrays.fill(job.ipAdapterReferenceStrengths, job.ipAdapterStrength);
+            }
             job.controlNetFiles = readFiles(o.optJSONArray("controlNetFiles"), job.controlNetFiles);
             job.controlImageFiles = readFiles(o.optJSONArray("controlImageFiles"), job.controlImageFiles);
             if (o.has("controlTypes")) job.controlTypes = readStrings(o.optJSONArray("controlTypes"));
@@ -358,8 +367,8 @@ public final class GenerationQueue {
                     try {
                         String graph = DglIpAdapterGraph.buildWithReferences(w.job.model, w.job.imageEncoder,
                                 w.job.ipAdapter, refs.length, w.job.prompt, w.job.negative, w.job.width,
-                                w.job.height, w.job.steps, w.job.cfg, w.job.seed, w.job.ipAdapterStrength,
-                                w.job.sampler, w.job.scheduler);
+                                w.job.height, w.job.steps, w.job.cfg, w.job.seed,
+                                normalizedReferenceStrengths(w.job, refs.length), w.job.sampler, w.job.scheduler);
                         Bitmap dglImage = NativeEngine.nativeDglRunWithReferences(graph, refs, commonRoot(w.job));
                         if (dglImage == null) throw new IOException("다중 IP-Adapter DGL 생성 실패: " + NativeEngine.nativeLastError());
                         images = new Bitmap[]{dglImage};
@@ -494,6 +503,14 @@ public final class GenerationQueue {
         List<File> out = new ArrayList<>();
         for (File f : files) if (f != null && f.isFile()) out.add(f);
         return out.toArray(new File[0]);
+    }
+
+    private static float[] normalizedReferenceStrengths(Job job, int count) {
+        float[] saved = job.ipAdapterReferenceStrengths;
+        if (saved != null && saved.length == count) return saved.clone();
+        float[] fallback = new float[count];
+        java.util.Arrays.fill(fallback, job.ipAdapterStrength);
+        return fallback;
     }
 
     private static Bitmap[] decodeBitmaps(File[] files) throws IOException {
@@ -755,4 +772,3 @@ public final class GenerationQueue {
     private static void safeCompleted(Listener l, Bitmap b, int i) { try { l.completed(b, i); } catch (Throwable ignored) {} }
     private static void safeFailed(Listener l, String m, int i) { try { l.failed(m, i); } catch (Throwable ignored) {} }
 }
-

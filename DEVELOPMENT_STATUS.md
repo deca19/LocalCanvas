@@ -367,6 +367,13 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 
 ## Latest continuation — complete webtoon project archive
 
+## Latest continuation — per-reference IP-Adapter strength propagation
+
+- Multi-reference IP-Adapter jobs now persist one strength value per reference image and pass the ordered array through queue restoration into the DGL graph.
+- The DGL graph applies each reference independently with its own validated strength; mismatched array lengths and values outside `0.0..2.0` are rejected.
+- Existing jobs without the new array remain compatible by filling every reference with the legacy scalar strength. The current screen still initializes all selected references from the common slider; role-specific UI selection remains a separate gap.
+- Targeted JVM tests passed for weighted graph output and invalid strength rejection.
+
 
 - Added a project-level ZIP backup action in the webtoon editor.
 - The archive contains the storyboard JSON plus all project-local scene images and attachments; it is written to a `.part` file and atomically renamed after completion.

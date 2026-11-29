@@ -20,16 +20,32 @@ final class DglIpAdapterGraph {
                                       String prompt, String negative, int width, int height,
                                       int steps, float cfg, long seed, float strength,
                                       String method, String scheduler) {
+        float[] strengths = new float[referenceCount];
+        java.util.Arrays.fill(strengths, strength);
+        return buildWithReferences(model, encoder, adapter, referenceCount, prompt, negative,
+                width, height, steps, cfg, seed, strengths, method, scheduler);
+    }
+
+    /** Builds the multi-reference graph with one independently persisted weight per image. */
+    static String buildWithReferences(File model, File encoder, File adapter, int referenceCount,
+                                      String prompt, String negative, int width, int height,
+                                      int steps, float cfg, long seed, float[] strengths,
+                                      String method, String scheduler) {
         require(model, "model");
         require(encoder, "vision encoder");
         require(adapter, "IP-Adapter");
         if (referenceCount < 2 || referenceCount > 16 || width < 64 || height < 64
                 || width % 8 != 0 || height % 8 != 0 || steps < 1 || steps > 200
                 || !Float.isFinite(cfg) || cfg < 1f || cfg > 30f
-                || !Float.isFinite(strength) || strength < 0f || strength > 2f
+                || strengths == null || strengths.length != referenceCount
                 || method == null || method.trim().isEmpty()
                 || scheduler == null || scheduler.trim().isEmpty()) {
             throw new IllegalArgumentException("Invalid multi-reference IP-Adapter generation settings");
+        }
+        for (float value : strengths) {
+            if (!Float.isFinite(value) || value < 0f || value > 2f) {
+                throw new IllegalArgumentException("Invalid multi-reference IP-Adapter strength");
+            }
         }
         StringBuilder b = new StringBuilder(3000 + referenceCount * 260);
         b.append("# version: 0.0.0\nvar {\n")
@@ -40,7 +56,7 @@ final class DglIpAdapterGraph {
                 .append(" negative_prompt = \"").append(q(negative == null ? "" : negative)).append("\"\n")
                 .append(" width = ").append(width).append("\n height = ").append(height)
                 .append("\n steps = ").append(steps).append("\n cfg_scale = ").append(cfg)
-                .append("\n seed = ").append(seed).append("\n strength = ").append(strength)
+                .append("\n seed = ").append(seed)
                 .append("\n}\nfn main(");
         for (int i = 0; i < referenceCount; i++) {
             if (i > 0) b.append(", ");
@@ -56,8 +72,10 @@ final class DglIpAdapterGraph {
             b.append(" embedding").append(i).append(" = encode_vision(vision, image").append(i).append(", pooled = true)\n")
                     .append(" positive_tokens").append(i).append(" = ip_adapter::project(adapter, embedding").append(i).append(")\n")
                     .append(" negative_tokens").append(i).append(" = ip_adapter::project(adapter, tensor::zeros_like(embedding").append(i).append("))\n")
-                    .append(" positive = ip_adapter::apply(positive, adapter, positive_tokens").append(i).append(", strength = strength)\n")
-                    .append(" negative = ip_adapter::apply(negative, adapter, negative_tokens").append(i).append(", strength = strength)\n");
+                    .append(" positive = ip_adapter::apply(positive, adapter, positive_tokens").append(i).append(", strength = ")
+                    .append(strengths[i]).append(")\n")
+                    .append(" negative = ip_adapter::apply(negative, adapter, negative_tokens").append(i).append(", strength = ")
+                    .append(strengths[i]).append(")\n");
         }
         b.append(" pos = predictor(unet, positive, prediction = \"eps\")\n")
                 .append(" neg = predictor(unet, negative, prediction = \"eps\")\n")
