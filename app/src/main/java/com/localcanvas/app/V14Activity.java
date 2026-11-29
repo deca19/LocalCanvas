@@ -1439,14 +1439,21 @@ public final class V14Activity extends Activity {
         EditText promptIn = ui.input("프롬프트", s.prompt);
         EditText dialIn = ui.input("말풍선 대사", s.dialogue);
         EditText sfxIn = ui.input("효과음 (SFX)", s.sfx);
+        EditText bubbleXIn = numericInput("말풍선 X (0~1)", String.valueOf(s.bubbleX));
+        EditText bubbleYIn = numericInput("말풍선 Y (0~1)", String.valueOf(s.bubbleY));
+        EditText textSizeIn = numericInput("말풍선 글자 크기", String.valueOf(s.textSizeSp));
         EditText spacingIn = numericInput("하단 간격 (px)", String.valueOf(s.spacingPx));
-        box.addView(titleIn); box.addView(promptIn); box.addView(dialIn); box.addView(sfxIn); box.addView(spacingIn);
+        box.addView(titleIn); box.addView(promptIn); box.addView(dialIn); box.addView(sfxIn);
+        box.addView(bubbleXIn); box.addView(bubbleYIn); box.addView(textSizeIn); box.addView(spacingIn);
         new AlertDialog.Builder(this).setTitle("장면 편집").setView(box)
                 .setPositiveButton("저장", (d, w) -> {
                     s.title = titleIn.getText().toString();
                     s.prompt = promptIn.getText().toString();
                     s.dialogue = dialIn.getText().toString();
                     s.sfx = sfxIn.getText().toString();
+                    s.bubbleX = Math.max(0.05f, Math.min(0.95f, floatVal(bubbleXIn, s.bubbleX)));
+                    s.bubbleY = Math.max(0.05f, Math.min(0.95f, floatVal(bubbleYIn, s.bubbleY)));
+                    s.textSizeSp = Math.max(8f, Math.min(96f, floatVal(textSizeIn, s.textSizeSp)));
                     try { s.spacingPx = Integer.parseInt(spacingIn.getText().toString().trim()); } catch (Exception ignored) {}
                     try { projects.saveScenes(proj, scenes); showProjectDetail(proj); } catch (Exception ignored) {}
                 }).setNegativeButton("취소", null).show();

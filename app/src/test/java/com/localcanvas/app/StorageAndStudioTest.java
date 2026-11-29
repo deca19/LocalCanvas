@@ -39,6 +39,24 @@ public class StorageAndStudioTest {
     }
 
     @Test
+    public void webtoonBubbleLayoutRoundTripsThroughSceneJson() {
+        ProjectManager.Scene scene = new ProjectManager.Scene("scene-1", "컷 1", "city");
+        scene.dialogue = "안녕";
+        scene.sfx = "쾅";
+        scene.bubbleX = 0.72f;
+        scene.bubbleY = 0.31f;
+        scene.textSizeSp = 26f;
+        scene.spacingPx = 44;
+        ProjectManager.Scene restored = ProjectManager.Scene.fromJson(scene.toJson());
+        assertEquals(scene.dialogue, restored.dialogue);
+        assertEquals(scene.sfx, restored.sfx);
+        assertEquals(scene.bubbleX, restored.bubbleX, 0.0001f);
+        assertEquals(scene.bubbleY, restored.bubbleY, 0.0001f);
+        assertEquals(scene.textSizeSp, restored.textSizeSp, 0.0001f);
+        assertEquals(scene.spacingPx, restored.spacingPx);
+    }
+
+    @Test
     public void queuePauseReorderAndCancelWork() throws Exception {
         GenerationQueue q = new GenerationQueue();
         q.setPaused(true);
