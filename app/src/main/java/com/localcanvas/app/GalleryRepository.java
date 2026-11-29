@@ -11,7 +11,9 @@ import android.provider.MediaStore;
 import android.util.LruCache;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -57,12 +59,15 @@ public final class GalleryRepository {
 
     private final Context context;
     private final File galleryDir;
+    private final File thumbnailDir;
     private final SharedPreferences prefs;
 
     public GalleryRepository(Context c) {
         this.context = c.getApplicationContext();
         this.galleryDir = new File(context.getFilesDir(), "gallery");
         this.galleryDir.mkdirs();
+        this.thumbnailDir = new File(context.getCacheDir(), "gallery-thumbnails");
+        this.thumbnailDir.mkdirs();
         this.prefs = context.getSharedPreferences("gallery_meta", Context.MODE_PRIVATE);
     }
 
@@ -119,19 +124,74 @@ public final class GalleryRepository {
     }
 
     public void loadThumbnailAsync(File file, int maxW, int maxH, ThumbnailCallback callback) {
-        String key = file.getAbsolutePath() + "@" + maxW + "x" + maxH;
+        String key = thumbnailKey(file, maxW, maxH);
         Bitmap cached = THUMB_CACHE.get(key);
         if (cached != null && !cached.isRecycled()) {
             callback.onLoaded(file, cached);
             return;
         }
         TaskRuntime.decodeExecutor().submit(() -> {
-            Bitmap bmp = decodeDownsampled(file, maxW, maxH);
+            Bitmap bmp = decodeDiskThumbnail(key);
+            if (bmp == null) bmp = decodeDownsampled(file, maxW, maxH);
             if (bmp != null) {
                 THUMB_CACHE.put(key, bmp);
+                writeDiskThumbnail(key, bmp);
             }
             callback.onLoaded(file, bmp);
         });
+    }
+
+    /** Returns a content-derived key so stale thumbnails cannot outlive a source change. */
+    static String thumbnailKey(File file, int maxW, int maxH) {
+        String source = file == null ? "null" : file.getAbsolutePath() + "|"
+                + file.length() + "|" + file.lastModified() + "|"
+                + Math.max(1, maxW) + "x" + Math.max(1, maxH);
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] bytes = digest.digest(source.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder(bytes.length * 2);
+            for (byte b : bytes) hex.append(String.format(Locale.US, "%02x", b & 0xff));
+            return hex.toString();
+        } catch (Exception ignored) {
+            return Integer.toHexString(source.hashCode());
+        }
+    }
+
+    private Bitmap decodeDiskThumbnail(String key) {
+        File cached = new File(thumbnailDir, key + ".png");
+        if (!cached.isFile() || cached.length() == 0) return null;
+        Bitmap bitmap = BitmapFactory.decodeFile(cached.getAbsolutePath());
+        if (bitmap == null) cached.delete();
+        return bitmap;
+    }
+
+    private void writeDiskThumbnail(String key, Bitmap bitmap) {
+        File target = new File(thumbnailDir, key + ".png");
+        File temp = new File(thumbnailDir, key + ".tmp");
+        try (FileOutputStream out = new FileOutputStream(temp)) {
+            if (!bitmap.compress(Bitmap.CompressFormat.PNG, 90, out)) throw new java.io.IOException("thumbnail encode failed");
+            out.getFD().sync();
+            if (!temp.renameTo(target)) {
+                try (FileInputStream in = new FileInputStream(temp);
+                     FileOutputStream copy = new FileOutputStream(target)) {
+                    byte[] buffer = new byte[16 * 1024];
+                    int read;
+                    while ((read = in.read(buffer)) != -1) copy.write(buffer, 0, read);
+                    copy.getFD().sync();
+                }
+                temp.delete();
+            }
+        } catch (Exception ignored) {
+            temp.delete();
+        }
+    }
+
+    /** Clears only derived thumbnails; gallery images and metadata remain untouched. */
+    public void clearThumbnailCache() {
+        File[] files = thumbnailDir.listFiles();
+        if (files == null) return;
+        for (File file : files) if (file.isFile()) file.delete();
+        THUMB_CACHE.evictAll();
     }
 
     public static Bitmap decodeDownsampled(File file, int maxW, int maxH) {

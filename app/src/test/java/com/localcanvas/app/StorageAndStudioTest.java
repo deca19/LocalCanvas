@@ -50,6 +50,19 @@ public class StorageAndStudioTest {
     }
 
     @Test
+    public void galleryThumbnailKeyChangesWhenSourceChanges() throws Exception {
+        File dir = Files.createTempDirectory("lc-thumb-key").toFile();
+        File source = new File(dir, "image.png");
+        Files.write(source.toPath(), new byte[]{1, 2, 3});
+        String first = GalleryRepository.thumbnailKey(source, 320, 240);
+        Thread.sleep(5L);
+        Files.write(source.toPath(), new byte[]{1, 2, 3, 4});
+        String second = GalleryRepository.thumbnailKey(source, 320, 240);
+        assertFalse(first.equals(second));
+        assertFalse(first.equals(GalleryRepository.thumbnailKey(source, 640, 480)));
+    }
+
+    @Test
     public void webtoonBubbleLayoutRoundTripsThroughSceneJson() {
         ProjectManager.Scene scene = new ProjectManager.Scene("scene-1", "컷 1", "city");
         scene.negative = "blurry";

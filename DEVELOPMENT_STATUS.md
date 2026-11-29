@@ -200,6 +200,15 @@
 - Added scene JSON round-trip regression coverage.
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Latest local APK SHA-256: `06C028E4CA1F29230F51C57C08D7B4A38D065ECD4F0FB11960FAA4C1F2240EBC`.
+
+## V19.0 continuation checkpoint — persistent gallery thumbnails
+
+- Gallery thumbnails now use a bounded in-memory LRU plus a disk PNG cache under the app cache directory.
+- The cache key includes the source path, file length, source modification time, and requested dimensions, so replacing an image naturally invalidates the derived thumbnail.
+- Disk writes use a temporary file and sync/rename with a copy fallback; cache cleanup never removes gallery images or metadata.
+- Added a regression test covering source and dimension changes in thumbnail keys.
+- Local verification: `:app:testDebugUnitTest --tests com.localcanvas.app.StorageAndStudioTest --no-daemon --max-workers=1` — PASS.
+- This change does not claim physical-device performance or thermal behavior.
 ## Latest continuation — multi-reference IP-Adapter
 
 Implemented and locally verified a multi-reference IP-Adapter path. The Android picker can import up to 16 images, the queue stores each reference as a temporary PNG, and JNI passes named Bitmap inputs to a DGL graph that independently encodes and applies each reference. This is an actual engine graph path, not a prompt merge.
