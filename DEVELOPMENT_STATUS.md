@@ -3,7 +3,8 @@
 ## Current baseline
 
 - Branch: `fix/v16.1-core`
-- Latest source commit: `3779daf6b6493f27dfae9488dfa3f1b1f8903264`
+- Latest local source commit: `77797cc`
+- Latest remote source commit: `745fca4817c85d6098a827bb403a40148e576b0a`
 - Engine baseline: stable-diffusion.cpp `dee497f4df67786a24a30b46176ebc188f247192`
 - Working environment: project-local Android SDK, NDK `27.2.12479018`, CMake `3.22.1`, Gradle `8.9`
 
@@ -23,6 +24,14 @@
 - Confirmed no ADB device is connected; physical-device inference remains unverified.
 
 ## Current verification baseline
+
+- Local command `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`: PASS; 64 tests, 0 failures, 0 errors.
+- Latest local APK: `app/build/outputs/apk/debug/app-debug.apk`.
+- Latest APK SHA-256: `F41B5453D5A4D015AD13EDEB21DDC5E7C683C6693A5A2111EA19B40248351E34`.
+- Latest release: `v19.0-local-20261130-modelcheck`.
+- Model import now rejects exact duplicates by size and SHA-256 before atomic replacement; different files remain importable.
+- Gallery generation metadata preserves original IP-Adapter and ControlNet source paths separately from temporary inference files.
+- GitHub Actions remains unreliable in this environment because recent external runners were cancelled; no CI success is claimed for the latest checkpoint.
 
 - Local Java/unit-test baseline: 31 tests pass, including coordinate-transform regression tests.
 - The latest validated local APK was built from commit `3779daf6b6493f27dfae9488dfa3f1b1f8903264`.

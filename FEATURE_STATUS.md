@@ -2,6 +2,15 @@
 
 > 최신 소스 기준. 실기기/GPU 런타임과 실제 모델 추론은 별도로 표시하며 완료로 표시하지 않는다.
 
+## 2026-11-30 latest verified checkpoint
+
+- Source: local `77797cc`; remote `745fca4817c85d6098a827bb403a40148e576b0a`.
+- Verification: 64 unit tests, Lint, Java/resource compilation, ARM64 CMake/native build, and APK packaging passed locally.
+- Model import/export now includes exact-duplicate rejection using file size plus SHA-256 before atomic replacement.
+- Gallery settings restore now records original IP-Adapter and ControlNet source inputs separately from temporary generation copies and restores only existing files.
+- APK SHA-256: `F41B5453D5A4D015AD13EDEB21DDC5E7C683C6693A5A2111EA19B40248351E34`.
+- CI note: latest external Actions runners were cancelled before a successful build result; local verification is authoritative for this checkpoint.
+
 | 영역 | 세부 기능 | 상태 | 근거 파일 | 비고 |
 |---|---|---|---|---|
 | 1. 엔진 | stable-diffusion.cpp C API, Vulkan/CPU 폴백, Txt2Img, 취소, 언로드 | `COMPILE VERIFIED` | `localcanvas_jni.cpp`, `NativeEngine.java`, `ENGINE_API_COMPATIBILITY.md` | CI Vulkan 검사 PASS; 실기기 추론 `BLOCKED` |
