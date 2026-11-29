@@ -274,9 +274,16 @@ public final class LoraManager {
     }
 
     public boolean delete(String id) {
-        File f = new File(root, id);
+        if (id == null || id.trim().isEmpty()) return false;
+        String name = id.endsWith(".safetensors") || id.endsWith(".lora")
+                ? id : id + ".safetensors";
+        File f = new File(root, name);
+        if (!f.exists() && name.endsWith(".safetensors")) {
+            File legacy = new File(root, id + ".lora");
+            if (legacy.exists()) f = legacy;
+        }
         if (ModelLeaseManager.shared().isBusy(f.getAbsolutePath())) return false;
-        prefs.edit().remove(id).apply();
+        prefs.edit().remove(id).remove(name).apply();
         return !f.exists() || f.delete();
     }
 
