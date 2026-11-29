@@ -81,10 +81,11 @@ public final class ModelManager {
     }
 
     private static final List<Spec> CATALOG = Arrays.asList(
-            new Spec("sd15", "Stable Diffusion 1.5", "SD 1.x", "CreativeML Open RAIL-M", 4270000000L,
-                    "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors", null, AssetType.CHECKPOINT),
+            new Spec("sd15", "Stable Diffusion 1.5", "SD 1.x", "CreativeML Open RAIL-M", 4265146304L,
+                    "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors",
+                    "6ce0161689b3853acaa03779ec93eafe75a02f4ced659bee03f50797806fa2fa", AssetType.CHECKPOINT),
             new Spec("sd2", "Stable Diffusion 2.x", "SD 2.x", "라이선스 원문 확인 필요", 0, null, null, AssetType.CHECKPOINT),
-            new Spec("sdxl", "Stable Diffusion XL", "SDXL", "Stability AI license", 6940000000L,
+            new Spec("sdxl", "Stable Diffusion XL", "SDXL", "Stability AI license", 6938078334L,
                     "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors",
                     "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b", AssetType.CHECKPOINT),
             new Spec("illustrious-xl", "Illustrious XL", "SDXL derivative", "저작자 라이선스 확인 필요", 0, null, null, AssetType.CHECKPOINT),
@@ -93,14 +94,18 @@ public final class ModelManager {
             new Spec("animagine-xl", "Animagine XL", "SDXL derivative", "저작자 라이선스 확인 필요", 0, null, null, AssetType.CHECKPOINT),
             new Spec("flux", "FLUX", "DiT/FLUX", "접근 조건 확인 필요", 0, null, null, AssetType.CHECKPOINT),
             new Spec("sd35", "Stable Diffusion 3.5", "MMDiT", "접근 조건 확인 필요", 0, null, null, AssetType.CHECKPOINT),
-            new Spec("vae-ft-mse", "SD1.5 VAE ft-MSE", "SD 1.x VAE", "CreativeML Open RAIL-M", 335000000L,
-                    "https://huggingface.co/stabilityai/sd-vae-ft-mse-original/resolve/main/vae-ft-mse-840000-ema-pruned.safetensors", null, AssetType.VAE),
-            new Spec("sdxl-vae-fp16", "SDXL VAE fp16-fix", "SDXL VAE", "MIT", 335000000L,
-                    "https://huggingface.co/madebyollin/sdxl-vae-fp16-fix/resolve/main/sdxl.vae.safetensors", null, AssetType.VAE)
-            ,new Spec("ip-adapter-sd15", "IP-Adapter SD1.5", "IP-Adapter/SD1.x · DGL only", "Apache-2.0", 450000000L,
-                    "https://huggingface.co/h94/IP-Adapter/resolve/main/models/ip-adapter_sd15.safetensors", null, AssetType.IP_ADAPTER)
-            ,new Spec("clip-vision-h", "CLIP Vision H/14 image encoder", "SD1.x/IP-Adapter · DGL only", "Apache-2.0", 1700000000L,
-                    "https://huggingface.co/h94/IP-Adapter/resolve/main/models/image_encoder/model.safetensors", null, AssetType.IMAGE_ENCODER)
+            new Spec("vae-ft-mse", "SD1.5 VAE ft-MSE", "SD 1.x VAE", "CreativeML Open RAIL-M", 334641190L,
+                    "https://huggingface.co/stabilityai/sd-vae-ft-mse-original/resolve/main/vae-ft-mse-840000-ema-pruned.safetensors",
+                    "735e4c3a447a3255760d7f86845f09f937809baa529c17370d83e4c3758f3c75", AssetType.VAE),
+            new Spec("sdxl-vae-fp16", "SDXL VAE fp16-fix", "SDXL VAE", "MIT", 334641162L,
+                    "https://huggingface.co/madebyollin/sdxl-vae-fp16-fix/resolve/main/sdxl.vae.safetensors",
+                    "235745af8d86bf4a4c1b5b4f529868b37019a10f7c0b2e79ad0abca3a22bc6e1", AssetType.VAE)
+            ,new Spec("ip-adapter-sd15", "IP-Adapter SD1.5", "IP-Adapter/SD1.x · DGL only", "Apache-2.0", 44642768L,
+                    "https://huggingface.co/h94/IP-Adapter/resolve/main/models/ip-adapter_sd15.safetensors",
+                    "289b45f16d043d0bf542e45831f971dcdaabe18b656f11e86d9dfba7e9ee3369", AssetType.IP_ADAPTER)
+            ,new Spec("clip-vision-h", "CLIP Vision H/14 image encoder", "SD1.x/IP-Adapter · DGL only", "Apache-2.0", 2528373448L,
+                    "https://huggingface.co/h94/IP-Adapter/resolve/main/models/image_encoder/model.safetensors",
+                    "6ca9667da1ca9e0b0f75e46bb030f7e011f44f86cbfb8d5a36590fcd7507b030", AssetType.IMAGE_ENCODER)
     );
 
     private final Context context;

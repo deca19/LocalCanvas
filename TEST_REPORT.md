@@ -1,5 +1,14 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-11-30 model catalog verification refresh
+
+- Six catalog URLs returned HTTP `200 OK` through HEAD requests.
+- `:app:testDebugUnitTest`: PASS, 69 tests, 0 failures, 0 errors.
+- `:app:lintDebug`: PASS.
+- `:app:assembleDebug`: PASS, ARM64 CMake/native build included.
+- APK SHA-256: `5F131727A67E0BA042BC7251DBC8CC3B7D9F029D508ACC7B1FB09D1818D33BCA`.
+- The test confirms verified catalog sizes and hashes; it does not download multi-gigabyte model files.
+
 ## 2026-11-30 Direct Conv verification refresh
 
 - `:app:testDebugUnitTest`: PASS, 68 tests, 0 failures, 0 errors.

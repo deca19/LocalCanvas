@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-30 — verified model catalog
+
+- Verified six public Hugging Face model URLs with HTTP HEAD requests.
+- Replaced approximate IP-Adapter/CLIP Vision sizes with actual remote byte sizes.
+- Added catalog SHA-256 values for post-download integrity checks.
+- Added regression tests for catalog size and hash metadata.
+- Local verification: 69 tests, Lint, ARM64 native build, and APK packaging passed.
+- APK SHA-256: `5F131727A67E0BA042BC7251DBC8CC3B7D9F029D508ACC7B1FB09D1818D33BCA`.
+
 ## 2026-11-30 — Direct Conv engine option
 
 - Added an explicit Direct Conv setting with a safe default of OFF.

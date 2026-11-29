@@ -1,5 +1,14 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 verified model catalog checkpoint
+
+- Hugging Face 공개 모델 URL 6개에 대해 HEAD 응답이 `200 OK`임을 확인했다.
+- SD1.5, SDXL, SD1.5 VAE, SDXL fp16-fix VAE, IP-Adapter, CLIP Vision 파일의 실제 크기와 SHA-256을 카탈로그에 반영했다.
+- IP-Adapter 파일은 약 42.6 MiB, CLIP Vision H/14 파일은 약 2.53 GB이며, 추정값을 실제 크기로 수정했다.
+- 모델 다운로드 완료 후 카탈로그 SHA-256 불일치가 자동으로 `HASH_MISMATCH`로 판정된다.
+- 로컬 검증: 69개 단위 테스트, Lint, ARM64 CMake/native build, APK packaging 통과.
+- APK SHA-256: `5F131727A67E0BA042BC7251DBC8CC3B7D9F029D508ACC7B1FB09D1818D33BCA`.
+
 ## 2026-11-30 Direct Conv engine checkpoint (latest)
 
 - Direct Conv 옵션을 설정 UI에서 명시적으로 켤 수 있도록 추가했으며 기본값은 `OFF`이다.

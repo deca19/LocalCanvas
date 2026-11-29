@@ -27,6 +27,14 @@
 - `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` passed locally; 68 tests, 0 failures.
 - APK SHA-256: `42D1276E30A739F136F3FB825C8E14D2EE61F3173532CBBE32165BD042B4B51F`.
 
+## 2026-11-30 verified model catalog
+
+- Verified six public Hugging Face catalog URLs with HTTP HEAD `200 OK`.
+- Updated catalog byte sizes and SHA-256 values for SD1.5, SDXL, both VAE entries, IP-Adapter SD1.5, and CLIP Vision H/14.
+- Added regression coverage so the catalog values cannot silently drift.
+- Local command `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` passed with 69 tests.
+- APK SHA-256: `5F131727A67E0BA042BC7251DBC8CC3B7D9F029D508ACC7B1FB09D1818D33BCA`.
+
 ## Completed in this session
 
 - Installed the required Android SDK packages in `.android-sdk/`.
