@@ -108,3 +108,12 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - APK SHA-256: `4623ade0468db8b7e53f8dafc8bc6dca2dc67bd7355a024db7c820e42c23acab`
 - Local APK SHA-256: `D1FA1672E2250A5D74BF7C37411141AE86FBBBECF7A7B381EEEE4830BD1A7321`
 
+## Queue-persistence CI build — 2026-11-29
+
+- Run: [46279098336](https://github.com/deca19/LocalCanvas/actions/runs/46279098336)
+- Source: `089d59bed4c2b9a625c82743c085f3af4f90fb1b`
+- Result: SUCCESS.
+- APK artifact: [15316939213](https://github.com/deca19/LocalCanvas/actions/runs/46279098336/artifacts/15316939213)
+- APK SHA-256: `7abeb9f25dd447d35f323ea7d9947094bf32aad1b0bcf3a39ffc578930dd3e1a`
+- Local APK SHA-256: `DB782AD92493591DC635B9868DA81A4F6A149423363181BEFD72D1F993B34334`
+

@@ -97,6 +97,15 @@
 - The editor now has a bounded bitmap history for image-level rotate/crop undo and redo, separate from the existing mask history.
 - GenerationQueue persistence now stores and restores the full engine configuration rather than only prompt, dimensions, and seed; a regression test covers LoRA, ControlNet, IP-Adapter, Hires, sampler, and scheduler fields.
 
+## Latest queue-persistence CI checkpoint
+
+- Source: remote `fix/v16.1-core` commit `089d59bed4c2b9a625c82743c085f3af4f90fb1b`.
+- GitHub Actions: [46279098336](https://github.com/deca19/LocalCanvas/actions/runs/46279098336) — SUCCESS.
+- CI APK artifact: [15316939213](https://github.com/deca19/LocalCanvas/actions/runs/46279098336/artifacts/15316939213).
+- CI APK SHA-256: `7abeb9f25dd447d35f323ea7d9947094bf32aad1b0bcf3a39ffc578930dd3e1a`.
+- Local APK SHA-256: `DB782AD92493591DC635B9868DA81A4F6A149423363181BEFD72D1F993B34334`.
+- The queue persistence regression test passed with the existing suite; Java/resources, C++/JNI, Lint, ARM64 ELF, Vulkan linkage, APK integrity, and artifact upload also passed in CI.
+
 ## Latest editor-history CI checkpoint
 
 - Source: remote `fix/v16.1-core` commit `47878ec76c12be553795e08a74f0091c79f37f05`.
