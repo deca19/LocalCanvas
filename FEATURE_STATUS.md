@@ -77,3 +77,9 @@
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - These changes preserve and deliver metadata/configuration; semantic role conditioning and real-model IP-Adapter inference remain unverified.
 
+## Engine audit — Depth/OpenPose preprocessing
+
+- The pinned stable-diffusion.cpp source exposes DGL `controlnet::apply` and control-image kind syntax, but does not expose an Android C API for Depth/OpenPose preprocessing.
+- No ONNX Runtime, NCNN, or TFLite preprocessing runtime/model is bundled in this project. The app therefore rejects Depth/OpenPose requests without a real compatible preprocessor instead of treating luminance or edge filters as AI depth/pose output.
+- This is an engine/dependency limitation, not a completed Depth/OpenPose implementation.
+
