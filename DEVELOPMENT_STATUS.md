@@ -87,3 +87,5 @@ SHA-256: `C67813792E5E25AF6E1E447EA2196A2CF1ABF3FD6E2C056991E49B496245A521`
 Verification: `./gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon --max-workers=2` — success; ARM64 CMake native build included.
 
 Latest final-head CI: [Actions 46254353135](https://github.com/deca19/LocalCanvas/actions/runs/46254353135) — success. CI APK SHA-256: `df4b87836e15946e3c2d597da9899a0ed9102ba06af8242a2d3532c9d1b5caae`. CI completed Java/resources/C++/JNI compilation, Lint, ARM64 ELF, Vulkan linkage, APK verification, and artifact upload.
+
+Latest multi-ControlNet source CI: [Actions 46256378458](https://github.com/deca19/LocalCanvas/actions/runs/46256378458) — success. APK SHA-256: `a441193c6cbf536c871bbd7f84e7413e0ee0d025d16a1da6ed0aa2af212f29e1`.
