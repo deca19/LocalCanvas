@@ -158,4 +158,12 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - SHA-256: `8F30A6126C2BEE630E90CA90632F2B51825A4C0965DD649BC507437DD82CC7F5`
 - Physical-device Vulkan, CPU fallback runtime, and model inference remain intentionally unverified.
 
+# 2026-11-30 — LoRA sidecar caption checkpoint
+
+- Added and tested UTF-8 adjacent `.txt` caption import with explicit overwrite behavior.
+- Command: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`
+- Result: `BUILD SUCCESSFUL`; 66 unit-test cases; lint passed; ARM64 CMake/native build and APK packaging passed.
+- APK SHA-256: `29E2E876689C288C146FFCC82806CF784793A2EA0E2214F142A57DCDAF9FE69A`.
+- AI auto-captioning and native LoRA training remain unimplemented and are not implied by this feature.
+
 

@@ -71,4 +71,19 @@ public class LoraTrainingProjectTest {
             assertEquals(3, archive.stream().filter(e -> e.getName().startsWith("images/")).count());
         }
     }
+
+    @Test
+    public void importsUtf8SidecarCaptionsWithoutOverwritingManualText() throws Exception {
+        File root = Files.createTempDirectory("lc-lora-sidecar").toFile();
+        File image = new File(root, "hero.png");
+        Files.write(image.toPath(), new byte[]{1, 2, 3});
+        Files.write(new File(root, "hero.txt").toPath(), "hero,\nblue jacket".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        LoraTrainingProject p = new LoraTrainingProject("sidecar", "sidecar");
+        p.addImage(image, "manual caption");
+        assertEquals(0, p.importSidecarCaptions(false));
+        assertEquals("manual caption", p.captions.get(0));
+        assertEquals(1, p.importSidecarCaptions(true));
+        assertEquals("hero, blue jacket", p.captions.get(0));
+    }
 }
+

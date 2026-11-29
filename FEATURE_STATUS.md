@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 LoRA sidecar caption checkpoint
+
+- 같은 이름의 UTF-8 `.txt` 캡션을 데이터셋 이미지에 불러오는 기능 추가.
+- 기존 수동 캡션은 기본적으로 유지하며, 명시적 overwrite에서만 교체.
+- AI 자동 캡셔닝이나 네이티브 LoRA 학습으로 표시하지 않음.
+- 로컬 검증: 66 tests, Lint, ARM64 CMake/native build, APK packaging 통과.
+- APK SHA-256: `29E2E876689C288C146FFCC82806CF784793A2EA0E2214F142A57DCDAF9FE69A`.
+
 ## 2026-11-30 LoRA import safety checkpoint
 
 - LoRA 가져오기는 모델 쓰기 잠금을 사용하고, 생성 대기열에서 사용 중인 파일의 교체를 차단한다.

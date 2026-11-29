@@ -54,6 +54,32 @@ public final class LoraTrainingProject {
         if (index >= 0 && index < captions.size()) captions.set(index, caption == null ? "" : caption.trim());
     }
 
+    /**
+     * Imports adjacent UTF-8 sidecar captions (image.png -> image.txt).
+     * This is deterministic dataset tooling, not an AI image-captioning model.
+     * Existing non-empty captions are preserved unless overwrite is requested.
+     */
+    public int importSidecarCaptions(boolean overwrite) throws IOException {
+        int imported = 0;
+        for (int i = 0; i < imagePaths.size(); i++) {
+            File image = new File(imagePaths.get(i));
+            String name = image.getName();
+            int dot = name.lastIndexOf('.');
+            String base = dot > 0 ? name.substring(0, dot) : name;
+            File sidecar = new File(image.getParentFile(), base + ".txt");
+            if (!sidecar.isFile() || sidecar.length() == 0) continue;
+            String caption = new String(Files.readAllBytes(sidecar.toPath()), StandardCharsets.UTF_8)
+                    .replace('\r', ' ').replace('\n', ' ').trim();
+            if (caption.isEmpty()) continue;
+            String previous = i < captions.size() ? captions.get(i) : "";
+            if (!overwrite && previous != null && !previous.trim().isEmpty()) continue;
+            while (captions.size() <= i) captions.add("");
+            captions.set(i, caption);
+            imported++;
+        }
+        return imported;
+    }
+
     public List<String> validate() {
         List<String> errors = new ArrayList<>();
         if (name.trim().isEmpty()) errors.add("LoRA 이름이 비어 있습니다");
@@ -215,3 +241,4 @@ public final class LoraTrainingProject {
         return result;
     }
 }
+

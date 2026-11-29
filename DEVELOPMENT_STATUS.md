@@ -405,4 +405,11 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - APK SHA-256: `8F30A6126C2BEE630E90CA90632F2B51825A4C0965DD649BC507437DD82CC7F5`.
 - Actions run `46316586278` was manually dispatched for the remote checkpoint; completion is recorded separately.
 
+# V19.0 LoRA sidecar captions checkpoint — 2026-11-30
+
+- Added deterministic UTF-8 sidecar caption import for training images; existing manual captions are preserved unless overwrite is explicit.
+- This improves dataset preparation but does not claim AI auto-captioning or native LoRA training.
+- Local verification: 66 unit tests, Lint, ARM64 CMake/native build, and APK packaging passed.
+- APK SHA-256: `29E2E876689C288C146FFCC82806CF784793A2EA0E2214F142A57DCDAF9FE69A`.
+
 

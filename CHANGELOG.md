@@ -90,4 +90,12 @@
 - Verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` passed; 65 tests; ARM64 native build included.
 - APK SHA-256: `8F30A6126C2BEE630E90CA90632F2B51825A4C0965DD649BC507437DD82CC7F5`.
 
+# 2026-11-30 — LoRA sidecar captions
+
+- Added deterministic UTF-8 sidecar caption import for LoRA datasets (`image.ext` → `image.txt`).
+- Manual captions are preserved by default; overwrite is explicit.
+- This is dataset tooling only and is not reported as AI auto-captioning.
+- Verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` passed; 66 tests; ARM64 native build included.
+- APK SHA-256: `29E2E876689C288C146FFCC82806CF784793A2EA0E2214F142A57DCDAF9FE69A`.
+
 
