@@ -3030,6 +3030,7 @@ public final class V14Activity extends Activity {
                 }
                 activeCharacterLoraId = c.linkedLoraId == null ? "" : c.linkedLoraId;
                 ipAdapterEnabled = false;
+                selectedReferenceRole = ReferenceImageStore.Role.CHARACTER;
                 ipAdapterReferenceFile = null;
                     ipAdapterReferenceFiles.clear();
                 prefs.edit().putBoolean("ip_adapter_enabled", false).remove("ip_adapter_reference").apply();
