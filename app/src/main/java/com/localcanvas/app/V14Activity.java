@@ -2038,6 +2038,32 @@ public final class V14Activity extends Activity {
         if (restoredVae != null && restoredVae.isInstalled()) selectedVae = restoredVae.id;
         selectedSampler = o.optString("sampler", selectedSampler);
         selectedScheduler = o.optString("scheduler", selectedScheduler);
+        generationControlNetType = o.optString("control_type", "none");
+        generationControlNetStrength = Math.max(0f, Math.min(2f, (float) o.optDouble("control_strength", 0.8)));
+        generationControlNetEnabled = !"none".equalsIgnoreCase(generationControlNetType)
+                && generationControlNetReferenceFile != null && generationControlNetReferenceFile.isFile();
+        ipAdapterEnabled = o.optBoolean("ip_adapter", false)
+                && ipAdapterReferenceFile != null && ipAdapterReferenceFile.isFile();
+        org.json.JSONArray savedLoras = o.optJSONArray("lora_paths");
+        org.json.JSONArray savedWeights = o.optJSONArray("lora_weights");
+        java.util.HashSet<String> wantedLoras = new java.util.HashSet<>();
+        java.util.HashMap<String, Float> wantedWeights = new java.util.HashMap<>();
+        if (savedLoras != null) {
+            for (int i = 0; i < savedLoras.length(); i++) {
+                String path = savedLoras.optString(i, "");
+                if (!path.isEmpty()) {
+                    wantedLoras.add(path);
+                    wantedWeights.put(path, savedWeights != null && i < savedWeights.length()
+                            ? (float) savedWeights.optDouble(i, 0.8) : 0.8f);
+                }
+            }
+        }
+        for (LoraManager.LoraEntry entry : loras.list(null, "All", false)) {
+            boolean enable = entry.isInstalled() && wantedLoras.contains(entry.file.getAbsolutePath());
+            float weight = wantedWeights.containsKey(entry.file.getAbsolutePath())
+                    ? wantedWeights.get(entry.file.getAbsolutePath()) : entry.weight;
+            loras.updateState(entry.id, enable, weight, entry.favorite);
+        }
         prefs.edit()
                 .putString("prompt", o.optString("prompt", ""))
                 .putString("negative", o.optString("negative", ""))
@@ -2051,6 +2077,10 @@ public final class V14Activity extends Activity {
                 .putString("sampler", selectedSampler)
                 .putString("scheduler", selectedScheduler)
                 .putBoolean("hires", o.optBoolean("hires", false))
+                .putBoolean("generation_controlnet_enabled", generationControlNetEnabled)
+                .putString("generation_controlnet_type", generationControlNetType)
+                .putFloat("generation_controlnet_strength", generationControlNetStrength)
+                .putBoolean("ip_adapter_enabled", ipAdapterEnabled)
                 .apply();
     }
 
@@ -2412,6 +2442,20 @@ public final class V14Activity extends Activity {
             meta.put("sampler", job.sampler);
             meta.put("scheduler", job.scheduler);
             meta.put("hires", job.hiresEnabled);
+            meta.put("control_type", job.controlType == null ? "none" : job.controlType);
+            meta.put("control_strength", job.controlStrength);
+            meta.put("ip_adapter", job.ipAdapter != null);
+            meta.put("ip_adapter_strength", job.ipAdapterStrength);
+            org.json.JSONArray loraFiles = new org.json.JSONArray();
+            org.json.JSONArray loraWeights = new org.json.JSONArray();
+            if (job.loraPaths != null) {
+                for (int i = 0; i < job.loraPaths.length; i++) {
+                    loraFiles.put(job.loraPaths[i]);
+                    loraWeights.put(job.loraWeights != null && i < job.loraWeights.length ? job.loraWeights[i] : 0.8f);
+                }
+            }
+            meta.put("lora_paths", loraFiles);
+            meta.put("lora_weights", loraWeights);
             if (job.vae != null) {
                 for (ModelManager.Model candidate : models.list()) {
                     if (job.vae.equals(candidate.file)) { meta.put("vae_id", candidate.id); break; }

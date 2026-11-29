@@ -251,6 +251,12 @@
 - Switching between single and multi-ControlNet inputs now clears the other mode's persisted references and types, preventing stale controls from being silently reused.
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 
+## V19.0 continuation checkpoint — generation metadata restoration
+
+- Gallery generation metadata now records LoRA paths/weights, ControlNet type/strength, and IP-Adapter usage/strength alongside the existing prompt and sampler settings.
+- “설정 복사/재생성” restores only currently installed LoRAs and currently available reference inputs; missing files are not silently recreated or enabled.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+
 ## V19.0 continuation checkpoint — director preview history integration
 
 - CPU Director previews (sketch, lineart, color grade, grayscale, invert, sharpen, denoise, and connected-color background removal) now become the current editor source after completion.
