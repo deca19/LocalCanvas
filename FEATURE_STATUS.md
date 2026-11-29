@@ -69,3 +69,11 @@
 
 - Per-reference roles are now preserved through queued jobs and gallery metadata. This remains metadata and delivery preservation only; role-specific semantic conditioning is still not implemented.
 
+## Latest continuation — character binding editor and reference delivery
+
+- Character Studio now exposes and restores reference image path, linked LoRA ID, LoRA weight, and fixed seed fields when creating or editing a profile.
+- Selecting a saved character now copies its reference image into both the legacy single-reference field and the ordered multi-reference list, preventing the selected reference from being dropped before queue creation.
+- Added `CharacterStudioTest` coverage for profile JSON bindings, action targets, and safe region clamping.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- These changes preserve and deliver metadata/configuration; semantic role conditioning and real-model IP-Adapter inference remain unverified.
+
