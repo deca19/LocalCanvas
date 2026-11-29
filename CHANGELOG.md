@@ -67,4 +67,5 @@
 - Added explicit preset deletion with a confirmation dialog; deleting a preset does not remove prompt history or the tag catalog.
 - Local verification after the change passed Java compilation, 63 unit tests, Lint, ARM64 CMake/native packaging, and APK assembly.
 - New local APK SHA-256: `766E01E2848796BB99AE904251CCAE210C622C35563520E824AFB8B834958812`.
+- Published prerelease `v19.0-local-20261130-preset` with this APK and source ZIP; source ZIP SHA-256 is `6D7384E55BE2F0961B479B10BADD8E43718639155F0A06C678F5E3949CD15D8B`.
 

@@ -130,4 +130,7 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - Command: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`
 - Result: SUCCESS; 63 tests, 0 failures, 0 errors; ARM64 native build and APK packaging passed.
 - APK SHA-256: `766E01E2848796BB99AE904251CCAE210C622C35563520E824AFB8B834958812`
+- Release: `https://github.com/deca19/LocalCanvas/releases/tag/v19.0-local-20261130-preset`
+- Source ZIP: `https://github.com/deca19/LocalCanvas/releases/download/v19.0-local-20261130-preset/LocalCanvas-v19.0-local-20261130-preset-source-2.zip`
+- Source ZIP SHA-256: `6D7384E55BE2F0961B479B10BADD8E43718639155F0A06C678F5E3949CD15D8B`
 
