@@ -53,6 +53,14 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - CI APK artifact: [localcanvas-v16.1-native-arm64-debug](https://github.com/deca19/LocalCanvas/actions/runs/46251795515/artifacts/15306920862).
 - CI build report: [localcanvas-v16.1-build-report](https://github.com/deca19/LocalCanvas/actions/runs/46251795515/artifacts/15306557397).
 - CI APK SHA-256: `8525666DF3CA1F40B4085D3FBB551C09371A4A77E4F7640FB578E2B3C1828EC1`.
-- CI verified 42 unit tests, ARM64 `liblocalcanvas_native.so`, Vulkan backend compilation/link checks, and APK packaging.
+- Previous CI verified 42 unit tests, ARM64 `liblocalcanvas_native.so`, Vulkan backend compilation/link checks, and APK packaging. The current local suite contains 43 tests.
 
+## Final-head CI build
+
+- Run: `46254353135`
+- Result: SUCCESS
+- Commit checked out: `1ead0d9b53a2646679cd7cb1541542881c03fc26`
+- APK artifact: `localcanvas-v16.1-native-arm64-debug`
+- APK SHA-256: `df4b87836e15946e3c2d597da9899a0ed9102ba06af8242a2d3532c9d1b5caae`
+- Verified: Java/resources, C++/JNI, Lint, ARM64 ELF, Vulkan linkage, APK packaging.
 
