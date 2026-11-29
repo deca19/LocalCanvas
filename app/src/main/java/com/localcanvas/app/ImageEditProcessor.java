@@ -142,7 +142,9 @@ public final class ImageEditProcessor {
         if ("softedge".equals(mode) || "scribble".equals(mode)) {
             return sobelEdge(src);
         }
-        if ("depth".equals(mode)) return depthLumaProxy(src);
+        if ("depth".equals(mode)) {
+            throw new UnsupportedOperationException("Depth 전처리 모델이 설치되지 않았습니다. luminance proxy는 사용하지 않습니다");
+        }
         if ("openpose".equals(mode)) {
             throw new UnsupportedOperationException("OpenPose 전처리 모델이 설치되지 않았습니다");
         }
@@ -234,7 +236,11 @@ public final class ImageEditProcessor {
     private static Bitmap mapRgb(Bitmap src,RgbMapper mapper){if(src==null)throw new IllegalArgumentException("이미지가 없습니다");int w=src.getWidth(),h=src.getHeight(),n=w*h;int[] in=new int[n],out=new int[n];src.getPixels(in,0,w,0,0,w,h);for(int i=0;i<n;i++){int[] c=mapper.map(Color.red(in[i]),Color.green(in[i]),Color.blue(in[i]));out[i]=Color.argb(Color.alpha(in[i]),clamp(c[0]),clamp(c[1]),clamp(c[2]));}Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);b.setPixels(out,0,w,0,0,w,h);return b;}
     private static int clamp(int v){return Math.max(0,Math.min(255,v));}
 
-    /** Luminance depth proxy; true metric depth requires a dedicated depth model. */
+    /**
+     * Legacy helper retained for migration of callers that explicitly requested
+     * a preview. It is not used by controlPreview and must never be passed as a
+     * real Depth ControlNet map.
+     */
     public static Bitmap depthLumaProxy(Bitmap src) {
         if (src == null) throw new IllegalArgumentException("전처리 입력 이미지가 없습니다");
         int w = src.getWidth(), h = src.getHeight();
