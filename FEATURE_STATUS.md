@@ -46,6 +46,11 @@
 - Local verification: `:app:testDebugUnitTest` passed with 43 tests and `:app:assembleDebug` passed with ARM64 native output.
 - Latest local APK SHA-256: `2E8B00323741B82401770A27C38548F0AFC2B6C8A62E8786B5FB7DA9A6D2EA26`.
 - Latest source checkpoint: local `7d1f00a`; the remote API checkpoint is `ea081a20479521e6faf4af410aaab324b01388d0`.
+
+## 2026-11-29 native recovery update
+
+- `nativeUpscale` now discards a failed Vulkan upscaler and retries with a fresh CPU upscaler when the request enables Vulkan. This is compile-verified only; physical-device fallback execution is intentionally not claimed.
+- Multi-ControlNet DGL jobs now include every selected ControlNet model when calculating the native file-access root, preventing valid models in sibling model directories from being rejected by the sandbox policy.
 ## V19.0 continuation checkpoint — multi-reference IP-Adapter
 
 - Added a real DGL multi-reference graph path: each selected image is encoded independently and applied through a separate `ip_adapter::apply` binding. It is not prompt concatenation.

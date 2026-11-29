@@ -76,6 +76,14 @@
 - Local verification passed: 43 unit tests and ARM64 `assembleDebug`.
 - Local APK SHA-256: `2E8B00323741B82401770A27C38548F0AFC2B6C8A62E8786B5FB7DA9A6D2EA26`.
 - Latest remote Actions run for the gallery checkpoint: `46251795515`; it is still running at the time of this update.
+
+## 2026-11-29 native recovery checkpoint
+
+- `nativeUpscale` now retries a failed Vulkan upscaler operation with a newly created CPU upscaler, preserving the input tensor and reporting both backend failures when both attempts fail.
+- `GenerationQueue.commonRoot` now includes all queued ControlNet model paths before invoking the DGL file-access policy.
+- Local verification: `./gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon --max-workers=2` — PASS; unit tests and ARM64 native CMake build succeeded.
+- Local APK SHA-256: `6A0B62662001B6DEAA9419C1D0E1BBB72D2D9F41AAAB2EF47619BABE3E7F433D`.
+- Physical-device Vulkan/CPU fallback and real model inference remain unverified by request.
 ## Latest continuation — multi-reference IP-Adapter
 
 Implemented and locally verified a multi-reference IP-Adapter path. The Android picker can import up to 16 images, the queue stores each reference as a temporary PNG, and JNI passes named Bitmap inputs to a DGL graph that independently encodes and applies each reference. This is an actual engine graph path, not a prompt merge.

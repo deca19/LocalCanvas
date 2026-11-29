@@ -80,3 +80,12 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - APK SHA-256: `1816d889b6dc74c340976048ffae1051dbd371bc944b592893459d7653cba03d`
 - Build log: Java/resources/C++/JNI, unit tests, Lint, ARM64 ELF, Vulkan linkage, and APK packaging all passed.
 
+## 2026-11-29 local native recovery build
+
+- Command: `./gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon --max-workers=2`
+- Result: PASS; unit tests and ARM64 native CMake build succeeded.
+- APK: `app/build/outputs/apk/debug/app-debug.apk`
+- APK SHA-256: `6A0B62662001B6DEAA9419C1D0E1BBB72D2D9F41AAAB2EF47619BABE3E7F433D`
+- Source changes: Vulkan-to-CPU retry for native upscaling; multi-ControlNet DGL common-root validation.
+- Physical-device runtime and actual model inference: NOT VERIFIED.
+

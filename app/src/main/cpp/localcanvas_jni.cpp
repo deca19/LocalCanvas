@@ -839,7 +839,34 @@ Java_com_localcanvas_app_NativeEngine_nativeUpscale(
             if (st == SD_STATUS_OK) st = sd_opt_set_tensor(opt, "image", input);
             if (st == SD_STATUS_OK) st = sd_upscale(upscaler, opt, &result);
         }
-        if (st != SD_STATUS_OK) failure = engineError("upscale failed");
+        // Upscaling can fail after a Vulkan context was created (for example
+        // during a device-specific shader or FP16 operation). Retry with a
+        // fresh CPU upscaler when the caller enabled Vulkan. The first
+        // context is never reused after a failed operation.
+        if (st != SD_STATUS_OK && useVulkan) {
+            std::string vulkanFailure = engineError("Vulkan upscale failed");
+            if (result) { sd_result_free(result); result = nullptr; }
+            if (opt) { sd_opt_free(opt); opt = nullptr; }
+            if (upscaler) { sd_upscaler_free(upscaler); upscaler = nullptr; }
+            if (load) { sd_opt_free(load); load = nullptr; }
+
+            load = sd_upscaler_opt_create();
+            st = load ? sd_opt_set_string(load, "model_path", model.c_str()) : SD_STATUS_OUT_OF_MEMORY;
+            if (st == SD_STATUS_OK) st = sd_opt_set_int(load, "n_threads", threads > 0 ? threads : 4);
+            if (st == SD_STATUS_OK) st = sd_opt_set_string(load, "backend", "cpu");
+            if (st == SD_STATUS_OK && tileSize > 0) st = sd_opt_set_int(load, "tile_size", tileSize);
+            if (st == SD_STATUS_OK) st = sd_upscaler_create(load, &upscaler);
+            if (st == SD_STATUS_OK && upscaler) {
+                opt = sd_upscale_opt_create();
+                if (!opt) st = SD_STATUS_OUT_OF_MEMORY;
+                if (st == SD_STATUS_OK) st = sd_opt_set_tensor(opt, "image", input);
+                if (st == SD_STATUS_OK) st = sd_upscale(upscaler, opt, &result);
+            }
+            if (st != SD_STATUS_OK) {
+                failure = "Vulkan upscale failed (" + vulkanFailure + "); CPU fallback failed (" + engineError("unknown CPU upscale error") + ")";
+            }
+        }
+        if (st != SD_STATUS_OK && failure.empty()) failure = engineError("upscale failed");
     }
 
     if (failure.empty() && result && sd_result_get_image_count(result) > 0) {

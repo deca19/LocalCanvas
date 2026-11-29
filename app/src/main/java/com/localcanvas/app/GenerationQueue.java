@@ -393,6 +393,17 @@ public final class GenerationQueue {
                 base = parent.getAbsolutePath();
             }
         }
+        if (job.controlNetFiles != null) {
+            for (File file : job.controlNetFiles) {
+                if (file == null) continue;
+                String path = file.getAbsolutePath();
+                while (!(path.equals(base) || path.startsWith(base + File.separator))) {
+                    File parent = new File(base).getParentFile();
+                    if (parent == null) throw new IllegalArgumentException("ControlNet 모델 경로가 공통 저장소 밖에 있습니다");
+                    base = parent.getAbsolutePath();
+                }
+            }
+        }
         return base;
     }
 
