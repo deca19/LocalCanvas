@@ -48,3 +48,4 @@
 - Final-head Actions build `46254353135` passed; CI APK SHA-256 `df4b87836e15946e3c2d597da9899a0ed9102ba06af8242a2d3532c9d1b5caae`.
 - Added validated JSONL dataset manifest export for LoRA training projects; native LoRA optimization remains intentionally unimplemented.
 - Added multi-ControlNet DGL/JNI graph inputs with independent model, hint, type, and strength application; queue integration remains pending.
+- Actions `46256378458` passed for the multi-ControlNet source; APK SHA-256 `a441193c6cbf536c871bbd7f84e7413e0ee0d025d16a1da6ed0aa2af212f29e1`.
