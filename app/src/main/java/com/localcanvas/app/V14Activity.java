@@ -2038,12 +2038,16 @@ public final class V14Activity extends Activity {
         if (restoredVae != null && restoredVae.isInstalled()) selectedVae = restoredVae.id;
         selectedSampler = o.optString("sampler", selectedSampler);
         selectedScheduler = o.optString("scheduler", selectedScheduler);
-        generationControlNetType = o.optString("control_type", "none");
-        generationControlNetStrength = Math.max(0f, Math.min(2f, (float) o.optDouble("control_strength", 0.8)));
-        generationControlNetEnabled = !"none".equalsIgnoreCase(generationControlNetType)
-                && generationControlNetReferenceFile != null && generationControlNetReferenceFile.isFile();
-        ipAdapterEnabled = o.optBoolean("ip_adapter", false)
-                && ipAdapterReferenceFile != null && ipAdapterReferenceFile.isFile();
+        if (o.has("control_type")) {
+            generationControlNetType = o.optString("control_type", "none");
+            generationControlNetStrength = Math.max(0f, Math.min(2f, (float) o.optDouble("control_strength", 0.8)));
+            generationControlNetEnabled = !"none".equalsIgnoreCase(generationControlNetType)
+                    && generationControlNetReferenceFile != null && generationControlNetReferenceFile.isFile();
+        }
+        if (o.has("ip_adapter")) {
+            ipAdapterEnabled = o.optBoolean("ip_adapter", false)
+                    && ipAdapterReferenceFile != null && ipAdapterReferenceFile.isFile();
+        }
         org.json.JSONArray savedLoras = o.optJSONArray("lora_paths");
         org.json.JSONArray savedWeights = o.optJSONArray("lora_weights");
         java.util.HashSet<String> wantedLoras = new java.util.HashSet<>();
@@ -2058,11 +2062,13 @@ public final class V14Activity extends Activity {
                 }
             }
         }
-        for (LoraManager.LoraEntry entry : loras.list(null, "All", false)) {
-            boolean enable = entry.isInstalled() && wantedLoras.contains(entry.file.getAbsolutePath());
-            float weight = wantedWeights.containsKey(entry.file.getAbsolutePath())
-                    ? wantedWeights.get(entry.file.getAbsolutePath()) : entry.weight;
-            loras.updateState(entry.id, enable, weight, entry.favorite);
+        if (savedLoras != null) {
+            for (LoraManager.LoraEntry entry : loras.list(null, "All", false)) {
+                boolean enable = entry.isInstalled() && wantedLoras.contains(entry.file.getAbsolutePath());
+                float weight = wantedWeights.containsKey(entry.file.getAbsolutePath())
+                        ? wantedWeights.get(entry.file.getAbsolutePath()) : entry.weight;
+                loras.updateState(entry.id, enable, weight, entry.favorite);
+            }
         }
         prefs.edit()
                 .putString("prompt", o.optString("prompt", ""))
