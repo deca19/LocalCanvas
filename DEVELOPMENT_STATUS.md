@@ -106,6 +106,14 @@
 - Local APK SHA-256: `DB782AD92493591DC635B9868DA81A4F6A149423363181BEFD72D1F993B34334`.
 - The queue persistence regression test passed with the existing suite; Java/resources, C++/JNI, Lint, ARM64 ELF, Vulkan linkage, APK integrity, and artifact upload also passed in CI.
 
+## Latest gallery organization checkpoint
+
+- Local commit `4aa8e9d1b514621c63c62ed3e0b5fb98172e2fad`: gallery folders are persisted in SharedPreferences, folder names are normalized and bounded, folder filtering is supported, and image detail dialogs can assign folders.
+- Local commit `69d0e12e13769a58da74bb2bd12c247169798f9d`: gallery multi-selection and asynchronous MediaStore batch export were added. Existing two-image comparison remains separate.
+- Local verification after both changes: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 native CMake build included.
+- Latest local APK SHA-256: `924B45EF75B8A298BC58F2FC12C8BB3545AF04EC3B91CACF7AC588C744B48E6B`.
+- Remote commits: folder organization `ad38b0a444f5888b95900e12b5851fadaa6dca76`, batch export `b86a360315aaf7b04be44a5b545916c211d774a0`. Actions runs `46280421308` and `46280957388` are in progress; CI APK hashes are recorded only after completion.
+
 ## Latest editor-history CI checkpoint
 
 - Source: remote `fix/v16.1-core` commit `47878ec76c12be553795e08a74f0091c79f37f05`.
@@ -129,3 +137,4 @@ Latest final-head CI: [Actions 46254353135](https://github.com/deca19/LocalCanva
 Latest multi-ControlNet source CI: [Actions 46256378458](https://github.com/deca19/LocalCanvas/actions/runs/46256378458) — success. APK SHA-256: `a441193c6cbf536c871bbd7f84e7413e0ee0d025d16a1da6ed0aa2af212f29e1`.
 
 Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanvas/actions/runs/46273290480) — success. APK artifact `15315566348`; APK SHA-256: `1816d889b6dc74c340976048ffae1051dbd371bc944b592893459d7653cba03d`.
+
