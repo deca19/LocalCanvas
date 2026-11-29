@@ -19,6 +19,15 @@ public class DglIpAdapterGraphTest {
         String custom = DglIpAdapterGraph.build(model, encoder, adapter, "p", "n", 512, 512, 20, 7, 42, .8f, "euler", "discrete");
         assertTrue(custom.contains("method = \"euler\""));
         assertTrue(custom.contains("scheduler = \"discrete\""));
+        File control = new File(root, "control.safetensors");
+        assertTrue(control.createNewFile());
+        String combined = DglIpAdapterGraph.buildWithControl(model, encoder, adapter, control, "canny",
+                "p", "n", 512, 512, 20, 7, 42, .8f, .7f, "euler", "discrete");
+        assertTrue(combined.contains("fn main(image, control_image)"));
+        assertTrue(combined.contains("controlnet::load(control_path, family = \"sd1\")"));
+        assertTrue(combined.contains("controlnet::apply(positive"));
+        assertTrue(combined.contains("ip_adapter::apply"));
+        control.delete();
         model.delete(); encoder.delete(); adapter.delete(); root.delete();
     }
 }

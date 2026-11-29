@@ -6,6 +6,7 @@
 #include <cstring>
 #include <mutex>
 #include <string>
+#include <utility>
 #include <vector>
 
 #ifndef LOCALCANVAS_HAS_SDCPP
@@ -61,6 +62,10 @@ static std::atomic<bool> g_dgl_running{false};
 struct DglFilePolicy {
     std::string root;
 };
+
+static jobject runDglGraph(JNIEnv* env, const std::string& source,
+                           const std::vector<std::pair<std::string, jobject>>& inputObjects,
+                           const std::string& allowedRoot);
 
 static bool dglFileAllowed(const char* path, sd_dgl_file_access_t, void* userdata) {
     if (!path || !userdata) return false;
@@ -277,9 +282,25 @@ Java_com_localcanvas_app_NativeEngine_nativeDglRun(JNIEnv* env, jclass, jstring 
 #if LOCALCANVAS_HAS_SDCPP
     std::string source = jstrToStd(env, jSource);
     std::string allowedRoot = jstrToStd(env, jAllowedRoot);
+    std::vector<std::pair<std::string, jobject>> inputs;
+    inputs.emplace_back("image", jInput);
+    return runDglGraph(env, source, inputs, allowedRoot);
+#else
+    setError("DGL_UNAVAILABLE: stable-diffusion.cpp is not linked");
+    return nullptr;
+#endif
+}
+
+static jobject runDglGraph(JNIEnv* env, const std::string& source,
+                           const std::vector<std::pair<std::string, jobject>>& inputObjects,
+                           const std::string& allowedRoot) {
+#if LOCALCANVAS_HAS_SDCPP
     if (source.empty()) { setError("DGL_SOURCE_EMPTY"); return nullptr; }
-    if (!jInput) { setError("DGL_INPUT_REQUIRED"); return nullptr; }
+    if (inputObjects.empty()) { setError("DGL_INPUT_REQUIRED"); return nullptr; }
     if (allowedRoot.empty() || allowedRoot[0] != '/') { setError("DGL_ALLOWED_ROOT_REQUIRED"); return nullptr; }
+    for (const auto& entry : inputObjects) {
+        if (entry.first.empty() || !entry.second) { setError("DGL_INPUT_REQUIRED"); return nullptr; }
+    }
     if (sd_dgl_check(source.c_str(), true) != SD_STATUS_OK) {
         setError(sd_dgl_error());
         return nullptr;
@@ -289,23 +310,40 @@ Java_com_localcanvas_app_NativeEngine_nativeDglRun(JNIEnv* env, jclass, jstring 
         return nullptr;
     }
     GenerationGuard generationGuard;
-    sd_tensor_t* input = bitmapToRgbTensor(env, jInput);
-    if (!input) return nullptr;
+    std::vector<sd_tensor_t*> owned;
+    owned.reserve(inputObjects.size());
+    std::vector<sd_dgl_tensor_input_t> named;
+    named.reserve(inputObjects.size());
+    for (const auto& entry : inputObjects) {
+        sd_tensor_t* tensor = bitmapToRgbTensor(env, entry.second);
+        if (!tensor) {
+            for (sd_tensor_t* item : owned) sd_tensor_free(item);
+            return nullptr;
+        }
+        owned.push_back(tensor);
+        named.push_back(sd_dgl_tensor_input_t{entry.first.c_str(), tensor});
+    }
+
     std::lock_guard<std::mutex> lock(g_dgl_mutex);
     if (!g_dgl_ctx) g_dgl_ctx = sd_dgl_ctx_create_once();
-    if (!g_dgl_ctx) { sd_tensor_free(input); setError("DGL_CONTEXT_CREATE_FAILED"); return nullptr; }
+    if (!g_dgl_ctx) {
+        for (sd_tensor_t* item : owned) sd_tensor_free(item);
+        setError("DGL_CONTEXT_CREATE_FAILED");
+        return nullptr;
+    }
     DglFilePolicy policy{allowedRoot};
     if (!sd_dgl_ctx_set_file_access_callback(g_dgl_ctx, dglFileAllowed, &policy)) {
-        sd_tensor_free(input); setError("DGL_FILE_POLICY_FAILED"); return nullptr;
+        for (sd_tensor_t* item : owned) sd_tensor_free(item);
+        setError("DGL_FILE_POLICY_FAILED");
+        return nullptr;
     }
     g_progress.store(0);
     sd_dgl_ctx_set_progress_callback(g_dgl_ctx, progressCallback, nullptr);
-    sd_dgl_tensor_input_t named{"image", input};
     sd_dgl_result_t* result = nullptr;
     g_dgl_running.store(true);
-    sd_status_t status = sd_dgl_run(g_dgl_ctx, source.c_str(), &named, 1, &result);
+    sd_status_t status = sd_dgl_run(g_dgl_ctx, source.c_str(), named.data(), named.size(), &result);
     g_dgl_running.store(false);
-    sd_tensor_free(input);
+    for (sd_tensor_t* item : owned) sd_tensor_free(item);
     if (status != SD_STATUS_OK || !result) {
         sd_dgl_ctx_set_progress_callback(g_dgl_ctx, nullptr, nullptr);
         sd_dgl_ctx_set_file_access_callback(g_dgl_ctx, nullptr, nullptr);
@@ -320,7 +358,21 @@ Java_com_localcanvas_app_NativeEngine_nativeDglRun(JNIEnv* env, jclass, jstring 
     sd_dgl_ctx_set_file_access_callback(g_dgl_ctx, nullptr, nullptr);
     return bitmap;
 #else
-    setError("DGL_UNAVAILABLE: stable-diffusion.cpp is not linked");
+    (void)env; (void)source; (void)inputObjects; (void)allowedRoot;
+    return nullptr;
+#endif
+}
+
+extern "C" JNIEXPORT jobject JNICALL
+Java_com_localcanvas_app_NativeEngine_nativeDglRunWithControl(
+        JNIEnv* env, jclass, jstring jSource, jobject jReference, jobject jControl, jstring jAllowedRoot) {
+#if LOCALCANVAS_HAS_SDCPP
+    std::vector<std::pair<std::string, jobject>> inputs;
+    inputs.emplace_back("image", jReference);
+    inputs.emplace_back("control_image", jControl);
+    return runDglGraph(env, jstrToStd(env, jSource), inputs, jstrToStd(env, jAllowedRoot));
+#else
+    (void)env; (void)jSource; (void)jReference; (void)jControl; (void)jAllowedRoot;
     return nullptr;
 #endif
 }

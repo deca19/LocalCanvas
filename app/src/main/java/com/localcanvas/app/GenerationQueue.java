@@ -243,14 +243,27 @@ public final class GenerationQueue {
                 }
                 Bitmap[] images;
                 if (w.job.ipAdapter != null && w.job.imageEncoder != null && ipaBmp != null) {
-                    if (w.job.controlNet != null || (w.job.loraPaths != null && w.job.loraPaths.length > 0)
+                    if ((w.job.loraPaths != null && w.job.loraPaths.length > 0)
                             || w.job.hiresEnabled || initBmp != null) {
-                        throw new IOException("현재 IP-Adapter DGL 그래프는 ControlNet·LoRA·Hires.fix·Img2Img 조합을 지원하지 않습니다");
+                        throw new IOException("현재 IP-Adapter DGL 그래프는 LoRA·Hires.fix·Img2Img 조합을 지원하지 않습니다");
                     }
-                    String graph = DglIpAdapterGraph.build(w.job.model, w.job.imageEncoder, w.job.ipAdapter,
-                            w.job.prompt, w.job.negative, w.job.width, w.job.height, w.job.steps,
-                            w.job.cfg, w.job.seed, w.job.ipAdapterStrength, w.job.sampler, w.job.scheduler);
-                    Bitmap dglImage = NativeEngine.nativeDglRun(graph, ipaBmp, commonRoot(w.job));
+                    String graph;
+                    Bitmap dglImage;
+                    if (w.job.controlNet != null && ctrlBmp == null) {
+                        throw new IOException("IP-Adapter와 ControlNet을 함께 사용할 때 전처리 이미지가 필요합니다");
+                    } else if (w.job.controlNet != null) {
+                        graph = DglIpAdapterGraph.buildWithControl(w.job.model, w.job.imageEncoder, w.job.ipAdapter,
+                                w.job.controlNet, w.job.controlType,
+                                w.job.prompt, w.job.negative, w.job.width, w.job.height, w.job.steps,
+                                w.job.cfg, w.job.seed, w.job.ipAdapterStrength, w.job.controlStrength,
+                                w.job.sampler, w.job.scheduler);
+                        dglImage = NativeEngine.nativeDglRunWithControl(graph, ipaBmp, ctrlBmp, commonRoot(w.job));
+                    } else {
+                        graph = DglIpAdapterGraph.build(w.job.model, w.job.imageEncoder, w.job.ipAdapter,
+                                w.job.prompt, w.job.negative, w.job.width, w.job.height, w.job.steps,
+                                w.job.cfg, w.job.seed, w.job.ipAdapterStrength, w.job.sampler, w.job.scheduler);
+                        dglImage = NativeEngine.nativeDglRun(graph, ipaBmp, commonRoot(w.job));
+                    }
                     if (dglImage == null) throw new IOException("IP-Adapter DGL 생성 실패: " + NativeEngine.nativeLastError());
                     images = new Bitmap[]{dglImage};
                 } else images = NativeEngine.nativeGenerateEx(

@@ -28,6 +28,9 @@ public final class NativeEngine {
     public static native String nativeDglCheck(String source);
     /** Executes a DGL graph that declares one named U8 RGB image tensor input. */
     public static native Bitmap nativeDglRun(String source, Bitmap inputBitmap, String allowedRoot);
+    /** Executes a DGL graph with reference image and control-image tensor inputs. */
+    public static native Bitmap nativeDglRunWithControl(String source, Bitmap referenceBitmap,
+                                                         Bitmap controlBitmap, String allowedRoot);
     public static native void nativeDglCancel();
     public static native void nativeDglRelease();
     public static native String nativeLastError();
