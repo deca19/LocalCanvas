@@ -3,8 +3,8 @@ package com.localcanvas.app;
 import org.junit.Test;
 import java.io.File;
 import java.nio.file.Files;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertEquals;
 
 public class LoraTrainingProjectTest {
     @Test
@@ -33,5 +33,22 @@ public class LoraTrainingProjectTest {
         LoraTrainingProject p = new LoraTrainingProject("demo", "demo");
         p.triggerWords = "demo";
         assertTrue(p.validate().toString().contains("최소 3개"));
+    }
+
+    @Test
+    public void exportsValidatedJsonlManifestWithoutClaimingTraining() throws Exception {
+        File root = Files.createTempDirectory("lc-lora-manifest").toFile();
+        LoraTrainingProject p = new LoraTrainingProject("manifest", "manifest");
+        p.triggerWords = "subject";
+        for (int i = 0; i < 3; i++) {
+            File image = new File(root, "subject" + i + ".png");
+            Files.write(image.toPath(), new byte[]{1});
+            p.addImage(image, "subject, portrait " + i);
+        }
+        File manifest = p.exportDatasetManifest(new File(root, "export"));
+        String[] lines = new String(Files.readAllBytes(manifest.toPath()), java.nio.charset.StandardCharsets.UTF_8).trim().split("\\n");
+        assertEquals(3, lines.length);
+        assertTrue(lines[0].contains("\"file_name\":\"subject0.png\""));
+        assertTrue(lines[0].contains("\"text\":\"subject, portrait 0\""));
     }
 }
