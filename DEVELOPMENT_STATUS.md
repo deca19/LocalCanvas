@@ -84,6 +84,7 @@
 - Local verification: `./gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon --max-workers=2` — PASS; unit tests and ARM64 native CMake build succeeded.
 - Local APK SHA-256: `6A0B62662001B6DEAA9419C1D0E1BBB72D2D9F41AAAB2EF47619BABE3E7F433D`.
 - Physical-device Vulkan/CPU fallback and real model inference remain unverified by request.
+- The editor now includes a clearly labeled CPU background-removal utility based on border-connected color distance; it is not presented as AI segmentation.
 ## Latest continuation — multi-reference IP-Adapter
 
 Implemented and locally verified a multi-reference IP-Adapter path. The Android picker can import up to 16 images, the queue stores each reference as a temporary PNG, and JNI passes named Bitmap inputs to a DGL graph that independently encodes and applies each reference. This is an actual engine graph path, not a prompt merge.

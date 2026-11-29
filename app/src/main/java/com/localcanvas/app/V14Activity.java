@@ -847,12 +847,14 @@ public final class V14Activity extends Activity {
         sharpBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "sharp"));
         Button denoiseBtn = ui.button("노이즈 제거");
         denoiseBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "denoise"));
+        Button backgroundBtn = ui.button("CPU 배경 제거");
+        backgroundBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "background"));
         directorRow.addView(sketchBtn, ui.lp(0, ui.dp(42), 1));
         directorRow.addView(lineBtn, ui.lp(0, ui.dp(42), 1));
         directorRow.addView(colorBtn, ui.lp(0, ui.dp(42), 1));
         box.addView(directorRow);
         LinearLayout directorRow2 = ui.row();
-        for (Button b : new Button[]{grayBtn, colorInvertBtn, sharpBtn, denoiseBtn}) directorRow2.addView(b, ui.lp(0, ui.dp(42), 1));
+        for (Button b : new Button[]{grayBtn, colorInvertBtn, sharpBtn, denoiseBtn, backgroundBtn}) directorRow2.addView(b, ui.lp(0, ui.dp(42), 1));
         box.addView(directorRow2);
 
         TextView denoiseLabel = ui.text("Denoise 강도: " + String.format(Locale.US, "%.2f", editDenoise), 12, ui.muted);
@@ -939,6 +941,7 @@ public final class V14Activity extends Activity {
                 else if ("invert".equals(type)) result = ImageEditProcessor.invert(source);
                 else if ("sharp".equals(type)) result = ImageEditProcessor.sharpen(source, 0.7f);
                 else if ("denoise".equals(type)) result = ImageEditProcessor.denoise(source);
+                else if ("background".equals(type)) result = ImageEditProcessor.removeBackgroundByColor(source, 42);
                 else result = ImageEditProcessor.colorGrade(source, 0xFFB9A7E8, 0.28f);
                 editCompareBitmap = result;
                 File saved = new File(galleryRepo.directory(), "Director_" + type + "_" + System.currentTimeMillis() + ".png");

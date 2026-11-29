@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.ArrayDeque;
 import java.util.zip.CRC32;
 
 /**
@@ -209,6 +210,53 @@ public final class ImageEditProcessor {
             int g = Math.round(Color.green(p) * (1f - mix) + tg * mix);
             int b = Math.round(Color.blue(p) * (1f - mix) + tb * mix);
             pixels[i] = Color.rgb(r, g, b);
+        }
+        Bitmap result = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        result.setPixels(pixels, 0, w, 0, 0, w, h);
+        return result;
+    }
+
+    /**
+     * Removes a contiguous border background by color distance. This is a
+     * deterministic CPU editor utility, not an AI segmentation model. Only
+     * pixels connected to the image border are made transparent, so similarly
+     * colored interior details are preserved when they are enclosed by the
+     * foreground.
+     */
+    public static Bitmap removeBackgroundByColor(Bitmap src, int threshold) {
+        if (src == null || src.getWidth() < 2 || src.getHeight() < 2) {
+            throw new IllegalArgumentException("배경 제거 입력 이미지가 너무 작습니다");
+        }
+        int w = src.getWidth(), h = src.getHeight(), n = w * h;
+        int[] pixels = new int[n];
+        src.getPixels(pixels, 0, w, 0, 0, w, h);
+        int limit = Math.max(0, Math.min(255, threshold));
+        int seed = pixels[0];
+        int sr = Color.red(seed), sg = Color.green(seed), sb = Color.blue(seed);
+        boolean[] visited = new boolean[n];
+        ArrayDeque<Integer> queue = new ArrayDeque<>();
+        for (int x = 0; x < w; x++) {
+            if (!visited[x]) { visited[x] = true; queue.add(x); }
+            int bottom = (h - 1) * w + x;
+            if (!visited[bottom]) { visited[bottom] = true; queue.add(bottom); }
+        }
+        for (int y = 1; y < h - 1; y++) {
+            int left = y * w, right = y * w + w - 1;
+            if (!visited[left]) { visited[left] = true; queue.add(left); }
+            if (!visited[right]) { visited[right] = true; queue.add(right); }
+        }
+        while (!queue.isEmpty()) {
+            int index = queue.removeFirst();
+            int p = pixels[index];
+            int distance = Math.max(Math.abs(Color.red(p) - sr),
+                    Math.max(Math.abs(Color.green(p) - sg), Math.abs(Color.blue(p) - sb)));
+            if (distance > limit) continue;
+            pixels[index] = Color.argb(0, Color.red(p), Color.green(p), Color.blue(p));
+            int x = index % w, y = index / w;
+            if (x > 0 && !visited[index - 1]) { visited[index - 1] = true; queue.add(index - 1); }
+            if (x + 1 < w && !visited[index + 1]) { visited[index + 1] = true; queue.add(index + 1); }
+            if (y > 0 && !visited[index - w]) { visited[index - w] = true; queue.add(index - w); }
+            if (y + 1 < h && !visited[index + w]) { visited[index + w] = true; queue.add(index + w); }
         }
         Bitmap result = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         result.setPixels(pixels, 0, w, 0, 0, w, h);
