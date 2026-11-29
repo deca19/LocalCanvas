@@ -128,6 +128,8 @@ jobs:
         run: |
           set -o pipefail
           export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
+          export PATH="$ANDROID_NDK_HOME/shader-tools/linux-x86_64:$PATH"
+          command -v glslc
           export CMAKE_PREFIX_PATH="$GITHUB_WORKSPACE/spirv-install"
           export SPIRV_HEADERS_DIR="$GITHUB_WORKSPACE/spirv-install/lib/cmake/SPIRV-Headers"
           ./gradlew --no-daemon --stacktrace lint test assembleDebug \
