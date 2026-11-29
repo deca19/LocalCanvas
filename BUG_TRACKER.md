@@ -1,4 +1,4 @@
-# LocalCanvas V16.1 Bug Tracker
+# LocalCanvas V19.0 Bug Tracker
 
 | Bug ID | 제목 | 심각도 | 발견 버전 | 관련 파일 | 근본 원인 | 수정 내용 | 테스트 방법 | 현재 상태 |
 |---|---|---|---|---|---|---|---|---|
@@ -14,5 +14,4 @@
 
 - `LOCAL-ENV-001` — Windows local Vulkan build is blocked by missing `glslc`; use the existing CI Linux Vulkan toolchain or install an official Vulkan shader compiler before claiming Vulkan verification.
 - `DEVICE-001` — No ADB device is connected; physical install and inference remain pending.
-
 

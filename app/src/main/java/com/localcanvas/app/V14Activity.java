@@ -27,12 +27,17 @@ import android.widget.TextView;
 import android.widget.Toast;
 import org.json.JSONObject;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.HashSet;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * LocalCanvas V16.0 Main Activity. The class name is retained for data and
@@ -46,6 +51,8 @@ public final class V14Activity extends Activity {
     private static final int REQ_PICK_EDIT_IMAGE = 84;
     private static final int REQ_IMPORT_UPSCALER = 85;
     private static final int REQ_PICK_IP_ADAPTER_REFERENCE = 86;
+    private static final int REQ_PICK_WEBTOON_IMAGE = 87;
+    private static final int REQ_PICK_LORA_DATASET = 88;
 
     private static final String[] SAMPLERS = {
             "euler", "euler_a", "heun", "dpm2", "dpm++2s_a", "dpm++2m", "dpm++2mv2", "ddim_trailing", "lcm"
@@ -74,6 +81,7 @@ public final class V14Activity extends Activity {
     private String currentTab = "home";
     private int galleryPage = 0;
     private boolean galleryFavoritesOnly = false;
+    private final Set<String> galleryCompareSelection = new HashSet<>();
 
     // Rewarded-ad demo state. Credits are granted only after a user-started,
     // simulated viewing session reaches the completion callback.
@@ -102,6 +110,7 @@ public final class V14Activity extends Activity {
     // Webtoon scene generation target
     private File activeWebtoonProject;
     private int activeWebtoonSceneIndex = -1;
+    private String pendingLoraProjectId = "";
 
     // Store search results cache
     private List<ModelStoreRepository.StoreItem> lastStoreResults = new ArrayList<>();
@@ -445,10 +454,30 @@ public final class V14Activity extends Activity {
         });
         Button presetBtn = ui.button("프리셋");
         presetBtn.setOnClickListener(v -> presetDialog());
+        Button randomBtn = ui.button("랜덤 태그");
+        randomBtn.setOnClickListener(v -> promptInput.append((promptInput.length() == 0 ? "" : ", ") + prompts.randomTags(4)));
+        Button mixBtn = ui.button("프롬프트 혼합");
+        mixBtn.setOnClickListener(v -> {
+            EditText second = ui.input("혼합할 두 번째 프롬프트", "");
+            new AlertDialog.Builder(this).setTitle("프롬프트 혼합").setView(second)
+                    .setPositiveButton("혼합", (d, w) -> promptInput.setText(prompts.mix(promptInput.getText().toString(), second.getText().toString(), 0.5f)))
+                    .setNegativeButton("취소", null).show();
+        });
         pTools.addView(koBtn, ui.lp(0, ui.dp(44), 1));
         pTools.addView(conflictBtn, ui.lp(0, ui.dp(44), 1));
         pTools.addView(presetBtn, ui.lp(0, ui.dp(44), 1));
+        pTools.addView(randomBtn, ui.lp(0, ui.dp(44), 1));
+        pTools.addView(mixBtn, ui.lp(0, ui.dp(44), 1));
         form.addView(pTools);
+        TextView tokenCountView = ui.text("추정 태그 토큰: " + prompts.estimatedTokenCount(promptInput.getText().toString()), 12, ui.muted);
+        form.addView(tokenCountView);
+        promptInput.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                tokenCountView.setText("추정 태그 토큰: " + prompts.estimatedTokenCount(s.toString()));
+            }
+            public void afterTextChanged(Editable e) {}
+        });
 
         LinearLayout cTools = ui.row();
         Button charBtn = ui.button("캐릭터 삽입");
@@ -567,6 +596,10 @@ public final class V14Activity extends Activity {
         generateBtn.setOnClickListener(v -> enqueueGeneration(null, null, null, "none", 0.75f, 0.8f));
         form.addView(generateBtn, ui.lp(-1, ui.dp(50)));
 
+        Button compareParamsBtn = ui.button("파라미터 비교 생성 (대기열)");
+        compareParamsBtn.setOnClickListener(v -> showParameterComparisonDialog());
+        form.addView(compareParamsBtn, ui.lp(-1, ui.dp(46)));
+
         cancelBtn = ui.button("현재 생성 중단 및 대기열 비우기");
         cancelBtn.setVisibility(generationQueue.currentJob() != null ? View.VISIBLE : View.GONE);
         cancelBtn.setOnClickListener(v -> {
@@ -576,6 +609,41 @@ public final class V14Activity extends Activity {
         });
         form.addView(cancelBtn, ui.lp(-1, ui.dp(46)));
         ui.card(content, form);
+    }
+
+    private void showParameterComparisonDialog() {
+        LinearLayout box = ui.col();
+        EditText steps = ui.input("Steps 목록 (예: 12,20,30)", stepsInput == null ? "20" : stepsInput.getText().toString());
+        EditText cfg = ui.input("CFG 목록 (예: 6,7,8)", cfgInput == null ? "7" : cfgInput.getText().toString());
+        EditText seed = ui.input("Seed 목록 (-1=각 작업 랜덤)", seedInput == null ? "-1" : seedInput.getText().toString());
+        box.addView(steps);
+        box.addView(cfg);
+        box.addView(seed);
+        box.addView(ui.text("현재 모델·프롬프트·LoRA·편집 설정을 유지하고 Steps/CFG만 비교합니다. 실제 생성 작업이므로 모델과 엔진이 필요합니다.", 12, ui.muted));
+        new AlertDialog.Builder(this).setTitle("생성 파라미터 비교")
+                .setView(box)
+                .setPositiveButton("대기열에 추가", (d, w) -> {
+                    try {
+                        List<GenerationComparisonPlan.Variant> plan = GenerationComparisonPlan.parseCartesian(
+                                steps.getText().toString(), cfg.getText().toString(), seed.getText().toString(), 32);
+                        String oldSteps = stepsInput.getText().toString();
+                        String oldCfg = cfgInput.getText().toString();
+                        String oldSeed = seedInput.getText().toString();
+                        for (GenerationComparisonPlan.Variant variant : plan) {
+                            stepsInput.setText(String.valueOf(variant.steps));
+                            cfgInput.setText(String.valueOf(variant.cfg));
+                            seedInput.setText(String.valueOf(variant.seed));
+                            enqueueGeneration(null, null, null, "none", 0.75f, 0.8f);
+                        }
+                        stepsInput.setText(oldSteps);
+                        cfgInput.setText(oldCfg);
+                        seedInput.setText(oldSeed);
+                        Toast.makeText(this, plan.size() + "개 비교 작업을 대기열에 추가했습니다.", Toast.LENGTH_SHORT).show();
+                    } catch (RuntimeException e) {
+                        Toast.makeText(this, "비교 설정 오류: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNegativeButton("취소", null).show();
     }
 
     private void showEditScreen() {
@@ -725,6 +793,29 @@ public final class V14Activity extends Activity {
         cnRow.addView(cannyPreviewBtn, ui.lp(0, ui.dp(42), 1));
         box.addView(cnRow);
 
+        LinearLayout directorRow = ui.row();
+        Button sketchBtn = ui.button("CPU 스케치");
+        sketchBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "sketch"));
+        Button lineBtn = ui.button("CPU 선화");
+        lineBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "lineart"));
+        Button colorBtn = ui.button("CPU 색감");
+        colorBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "color"));
+        Button grayBtn = ui.button("흑백");
+        grayBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "gray"));
+        Button colorInvertBtn = ui.button("반전");
+        colorInvertBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "invert"));
+        Button sharpBtn = ui.button("선명화");
+        sharpBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "sharp"));
+        Button denoiseBtn = ui.button("노이즈 제거");
+        denoiseBtn.setOnClickListener(v -> applyDirectorPreview(maskView, "denoise"));
+        directorRow.addView(sketchBtn, ui.lp(0, ui.dp(42), 1));
+        directorRow.addView(lineBtn, ui.lp(0, ui.dp(42), 1));
+        directorRow.addView(colorBtn, ui.lp(0, ui.dp(42), 1));
+        box.addView(directorRow);
+        LinearLayout directorRow2 = ui.row();
+        for (Button b : new Button[]{grayBtn, colorInvertBtn, sharpBtn, denoiseBtn}) directorRow2.addView(b, ui.lp(0, ui.dp(42), 1));
+        box.addView(directorRow2);
+
         TextView denoiseLabel = ui.text("Denoise 강도: " + String.format(Locale.US, "%.2f", editDenoise), 12, ui.muted);
         SeekBar denoiseBar = new SeekBar(this);
         denoiseBar.setMax(100);
@@ -792,6 +883,32 @@ public final class V14Activity extends Activity {
         upRow.addView(swResizeBtn, ui.lp(0, ui.dp(44), 1));
         box.addView(upRow);
         ui.card(content, box);
+    }
+
+    private void applyDirectorPreview(MaskCanvasView maskView, String type) {
+        if (editSourceBitmap == null) {
+            Toast.makeText(this, "먼저 이미지를 선택하세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final Bitmap source = editSourceBitmap;
+        TaskRuntime.fileExecutor().submit(() -> {
+            try {
+                Bitmap result;
+                if ("sketch".equals(type)) result = ImageEditProcessor.sketch(source);
+                else if ("lineart".equals(type)) result = ImageEditProcessor.controlPreview(source, "lineart");
+                else if ("gray".equals(type)) result = ImageEditProcessor.grayscale(source);
+                else if ("invert".equals(type)) result = ImageEditProcessor.invert(source);
+                else if ("sharp".equals(type)) result = ImageEditProcessor.sharpen(source, 0.7f);
+                else if ("denoise".equals(type)) result = ImageEditProcessor.denoise(source);
+                else result = ImageEditProcessor.colorGrade(source, 0xFFB9A7E8, 0.28f);
+                editCompareBitmap = result;
+                File saved = new File(galleryRepo.directory(), "Director_" + type + "_" + System.currentTimeMillis() + ".png");
+                ImageEditProcessor.savePngWithMetadata(result, saved, "LocalCanvas", "director=" + type + ";ai=false");
+                runOnUiThread(() -> { maskView.setBackgroundBitmap(result); Toast.makeText(this, "CPU 미리보기 저장됨 (AI 모델 아님)", Toast.LENGTH_SHORT).show(); });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, "미리보기 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        });
     }
 
     private void showModelStore() {
@@ -879,6 +996,34 @@ public final class V14Activity extends Activity {
             Button importLora = ui.accentButton("로컬 LoRA (.safetensors) 가져오기");
             importLora.setOnClickListener(v -> openPicker(REQ_IMPORT_LORA));
             ui.card(content, importLora);
+            Button createLora = ui.accentButton("LoRA 만들기 / 학습 프로젝트");
+            createLora.setOnClickListener(v -> showLoraCreator());
+            ui.card(content, createLora);
+            for (File projectDir : LoraTrainingProject.list(loras.trainingDirectory())) {
+                try {
+                    LoraTrainingProject project = LoraTrainingProject.load(projectDir);
+                    LinearLayout projectCard = ui.col();
+                    projectCard.addView(ui.text("학습 프로젝트: " + project.name + "\n"
+                            + project.architecture + " · 이미지 " + project.imagePaths.size()
+                            + "개 · 트리거: " + project.triggerWords, 13, ui.text));
+                    projectCard.addView(ui.text("준비 상태: " + (project.validate().isEmpty() ? "학습 가능" : "설정/데이터 보완 필요"), 12,
+                            project.validate().isEmpty() ? ui.good : ui.warn));
+                    Button addImages = ui.button("학습 이미지 추가");
+                    addImages.setOnClickListener(v -> {
+                        pendingLoraProjectId = project.id;
+                        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        pick.setType("image/*");
+                        pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                        pick.addCategory(Intent.CATEGORY_OPENABLE);
+                        startActivityForResult(pick, REQ_PICK_LORA_DATASET);
+                    });
+                    projectCard.addView(addImages);
+                    Button editCaptions = ui.button("캡션 편집");
+                    editCaptions.setOnClickListener(v -> showLoraCaptionEditor(project));
+                    projectCard.addView(editCaptions);
+                    ui.card(content, projectCard);
+                } catch (Exception ignored) {}
+            }
             for (LoraManager.LoraEntry e : loras.list(null, "All", false)) {
                 LinearLayout box = ui.col();
                 box.addView(ui.text(e.name + " [" + e.category + " · " + e.architecture + "]\n트리거: " + e.triggerWords
@@ -977,7 +1122,8 @@ public final class V14Activity extends Activity {
     private void showCharacterEditor() {
         screen("studio", "캐릭터 스튜디오");
         LinearLayout form = ui.col();
-        String[] labels = {"이름", "설명", "헤어스타일", "머리카락 색상", "눈 색상", "의상", "표정", "자세", "배경"};
+        String[] labels = {"이름", "설명", "헤어스타일", "머리카락 색상", "눈 색상", "의상", "표정", "자세", "배경",
+                "행동", "행동 대상 캐릭터", "영역 X(0~1)", "영역 Y(0~1)", "영역 W(0~1)", "영역 H(0~1)"};
         EditText[] fields = new EditText[labels.length];
         for (int i = 0; i < labels.length; i++) {
             fields[i] = ui.input(labels[i], "");
@@ -990,7 +1136,10 @@ public final class V14Activity extends Activity {
             characters.save(new CharacterStudio.CharacterProfile(name, fields[1].getText().toString(),
                     fields[2].getText().toString(), fields[3].getText().toString(), fields[4].getText().toString(),
                     fields[5].getText().toString(), fields[6].getText().toString(), fields[7].getText().toString(),
-                    fields[8].getText().toString(), "", "", 0.8f, -1L));
+                    fields[8].getText().toString(), "", "", 0.8f, -1L,
+                    fields[9].getText().toString(), fields[10].getText().toString(),
+                    floatVal(fields[11], 0.5f), floatVal(fields[12], 0.5f),
+                    floatVal(fields[13], 0.4f), floatVal(fields[14], 0.8f)));
             Toast.makeText(this, "저장 완료", Toast.LENGTH_SHORT).show();
             showCharacterEditor();
         });
@@ -1012,6 +1161,54 @@ public final class V14Activity extends Activity {
             card.addView(row);
             ui.card(content, card);
         }
+    }
+
+    private void showLoraCreator() {
+        LinearLayout box = ui.col();
+        EditText idIn = ui.input("프로젝트 ID (영문/숫자)", "lora_" + System.currentTimeMillis());
+        EditText nameIn = ui.input("LoRA 이름", "새 캐릭터 LoRA");
+        EditText triggerIn = ui.input("트리거 단어", "my_character");
+        EditText rankIn = numericInput("Rank", "16");
+        EditText stepsIn = numericInput("학습 Steps", "1200");
+        EditText rateIn = numericInput("Learning rate", "0.0001");
+        box.addView(idIn); box.addView(nameIn); box.addView(triggerIn);
+        box.addView(rankIn); box.addView(stepsIn); box.addView(rateIn);
+        new AlertDialog.Builder(this).setTitle("LoRA 제작 프로젝트").setView(box)
+                .setMessage("이미지와 캡션을 준비한 뒤 학습을 실행합니다. 현재는 프로젝트 준비 단계이며 네이티브 학습 엔진은 별도 연결이 필요합니다.")
+                .setPositiveButton("프로젝트 생성", (d, w) -> {
+                    try {
+                        LoraTrainingProject project = loras.createTrainingProject(idIn.getText().toString().trim(), nameIn.getText().toString().trim());
+                        project.triggerWords = triggerIn.getText().toString().trim();
+                        project.rank = integer(rankIn, 16);
+                        project.steps = integer(stepsIn, 1200);
+                        project.learningRate = floatVal(rateIn, 0.0001f);
+                        project.save(new File(loras.trainingDirectory(), project.id));
+                        Toast.makeText(this, "LoRA 학습 프로젝트가 생성되었습니다", Toast.LENGTH_SHORT).show();
+                        showModelStore();
+                    } catch (Exception e) {
+                        Toast.makeText(this, "프로젝트 생성 실패: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                }).setNegativeButton("취소", null).show();
+    }
+
+    private void showLoraCaptionEditor(LoraTrainingProject project) {
+        LinearLayout box = ui.col();
+        List<EditText> fields = new ArrayList<>();
+        for (int i = 0; i < project.imagePaths.size(); i++) {
+            EditText caption = ui.input(new File(project.imagePaths.get(i)).getName(),
+                    i < project.captions.size() ? project.captions.get(i) : "");
+            fields.add(caption);
+            box.addView(caption);
+        }
+        if (fields.isEmpty()) box.addView(ui.text("먼저 학습 이미지를 추가하세요.", 13, ui.muted));
+        new AlertDialog.Builder(this).setTitle("LoRA 캡션 편집").setView(box)
+                .setPositiveButton("저장", (d, w) -> {
+                    try {
+                        for (int i = 0; i < fields.size(); i++) project.setCaption(i, fields.get(i).getText().toString());
+                        project.save(new File(loras.trainingDirectory(), project.id));
+                        Toast.makeText(this, "캡션을 저장했습니다", Toast.LENGTH_SHORT).show();
+                    } catch (Exception e) { Toast.makeText(this, "캡션 저장 실패: " + e.getMessage(), Toast.LENGTH_LONG).show(); }
+                }).setNegativeButton("취소", null).show();
     }
 
     private void showProjectEditor() {
@@ -1052,6 +1249,7 @@ public final class V14Activity extends Activity {
 
     private void showProjectDetail(File proj) {
         screen("studio", "웹툰: " + proj.getName());
+        activeWebtoonProject = proj;
         List<ProjectManager.Scene> scenes = projects.loadScenes(proj);
 
         LinearLayout top = ui.row();
@@ -1072,15 +1270,11 @@ public final class V14Activity extends Activity {
         top.addView(addScene, ui.lp(0, ui.dp(44), 1));
         top.addView(exportBtn, ui.lp(0, ui.dp(44), 1));
         Button splitExportBtn = ui.button("분할 PNG");
-        splitExportBtn.setOnClickListener(v -> TaskRuntime.fileExecutor().submit(() -> {
-            try {
-                List<File> parts = projects.exportWebtoonSegments(proj, 1080, 8192);
-                runOnUiThread(() -> Toast.makeText(this, "분할 내보내기 완료: " + parts.size() + "개 파일", Toast.LENGTH_LONG).show());
-            } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
-            }
-        }));
+        splitExportBtn.setOnClickListener(v -> exportWebtoonSegmentsWithDialog(proj, false));
         top.addView(splitExportBtn, ui.lp(0, ui.dp(44), 1));
+        Button splitJpegBtn = ui.button("분할 JPG");
+        splitJpegBtn.setOnClickListener(v -> exportWebtoonSegmentsWithDialog(proj, true));
+        top.addView(splitJpegBtn, ui.lp(0, ui.dp(44), 1));
         ui.card(content, top);
 
         for (int i = 0; i < scenes.size(); i++) {
@@ -1100,6 +1294,15 @@ public final class V14Activity extends Activity {
             });
             Button editBtn = ui.button("편집");
             editBtn.setOnClickListener(v -> editSceneDialog(proj, scenes, idx));
+            Button imageBtn = ui.button("이미지");
+            imageBtn.setOnClickListener(v -> {
+                activeWebtoonProject = proj;
+                activeWebtoonSceneIndex = idx;
+                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                pick.setType("image/*");
+                pick.addCategory(Intent.CATEGORY_OPENABLE);
+                startActivityForResult(pick, REQ_PICK_WEBTOON_IMAGE);
+            });
             Button upBtn = ui.button("↑");
             upBtn.setOnClickListener(v -> {
                 try { projects.moveScene(proj, idx, idx - 1); showProjectDetail(proj); } catch (Exception ignored) {}
@@ -1113,12 +1316,46 @@ public final class V14Activity extends Activity {
                 scenes.remove(idx);
                 try { projects.saveScenes(proj, scenes); showProjectDetail(proj); } catch (Exception ignored) {}
             });
-            for (Button b : new Button[]{genBtn, editBtn, upBtn, dupBtn, delBtn}) {
+            for (Button b : new Button[]{genBtn, editBtn, imageBtn, upBtn, dupBtn, delBtn}) {
                 row.addView(b, ui.lp(0, ui.dp(40), 1));
             }
             card.addView(row);
             ui.card(content, card);
         }
+    }
+
+    private void exportWebtoonSegmentsWithDialog(File project, boolean jpeg) {
+        ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(100);
+        AtomicBoolean cancelled = new AtomicBoolean(false);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(jpeg ? "웹툰 JPG 내보내기" : "웹툰 PNG 내보내기")
+                .setMessage("준비 중...")
+                .setView(bar)
+                .setNegativeButton("취소", null)
+                .create();
+        dialog.setOnShowListener(v -> dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+                .setOnClickListener(x -> { cancelled.set(true); dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(false); }));
+        dialog.show();
+        TaskRuntime.fileExecutor().submit(() -> {
+            try {
+                ProjectManager.ExportObserver observer = new ProjectManager.ExportObserver() {
+                    @Override public void onProgress(int done, int total, String stage) {
+                        int percent = total <= 0 ? 0 : Math.min(99, Math.max(0, done * 100 / total));
+                        runOnUiThread(() -> { bar.setProgress(percent); dialog.setMessage(stage); });
+                    }
+                    @Override public boolean isCancelled() { return cancelled.get(); }
+                };
+                List<File> parts = jpeg
+                        ? projects.exportWebtoonSegments(project, 1080, 8192, Bitmap.CompressFormat.JPEG, "jpg", observer)
+                        : projects.exportWebtoonSegments(project, 1080, 8192, Bitmap.CompressFormat.PNG, "png", observer);
+                runOnUiThread(() -> { dialog.dismiss(); Toast.makeText(this, "분할 내보내기 완료: " + parts.size() + "개 파일", Toast.LENGTH_LONG).show(); });
+            } catch (CancellationException e) {
+                runOnUiThread(() -> { dialog.dismiss(); Toast.makeText(this, "웹툰 내보내기를 취소했습니다", Toast.LENGTH_SHORT).show(); });
+            } catch (Exception e) {
+                runOnUiThread(() -> { dialog.dismiss(); Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show(); });
+            }
+        });
     }
 
     private void editSceneDialog(File proj, List<ProjectManager.Scene> scenes, int idx) {
@@ -1210,6 +1447,15 @@ public final class V14Activity extends Activity {
 
             card.addView(ui.text(new Date(item.file.lastModified()) + " · " + (item.file.length() / 1024) + " KB"
                     + (item.favorite ? " ★" : "") + (item.tags.isEmpty() ? "" : " · #" + item.tags), 12, ui.muted));
+            Button compareSelect = ui.button(galleryCompareSelection.contains(item.file.getAbsolutePath()) ? "비교 선택됨" : "비교 선택");
+            compareSelect.setOnClickListener(v -> {
+                String key = item.file.getAbsolutePath();
+                if (galleryCompareSelection.contains(key)) galleryCompareSelection.remove(key);
+                else if (galleryCompareSelection.size() < 2) galleryCompareSelection.add(key);
+                else Toast.makeText(this, "비교 이미지는 최대 2장까지 선택할 수 있습니다.", Toast.LENGTH_SHORT).show();
+                showGallery();
+            });
+            card.addView(compareSelect);
             ui.card(content, card);
         }
         Button previousPage = ui.button("이전 페이지");
@@ -1220,6 +1466,40 @@ public final class V14Activity extends Activity {
         nextPage.setEnabled(items.size() == 12);
         nextPage.setOnClickListener(v -> { galleryPage++; showGallery(); });
         ui.card(content, nextPage);
+        Button compareBtn = ui.accentButton("선택 이미지 비교 (" + galleryCompareSelection.size() + "/2)");
+        compareBtn.setEnabled(galleryCompareSelection.size() == 2);
+        compareBtn.setOnClickListener(v -> showGalleryCompare());
+        ui.card(content, compareBtn);
+    }
+
+    private void showGalleryCompare() {
+        if (galleryCompareSelection.size() != 2) return;
+        List<File> selected = new ArrayList<>();
+        for (String path : galleryCompareSelection) selected.add(new File(path));
+        LinearLayout box = ui.col();
+        LinearLayout images = ui.row();
+        for (File file : selected) {
+            ImageView image = new ImageView(this);
+            image.setAdjustViewBounds(true);
+            image.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            image.setImageBitmap(GalleryRepository.decodeDownsampled(file, 640, 640));
+            images.addView(image, ui.lp(0, ui.dp(240), 1));
+        }
+        box.addView(images);
+        Map<String, String> left = ImageEditProcessor.readPngMetadata(selected.get(0));
+        Map<String, String> right = ImageEditProcessor.readPngMetadata(selected.get(1));
+        Set<String> keys = new java.util.TreeSet<>();
+        keys.addAll(left.keySet()); keys.addAll(right.keySet());
+        StringBuilder diff = new StringBuilder("메타데이터 비교\n");
+        for (String key : keys) {
+            String a = left.get(key), b = right.get(key);
+            if (a == null || !a.equals(b)) diff.append("\n[").append(key).append("]\nA: ").append(a).append("\nB: ").append(b).append("\n");
+        }
+        if (diff.toString().equals("메타데이터 비교\n")) diff.append("\n차이가 없습니다.");
+        box.addView(ui.text(diff.toString(), 12, ui.muted));
+        new AlertDialog.Builder(this).setTitle("이미지 비교").setView(box)
+                .setPositiveButton("닫기", null)
+                .setNeutralButton("선택 해제", (d, w) -> { galleryCompareSelection.clear(); showGallery(); }).show();
     }
 
     private void showFullImageDialog(GalleryRepository.GalleryItem item) {
@@ -1778,7 +2058,75 @@ public final class V14Activity extends Activity {
                     runOnUiThread(() -> Toast.makeText(this, "이미지 로드 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
                 }
             });
+        } else if (req == REQ_PICK_WEBTOON_IMAGE) {
+            final File project = activeWebtoonProject;
+            final int sceneIndex = activeWebtoonSceneIndex;
+            TaskRuntime.fileExecutor().submit(() -> {
+                try {
+                    if (project == null || sceneIndex < 0) throw new IOException("장면이 선택되지 않았습니다");
+                    List<ProjectManager.Scene> scenes = projects.loadScenes(project);
+                    if (sceneIndex >= scenes.size()) throw new IOException("장면을 찾을 수 없습니다");
+                    ProjectManager.Scene scene = scenes.get(sceneIndex);
+                    File dir = new File(project, "images");
+                    if (!dir.exists() && !dir.mkdirs()) throw new IOException("장면 이미지 폴더를 만들 수 없습니다");
+                    File out = new File(dir, "scene_" + scene.id + ".img");
+                    File temp = new File(out.getPath() + ".part");
+                    try (java.io.InputStream in = getContentResolver().openInputStream(uri);
+                         java.io.OutputStream os = new java.io.BufferedOutputStream(new java.io.FileOutputStream(temp))) {
+                        if (in == null) throw new IOException("이미지를 열 수 없습니다");
+                        byte[] buf = new byte[64 * 1024]; int n;
+                        while ((n = in.read(buf)) != -1) os.write(buf, 0, n);
+                    }
+                    if (!temp.isFile() || temp.length() == 0) throw new IOException("빈 이미지 파일입니다");
+                    java.nio.file.Files.move(temp.toPath(), out.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    scene.imagePath = out.getAbsolutePath();
+                    projects.saveScenes(project, scenes);
+                    runOnUiThread(() -> { Toast.makeText(this, "장면 이미지가 연결되었습니다", Toast.LENGTH_SHORT).show(); showProjectDetail(project); });
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(this, "장면 이미지 가져오기 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            });
+        } else if (req == REQ_PICK_LORA_DATASET) {
+            final String projectId = pendingLoraProjectId;
+            TaskRuntime.fileExecutor().submit(() -> {
+                try {
+                    if (projectId == null || projectId.isEmpty()) throw new IOException("LoRA 프로젝트가 선택되지 않았습니다");
+                    File projectDir = new File(loras.trainingDirectory(), projectId);
+                    LoraTrainingProject project = LoraTrainingProject.load(projectDir);
+                    File imageDir = new File(projectDir, "images");
+                    if (!imageDir.exists() && !imageDir.mkdirs()) throw new IOException("학습 이미지 폴더를 만들 수 없습니다");
+                    List<Uri> uris = new ArrayList<>();
+                    if (data.getClipData() != null) {
+                        for (int i = 0; i < data.getClipData().getItemCount(); i++) uris.add(data.getClipData().getItemAt(i).getUri());
+                    } else if (data.getData() != null) uris.add(data.getData());
+                    int added = 0;
+                    for (Uri selected : uris) {
+                        String filename = "image_" + System.currentTimeMillis() + "_" + added + ".img";
+                        File out = new File(imageDir, filename);
+                        File temp = new File(out.getPath() + ".part");
+                        try (java.io.InputStream in = getContentResolver().openInputStream(selected);
+                             java.io.OutputStream os = new java.io.BufferedOutputStream(new java.io.FileOutputStream(temp))) {
+                            if (in == null) continue;
+                            byte[] buf = new byte[64 * 1024]; int n;
+                            while ((n = in.read(buf)) != -1) os.write(buf, 0, n);
+                        }
+                        if (!temp.isFile() || temp.length() == 0) { temp.delete(); continue; }
+                        java.nio.file.Files.move(temp.toPath(), out.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                        try {
+                            Bitmap check = BitmapFactory.decodeFile(out.getAbsolutePath());
+                            if (check == null) { out.delete(); continue; }
+                            check.recycle();
+                        } catch (Exception invalid) { out.delete(); continue; }
+                        project.addImage(out, project.triggerWords);
+                        added++;
+                    }
+                    project.save(projectDir);
+                    int imported = added;
+                    runOnUiThread(() -> { Toast.makeText(this, "학습 이미지 " + imported + "개 추가됨", Toast.LENGTH_SHORT).show(); showModelStore(); });
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(this, "학습 이미지 추가 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            });
         }
     }
 }
-

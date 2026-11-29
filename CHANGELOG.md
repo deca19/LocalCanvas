@@ -26,4 +26,3 @@
 - Verified the real stable-diffusion.cpp ARM64 CPU integration and produced an engine-included APK.
 - Added reproducible development status and local-build evidence.
 
-

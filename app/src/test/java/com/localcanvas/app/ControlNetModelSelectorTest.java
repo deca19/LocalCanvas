@@ -26,4 +26,3 @@ public class ControlNetModelSelectorTest {
         } catch (Exception e) { throw new AssertionError(e); }
     }
 }
-

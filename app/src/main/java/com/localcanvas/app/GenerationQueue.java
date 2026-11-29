@@ -249,7 +249,7 @@ public final class GenerationQueue {
                     }
                     String graph = DglIpAdapterGraph.build(w.job.model, w.job.imageEncoder, w.job.ipAdapter,
                             w.job.prompt, w.job.negative, w.job.width, w.job.height, w.job.steps,
-                            w.job.cfg, w.job.seed, w.job.ipAdapterStrength);
+                            w.job.cfg, w.job.seed, w.job.ipAdapterStrength, w.job.sampler, w.job.scheduler);
                     Bitmap dglImage = NativeEngine.nativeDglRun(graph, ipaBmp, commonRoot(w.job));
                     if (dglImage == null) throw new IOException("IP-Adapter DGL 생성 실패: " + NativeEngine.nativeLastError());
                     images = new Bitmap[]{dglImage};
@@ -525,4 +525,3 @@ public final class GenerationQueue {
     private static void safeCompleted(Listener l, Bitmap b, int i) { try { l.completed(b, i); } catch (Throwable ignored) {} }
     private static void safeFailed(Listener l, String m, int i) { try { l.failed(m, i); } catch (Throwable ignored) {} }
 }
-

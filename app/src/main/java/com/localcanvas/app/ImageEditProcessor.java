@@ -142,8 +142,9 @@ public final class ImageEditProcessor {
         if ("softedge".equals(mode) || "scribble".equals(mode)) {
             return sobelEdge(src);
         }
-        if ("depth".equals(mode) || "openpose".equals(mode)) {
-            throw new UnsupportedOperationException(ControlNetPreprocessorRegistry.missingModelMessage(mode));
+        if ("depth".equals(mode)) return depthLumaProxy(src);
+        if ("openpose".equals(mode)) {
+            throw new UnsupportedOperationException("OpenPose 전처리 모델이 설치되지 않았습니다");
         }
         throw new IllegalArgumentException("지원하지 않는 ControlNet 전처리: " + type);
     }
@@ -178,8 +179,62 @@ public final class ImageEditProcessor {
         return result;
     }
 
-    /** Deprecated compatibility helper. It is intentionally not used for ControlNet depth. */
-    @Deprecated
+    /** CPU Director preview: stylized sketch, not an AI generation result. */
+    public static Bitmap sketch(Bitmap src) {
+        Bitmap edge = sobelEdge(src);
+        int w = edge.getWidth(), h = edge.getHeight();
+        int[] pixels = new int[w * h];
+        edge.getPixels(pixels, 0, w, 0, 0, w, h);
+        for (int i = 0; i < pixels.length; i++) {
+            int v = 255 - Color.red(pixels[i]);
+            pixels[i] = Color.rgb(v, v, v);
+        }
+        edge.setPixels(pixels, 0, w, 0, 0, w, h);
+        return edge;
+    }
+
+    /** CPU color-grade preview using a tint palette; it does not claim style transfer. */
+    public static Bitmap colorGrade(Bitmap src, int tintColor, float amount) {
+        if (src == null) throw new IllegalArgumentException("색감 입력 이미지가 없습니다");
+        float mix = Math.max(0f, Math.min(1f, amount));
+        int w = src.getWidth(), h = src.getHeight();
+        int[] pixels = new int[w * h];
+        src.getPixels(pixels, 0, w, 0, 0, w, h);
+        int tr = Color.red(tintColor), tg = Color.green(tintColor), tb = Color.blue(tintColor);
+        for (int i = 0; i < pixels.length; i++) {
+            int p = pixels[i];
+            int r = Math.round(Color.red(p) * (1f - mix) + tr * mix);
+            int g = Math.round(Color.green(p) * (1f - mix) + tg * mix);
+            int b = Math.round(Color.blue(p) * (1f - mix) + tb * mix);
+            pixels[i] = Color.rgb(r, g, b);
+        }
+        Bitmap result = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        result.setPixels(pixels, 0, w, 0, 0, w, h);
+        return result;
+    }
+
+    /** CPU-only Director filters. Alpha is preserved and no AI model is implied. */
+    public static Bitmap grayscale(Bitmap src) { return mapRgb(src, (r,g,b) -> { int v=Math.round(.299f*r+.587f*g+.114f*b); return new int[]{v,v,v}; }); }
+    public static Bitmap invert(Bitmap src) { return mapRgb(src, (r,g,b) -> new int[]{255-r,255-g,255-b}); }
+    public static Bitmap sharpen(Bitmap src, float amount) {
+        if(src==null) throw new IllegalArgumentException("선명화 입력 이미지가 없습니다"); float a=Math.max(0f,Math.min(2f,amount)); int w=src.getWidth(),h=src.getHeight(); int[] in=new int[w*h],out=new int[w*h]; src.getPixels(in,0,w,0,0,w,h);
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++){int i=y*w+x,p=in[i],l=in[y*w+Math.max(0,x-1)],r=in[y*w+Math.min(w-1,x+1)],u=in[Math.max(0,y-1)*w+x],d=in[Math.min(h-1,y+1)*w+x]; int nr=clamp(Color.red(p)+(int)(a*(Color.red(p)*4-Color.red(l)-Color.red(r)-Color.red(u)-Color.red(d)))); int ng=clamp(Color.green(p)+(int)(a*(Color.green(p)*4-Color.green(l)-Color.green(r)-Color.green(u)-Color.green(d)))); int nb=clamp(Color.blue(p)+(int)(a*(Color.blue(p)*4-Color.blue(l)-Color.blue(r)-Color.blue(u)-Color.blue(d)))); out[i]=Color.argb(Color.alpha(p),nr,ng,nb);}
+        Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);b.setPixels(out,0,w,0,0,w,h);return b;
+    }
+    public static Bitmap denoise(Bitmap src) {
+        if(src==null) throw new IllegalArgumentException("노이즈 제거 입력 이미지가 없습니다"); int w=src.getWidth(),h=src.getHeight(); int[] in=new int[w*h],out=new int[w*h]; src.getPixels(in,0,w,0,0,w,h);
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++){long r=0,g=0,b=0,a=0,n=0;for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){int p=in[Math.max(0,Math.min(h-1,y+dy))*w+Math.max(0,Math.min(w-1,x+dx))];r+=Color.red(p);g+=Color.green(p);b+=Color.blue(p);a+=Color.alpha(p);n++;}out[y*w+x]=Color.argb((int)(a/n),(int)(r/n),(int)(g/n),(int)(b/n));}
+        Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);b.setPixels(out,0,w,0,0,w,h);return b;
+    }
+    public static int[] dominantPalette(Bitmap src,int count){
+        if(src==null||count<1||count>16)throw new IllegalArgumentException("팔레트 입력을 확인하세요"); int w=src.getWidth(),h=src.getHeight();int[] p=new int[w*h];src.getPixels(p,0,w,0,0,w,h);int[] s=new int[6*count],out=new int[count];int step=Math.max(1,p.length/2048);
+        for(int i=0;i<p.length;i+=step){int c=p[i],bucket=Math.min(count-1,(Color.red(c)+Color.green(c)+Color.blue(c))*count/766);s[bucket*6]++;s[bucket*6+1]+=Color.red(c);s[bucket*6+2]+=Color.green(c);s[bucket*6+3]+=Color.blue(c);s[bucket*6+4]+=Color.alpha(c);}for(int i=0;i<count;i++){int n=Math.max(1,s[i*6]);out[i]=Color.argb(s[i*6+4]/n,s[i*6+1]/n,s[i*6+2]/n,s[i*6+3]/n);}return out;
+    }
+    private interface RgbMapper{int[] map(int r,int g,int b);}
+    private static Bitmap mapRgb(Bitmap src,RgbMapper mapper){if(src==null)throw new IllegalArgumentException("이미지가 없습니다");int w=src.getWidth(),h=src.getHeight(),n=w*h;int[] in=new int[n],out=new int[n];src.getPixels(in,0,w,0,0,w,h);for(int i=0;i<n;i++){int[] c=mapper.map(Color.red(in[i]),Color.green(in[i]),Color.blue(in[i]));out[i]=Color.argb(Color.alpha(in[i]),clamp(c[0]),clamp(c[1]),clamp(c[2]));}Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);b.setPixels(out,0,w,0,0,w,h);return b;}
+    private static int clamp(int v){return Math.max(0,Math.min(255,v));}
+
+    /** Luminance depth proxy; true metric depth requires a dedicated depth model. */
     public static Bitmap depthLumaProxy(Bitmap src) {
         if (src == null) throw new IllegalArgumentException("전처리 입력 이미지가 없습니다");
         int w = src.getWidth(), h = src.getHeight();
@@ -284,4 +339,3 @@ public final class ImageEditProcessor {
         return map;
     }
 }
-

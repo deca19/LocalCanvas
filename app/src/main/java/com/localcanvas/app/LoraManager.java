@@ -68,6 +68,21 @@ public final class LoraManager {
 
     public File directory() { return root; }
 
+    public File trainingDirectory() {
+        File dir = new File(root, "training");
+        dir.mkdirs();
+        return dir;
+    }
+
+    public LoraTrainingProject createTrainingProject(String id, String name) throws IOException {
+        ModelManager.validId(id);
+        File dir = new File(trainingDirectory(), id);
+        if (dir.exists()) throw new IOException("같은 이름의 LoRA 프로젝트가 이미 있습니다");
+        LoraTrainingProject project = new LoraTrainingProject(id, name);
+        project.save(dir);
+        return project;
+    }
+
     public List<LoraEntry> list(String query, String categoryFilter, boolean favoritesOnly) {
         List<LoraEntry> out = new ArrayList<>();
         File[] files = root.listFiles((d, n) -> n.endsWith(".safetensors") || n.endsWith(".lora"));

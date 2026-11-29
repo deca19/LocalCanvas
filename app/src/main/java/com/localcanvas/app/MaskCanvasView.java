@@ -8,6 +8,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
 import android.view.View;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +41,13 @@ public final class MaskCanvasView extends View {
     private float brushOpacity = 1f;
     private boolean eraseMode = false;
     private boolean inverted = false;
+    private float zoom = 1f;
+    private float panX;
+    private float panY;
+    private float lastFocusX;
+    private float lastFocusY;
+    private boolean multiTouch;
+    private final ScaleGestureDetector scaleDetector;
 
     private final Paint drawPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint previewPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -53,6 +61,13 @@ public final class MaskCanvasView extends View {
         previewPaint.setStyle(Paint.Style.STROKE);
         previewPaint.setStrokeCap(Paint.Cap.ROUND);
         previewPaint.setStrokeJoin(Paint.Join.ROUND);
+        scaleDetector = new ScaleGestureDetector(context, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            @Override public boolean onScale(ScaleGestureDetector detector) {
+                zoom = Math.max(1f, Math.min(8f, zoom * detector.getScaleFactor()));
+                invalidate();
+                return true;
+            }
+        });
     }
 
     public void setBackgroundBitmap(Bitmap bmp) {
@@ -66,6 +81,9 @@ public final class MaskCanvasView extends View {
 
     public void setBrushSize(float px) { this.brushRadiusPx = Math.max(6f, Math.min(140f, px)); }
     public void setBrushOpacity(float value) { this.brushOpacity = Math.max(0.05f, Math.min(1f, value)); invalidate(); }
+    public void setViewportZoom(float value) { zoom = Math.max(1f, Math.min(8f, value)); invalidate(); }
+    public float viewportZoom() { return zoom; }
+    public void resetViewport() { zoom = 1f; panX = 0f; panY = 0f; invalidate(); }
     public void setEraseMode(boolean erase) { this.eraseMode = erase; }
     public void invertMask() { inverted = !inverted; invalidate(); }
     public boolean canUndo() { return !strokes.isEmpty(); }
@@ -98,6 +116,10 @@ public final class MaskCanvasView extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         canvas.drawColor(0xFF101018);
+        canvas.save();
+        canvas.translate(getWidth() * 0.5f + panX, getHeight() * 0.5f + panY);
+        canvas.scale(zoom, zoom);
+        canvas.translate(-getWidth() * 0.5f, -getHeight() * 0.5f);
         if (backgroundBitmap != null && !backgroundBitmap.isRecycled()) {
             RectF dst = new RectF(0, 0, getWidth(), getHeight());
             canvas.drawBitmap(backgroundBitmap, null, dst, null);
@@ -119,12 +141,36 @@ public final class MaskCanvasView extends View {
             previewPaint.setStrokeWidth(brushRadiusPx);
             canvas.drawPath(currentPath, previewPaint);
         }
+        canvas.restore();
     }
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        float x = event.getX();
-        float y = event.getY();
+        scaleDetector.onTouchEvent(event);
+        if (event.getPointerCount() > 1) {
+            if (!multiTouch) {
+                multiTouch = true;
+                currentPath = null;
+                lastFocusX = focusX(event);
+                lastFocusY = focusY(event);
+            } else if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
+                float fx = focusX(event), fy = focusY(event);
+                panX += fx - lastFocusX;
+                panY += fy - lastFocusY;
+                lastFocusX = fx;
+                lastFocusY = fy;
+                invalidate();
+            }
+            getParent().requestDisallowInterceptTouchEvent(true);
+            return true;
+        }
+        if (event.getActionMasked() == MotionEvent.ACTION_POINTER_UP) {
+            multiTouch = false;
+            return true;
+        }
+        float[] point = toCanvasPoint(event.getX(), event.getY());
+        float x = point[0];
+        float y = point[1];
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 getParent().requestDisallowInterceptTouchEvent(true);
@@ -162,6 +208,25 @@ public final class MaskCanvasView extends View {
             default:
                 return super.onTouchEvent(event);
         }
+    }
+
+    private float[] toCanvasPoint(float x, float y) {
+        return new float[]{
+                (x - getWidth() * 0.5f - panX) / zoom + getWidth() * 0.5f,
+                (y - getHeight() * 0.5f - panY) / zoom + getHeight() * 0.5f
+        };
+    }
+
+    private static float focusX(MotionEvent e) {
+        float sum = 0f;
+        for (int i = 0; i < e.getPointerCount(); i++) sum += e.getX(i);
+        return sum / Math.max(1, e.getPointerCount());
+    }
+
+    private static float focusY(MotionEvent e) {
+        float sum = 0f;
+        for (int i = 0; i < e.getPointerCount(); i++) sum += e.getY(i);
+        return sum / Math.max(1, e.getPointerCount());
     }
 
     private void ensureBakedMask() {
@@ -213,4 +278,3 @@ public final class MaskCanvasView extends View {
         return out;
     }
 }
-

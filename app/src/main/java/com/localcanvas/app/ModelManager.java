@@ -359,14 +359,15 @@ public final class ModelManager {
                     h.setInstanceFollowRedirects(true);
                     h.setRequestProperty("Accept-Encoding", "identity");
                     if (offset > 0) {
-                        if (savedMeta == null || savedMeta.etag == null || savedMeta.etag.isEmpty() || savedMeta.etag.startsWith("W/")) {
-                            // No strong ETag bound to this partial file -> restart cleanly
+                        if (savedMeta == null || !savedMeta.hasValidator()) {
+                            // No stable ETag or Last-Modified bound to this partial file -> restart cleanly
                             part.delete();
                             meta.delete();
                             offset = 0;
                         } else {
                             h.setRequestProperty("Range", "bytes=" + offset + "-");
-                            h.setRequestProperty("If-Range", savedMeta.etag);
+                            h.setRequestProperty("If-Range", savedMeta.etag != null && !savedMeta.etag.isEmpty()
+                                    ? savedMeta.etag : savedMeta.lastModified);
                         }
                     }
 
@@ -387,15 +388,21 @@ public final class ModelManager {
                     String range = h.getHeaderField("Content-Range");
                     long contentLength = h.getContentLengthLong();
                     String responseTag = h.getHeaderField("ETag");
+                    String responseLastModified = h.getHeaderField("Last-Modified");
                     long total;
 
                     if (offset > 0) {
-                        if (code != 206 || responseTag == null || responseTag.startsWith("W/")
-                                || savedMeta == null || !savedMeta.etag.equals(responseTag)) {
+                        boolean validatorMatches = savedMeta != null
+                                && ((savedMeta.etag != null && !savedMeta.etag.isEmpty()
+                                        && savedMeta.etag.equals(responseTag))
+                                    || ((savedMeta.etag == null || savedMeta.etag.isEmpty())
+                                        && savedMeta.lastModified != null
+                                        && savedMeta.lastModified.equals(responseLastModified)));
+                        if (code != 206 || !validatorMatches) {
                             part.delete();
                             meta.delete();
                             if (attempt == MAX_RESUME_RESTARTS) {
-                                throw new IOException("재개 응답 ETag/상태 불일치로 재시도 한도 초과");
+                                throw new IOException("재개 응답 버전/상태 불일치로 재시도 한도 초과");
                             }
                             continue;
                         }
@@ -420,9 +427,11 @@ public final class ModelManager {
                         throw new IOException("다운로드에 필요한 저장 공간이 부족합니다");
                     }
 
-                    // Save URL + strong ETag only after validating response
+                    // Save URL + a stable server validator only after validating response
                     if (responseTag != null && !responseTag.isEmpty() && !responseTag.startsWith("W/")) {
-                        writeMeta(meta, url, responseTag);
+                        writeMeta(meta, url, responseTag, responseLastModified);
+                    } else if (responseLastModified != null && !responseLastModified.isEmpty()) {
+                        writeMeta(meta, url, "", responseLastModified);
                     } else if (offset == 0) {
                         meta.delete();
                     }
@@ -475,13 +484,18 @@ public final class ModelManager {
     }
 
     private static final class MetaInfo {
-        final String url, etag;
-        MetaInfo(String u, String e) { url = u; etag = e; }
+        final String url, etag, lastModified;
+        MetaInfo(String u, String e, String lm) { url = u; etag = e; lastModified = lm; }
+        boolean hasValidator() {
+            return (etag != null && !etag.isEmpty() && !etag.startsWith("W/"))
+                    || (lastModified != null && !lastModified.isEmpty());
+        }
     }
 
-    private static void writeMeta(File meta, String url, String etag) {
+    private static void writeMeta(File meta, String url, String etag, String lastModified) {
         try {
-            String data = url + "\n" + etag;
+            String data = url + "\n" + (etag == null ? "" : etag)
+                    + "\n" + (lastModified == null ? "" : lastModified);
             Files.write(meta.toPath(), data.getBytes(StandardCharsets.UTF_8));
         } catch (Exception ignored) {}
     }
@@ -493,7 +507,8 @@ public final class ModelManager {
             if (lines.size() >= 2) {
                 String u = lines.get(0).trim();
                 String e = lines.get(1).trim();
-                if (!u.isEmpty() && !e.isEmpty()) return new MetaInfo(u, e);
+                String lm = lines.size() >= 3 ? lines.get(2).trim() : "";
+                if (!u.isEmpty() && (!e.isEmpty() || !lm.isEmpty())) return new MetaInfo(u, e, lm);
             }
             return null;
         } catch (Exception e) {
@@ -575,4 +590,3 @@ public final class ModelManager {
         return s.toString();
     }
 }
-

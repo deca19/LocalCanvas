@@ -1,0 +1,37 @@
+package com.localcanvas.app;
+
+import org.junit.Test;
+import java.io.File;
+import java.nio.file.Files;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+public class LoraTrainingProjectTest {
+    @Test
+    public void validatesDatasetAndRoundTripsJson() throws Exception {
+        File root = Files.createTempDirectory("lc-lora-project").toFile();
+        File imageDir = new File(root, "images");
+        assertTrue(imageDir.mkdirs());
+        LoraTrainingProject p = new LoraTrainingProject("demo", "캐릭터 LoRA");
+        p.triggerWords = "demo_character";
+        for (int i = 0; i < 3; i++) {
+            File image = new File(imageDir, "image" + i + ".png");
+            Files.write(image.toPath(), new byte[]{1, 2, 3});
+            p.addImage(image, "demo_character, portrait");
+        }
+        assertTrue(p.validate().isEmpty());
+        File projectDir = new File(root, "project");
+        p.save(projectDir);
+        LoraTrainingProject restored = LoraTrainingProject.load(projectDir);
+        assertEquals("demo_character", restored.triggerWords);
+        assertEquals(3, restored.imagePaths.size());
+        assertEquals("demo_character, portrait", restored.captions.get(0));
+    }
+
+    @Test
+    public void rejectsInsufficientDataset() throws Exception {
+        LoraTrainingProject p = new LoraTrainingProject("demo", "demo");
+        p.triggerWords = "demo";
+        assertTrue(p.validate().toString().contains("최소 3개"));
+    }
+}

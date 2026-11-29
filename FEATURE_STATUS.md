@@ -1,25 +1,27 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
-> 최신 소스 기준. 실기기/GPU 런타임과 실제 모델 추론은 검증하지 않았으며, 해당 항목은 완료로 표시하지 않는다.
+> 최신 소스 기준. 실기기/GPU 런타임과 실제 모델 추론은 별도로 표시하며 완료로 표시하지 않는다.
 
 | 영역 | 세부 기능 | 상태 | 근거 파일 | 비고 |
 |---|---|---|---|---|
 | 1. 엔진 | stable-diffusion.cpp C API, Vulkan/CPU 폴백, Txt2Img, 취소, 언로드 | `COMPILE VERIFIED` | `localcanvas_jni.cpp`, `NativeEngine.java`, `ENGINE_API_COMPATIBILITY.md` | CI Vulkan 검사 PASS; 실기기 추론 `BLOCKED` |
-| 1. 엔진 | LoRA 네이티브 전달 (`jLoraPaths`/`jLoraWeights` JNI 연결 + `lora_apply_mode=at_runtime`) | `PARTIAL` | `localcanvas_jni.cpp`, `GenerationQueue.java`, `LoraManager.java` | JNI/Java wiring verified; device/model runtime still pending |
+| 1. 엔진 | LoRA 네이티브 전달 (`jLoraPaths`/`jLoraWeights` JNI 연결 + `lora_apply_mode=at_runtime`) 및 IP-Adapter DGL 그래프의 sampler/scheduler 전달 | `PARTIAL / BUILD VERIFIED` | `localcanvas_jni.cpp`, `GenerationQueue.java`, `DglIpAdapterGraph.java` | JNI/Java wiring and graph source validation verified; device/model runtime still pending |
 | 2. 생성 설정 | Prompt/Negative, Seed, Steps, CFG, 해상도/비율, Batch, Sampler, Scheduler, CLIP Skip, Hires.fix, VAE | `IMPLEMENTED` | `V14Activity.java`, `GenerationQueue.java` | 실기기 검증 `BLOCKED` |
-| 3. LoRA | import/ON-OFF/강도/카테고리/트리거/캐릭터 연결 | `IMPLEMENTED` | `LoraManager.java`, `V14Activity.java` | - |
-| 4. 편집 | Img2Img, Inpaint(`MaskCanvasView`), Outpaint, 회전/자르기, CPU Canny/Lineart/Scribble/SoftEdge/Depth-preview, ESRGAN AI 업스케일 vs Bicubic 분리, 전/후 비교 | `PARTIAL` | `MaskCanvasView.java`, `ImageEditProcessor.java`, `V14Activity.java` | Depth는 luminance proxy, OpenPose는 전용 모델 필요; 네이티브 runtime은 기기 검증 필요 |
+| 3. LoRA | import/ON-OFF/강도/카테고리/트리거/캐릭터 연결, 학습 프로젝트·다중 이미지 데이터셋·기본 캡션·Rank/Steps/LR 설정 저장 및 검증 | `PARTIAL / BUILD VERIFIED` | `LoraManager.java`, `LoraTrainingProject.java`, `LoraTrainingProjectTest.java`, `V14Activity.java` | 실제 자동 캡셔닝·네이티브 학습 엔진·결과 `.safetensors` 생성은 미연결 |
+| 4. 편집 | Img2Img, Inpaint(`MaskCanvasView`), 멀티터치 확대·이동, Outpaint, 회전/자르기, CPU Canny/Lineart/Scribble/SoftEdge/Sketch/Color-grade/Grayscale/Invert/Sharpen/Denoise/Palette, 처리 결과 PNG 저장, ESRGAN AI 업스케일 vs Bicubic 분리, 전/후 비교 | `PARTIAL / BUILD VERIFIED` | `MaskCanvasView.java`, `MaskCoordinateTransform.java`, `ImageEditProcessor.java`, `V14Activity.java` | CPU 미리보기와 AI 기능을 구분; Depth는 proxy, OpenPose는 전용 모델 필요 |
 | 5. 스토어 | HuggingFace & Civitai(SFW `nsfw=false`) 검색, 버전별/파일별 직접 다운로드 항목, 로컬 import, 구조·SHA·의존성 상태 구분 | `IMPLEMENTED / BUILD VERIFIED` | `ModelStoreRepository.java`, `ModelManager.java` | 실제 모델 추론 `INFERENCE_PENDING` |
-| 6. 다운로드 | HTTP 200/206/416, URL+ETag 바인딩, 재시도 상한(3회), 속도/ETA, SHA-256, GGUF/SafeTensors 전체 구조 파서, 원자 교체 | `IMPLEMENTED` | `ModelManager.java`, `DownloadValidator.java`, `AtomicModelFile.java`, `DownloadCoordinator.java` | `ModelManagerHttpIntegrationTest` 실행 `BLOCKED` |
+| 6. 다운로드 | HTTP 200/206/416, URL+ETag/Last-Modified 바인딩, 재시도 상한(3회), 속도/ETA, SHA-256, GGUF/SafeTensors 전체 구조 파서, 원자 교체 | `IMPLEMENTED / UNIT VERIFIED` | `ModelManager.java`, `DownloadValidator.java`, `AtomicModelFile.java`, `DownloadCoordinator.java` | HTTP 통합 시나리오 포함 |
 | 7. 모델 관리 | `ModelLeaseManager` 읽기/쓰기 락, ON/OFF, RAM/공간 확인 | `IMPLEMENTED` | `ModelLeaseManager.java`, `ModelManager.java` | - |
-| 8. 프롬프트 스튜디오 | 오프라인 태그 DB, 한글→영어 태그, 중복/충돌 감지, 가중치, 프리셋, 기록 | `IMPLEMENTED` | `PromptStudio.java` | 유료 API 미사용 |
-| 9. 캐릭터 스튜디오 | 프로필, 외형·의상·표정·포즈, LoRA/고정 Seed, 참조 이미지, 복제, 조합, JSON 백업 | `IMPLEMENTED / BUILD VERIFIED` | `CharacterStudio.java`, `V14Activity.java` | 독립 영역 생성 `PARTIAL` |
-| 10. 프로젝트/웹툰 | 스토리보드, 장면 생성/편집/순서/복제/삭제, 말풍선/효과음, 세로 PNG 내보내기, 높이 제한 | `IMPLEMENTED / BUILD VERIFIED` | `ProjectManager.java`, `V14Activity.java` | 긴 이미지 분할 내보내기 `PARTIAL` |
+| 8. 프롬프트 스튜디오 | 오프라인 태그 DB, 한글→영어 태그, 중복/충돌 감지, 가중치, 프리셋, 기록, 랜덤 태그, 프롬프트 혼합, 입력 중 실시간 추정 토큰 수 | `IMPLEMENTED / BUILD VERIFIED` | `PromptStudio.java`, `V14Activity.java` | 모델별 실제 토크나이저 수는 미연결 |
+| 9. 캐릭터 스튜디오 | 프로필, 외형·의상·표정·포즈, 행동·대상 캐릭터, 정규화 영역, LoRA/고정 Seed, 참조 이미지, 복제, 조합, JSON 백업 | `PARTIAL / BUILD VERIFIED` | `CharacterStudio.java`, `V14Activity.java` | 실제 독립 영역 생성 엔진은 미연결 |
+| 10. 프로젝트/웹툰 | 스토리보드, 장면 생성/편집/순서/복제/삭제, 외부 이미지 가져오기, 말풍선/효과음, 세로 PNG 내보내기, PNG/JPEG 분할 내보내기, 진행률·취소, 높이 제한 | `IMPLEMENTED / BUILD VERIFIED` | `ProjectManager.java`, `V14Activity.java` | 직접 요소 편집은 `PARTIAL` |
 | 11. 대기열 | 단일 소비자, 일시정지/순서/취소, 디스크 영속화, ForegroundService 알림, 임시 파일 정리 | `IMPLEMENTED` | `GenerationQueue.java`, `GenerationForegroundService.java` | - |
-| 12. 갤러리 | 비동기 `LruCache`, 페이지네이션, 검색/즐겨찾기, PNG `tEXt` 메타데이터, 설정 복사/재생성, 공유, MediaStore | `IMPLEMENTED` | `GalleryRepository.java`, `ImageEditProcessor.java`, `V14Activity.java` | - |
+| 12. 갤러리 | 비동기 `LruCache`, 페이지네이션, 검색/즐겨찾기, PNG `tEXt` 메타데이터, 설정 복사/재생성, 2장 이미지 비교, 메타데이터 차이, 공유, MediaStore | `IMPLEMENTED / BUILD VERIFIED` | `GalleryRepository.java`, `ImageEditProcessor.java`, `V14Activity.java` | - |
+| 12. 생성 비교 | Steps × CFG × Seed Cartesian 축 검증, 최대 32개 작업 제한, 기존 생성 큐에 개별 작업 등록 | `IMPLEMENTED / BUILD VERIFIED` | `GenerationComparisonPlan.java`, `V14Activity.java`, `GenerationComparisonPlanTest.java` | Sampler/LoRA/ControlNet 등 다른 축은 현재 UI에서 고정; 결과 이미지는 엔진과 모델에 의존 |
+| 12. ControlNet 구성 | 여러 ControlNet 항목의 enable/type/model/preprocessor/input/strength/guidance start/end/resolution JSON 저장·복원과 현재 단일 JNI ABI 선택 검증 | `PARTIAL / BUILD VERIFIED` | `ControlNetBindingSet.java`, `ControlNetBindingSetTest.java`, `NativeEngine.java` | 다중 모델 동시 추론은 nativeGenerateEx ABI 확장 필요; 적용 완료로 표시하지 않음 |
+| 13. Reference Studio | 캐릭터/스타일/의상/구도/색감 역할, 이미지별 weight/fidelity/preferSameOutfit, 최대 16장 프리셋 JSON 저장·복원 | `PARTIAL / BUILD VERIFIED` | `ReferenceConfig.java`, `ReferenceImageStore.java`, `ReferenceConfigTest.java` | 실제 다중 참조 추론은 현재 IP-Adapter JNI/DGL 경로의 단일 입력 계약 확인 필요 |
 | 13. UI | Edge-to-Edge `WindowInsets`, 다크/라이트 테마, 반응형 레이아웃, 접근성 | `IMPLEMENTED` | `UiKit.java`, `V14Activity.java` | - |
 | 14. 성능/발열 | Vulkan+CPU 폴백, Thermal API(API 29+), 배터리/RAM 조절 | `IMPLEMENTED` | `PerformanceMonitor.java` | Adreno 840 실측 `BLOCKED` |
 | 15. 저장공간 | 카테고리 용량, 캐시/임시파일 정리, 중복 SHA-256, JSON 백업/복원, v14→v15 마이그레이션 | `IMPLEMENTED` | `StorageCenter.java` | - |
 | 16. 진단 | 링 버퍼 로그, 오류 안내, 개인정보 제외 리포트 | `IMPLEMENTED` | `DiagnosticsCenter.java` | - |
 | CI / APK | GitHub Actions V16.1 `46129902303` (`lint test assembleDebug` + ARM64/JNI/Vulkan 검사) | `PASS` | `.github/workflows/build-apk.yml` | [실행 기록](https://github.com/deca19/LocalCanvas/actions/runs/46129902303) |
-

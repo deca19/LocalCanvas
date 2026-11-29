@@ -1,20 +1,4 @@
-# LocalCanvas V16.2 Test Report
-
-## 2026-11-28 V16.2 execution
-
-- `:app:compileDebugJavaWithJavac`: PASS.
-- `:app:testDebugUnitTest`: PASS (24 tests).
-- `:app:lintDebug`: PASS.
-- `:app:assembleDebug`: PASS, including ARM64 CMake/native packaging.
-- `ControlNetPreprocessorRegistryTest`: PASS after aligning OpenPose with its actual PTH asset.
-- Model endpoint HEAD checks: PASS for IP-Adapter SD1.5, MiDaS Small ONNX, and OpenPose PTH.
-- APK ARM64 archive inspection: PASS (`lib/arm64-v8a/liblocalcanvas_native.so`).
-- Real model download, native image generation, device installation, Vulkan runtime, and GPU checks: NOT RUN; no physical Android device is connected.
-- GitHub Actions run `46145415640`: PASS for Java, resources, C++, JNI, JUnit, Lint, ARM64 ELF, JNI symbols, Vulkan linkage, APK archive, and SHA-256.
-- Actions APK SHA-256: `6f95ab752abb8bd56312a693e95cb1264049cb47edeff1456aece55daf11387b`.
-- Actions run `46148836174`: PASS for real stable-diffusion.cpp C++/JNI compilation, Vulkan linkage, ARM64 ELF, JNI symbols, APK packaging, and SHA-256.
-- Latest Actions APK SHA-256: `49d9df66081b7ce4286589402c23fe90cb5378e0c7fb9c323835a201355905f5`.
-- CPU fallback regression coverage: source-level retry path verified by the real Actions compile; physical Vulkan failure and runtime image generation remain untested without a device.
+# LocalCanvas V16.1 Test Report
 
 ## 2026-11-28 execution
 
@@ -43,42 +27,40 @@
 | Java/리소스/C++/JNI/Unit/Lint | 실제 실행 | `PASS` | 엔진 포함 로컬 검증 완료; Vulkan runtime은 별도 |
 | APK/SD1.5/Vulkan/LoRA | 실제 런타임 | `BLOCKED` | 설치 APK 및 Galaxy S26 Ultra 필요 |
 
-## 2026-11-28 UI feedback regression pass
+## 2026-11-29 verification refresh
 
-- `:app:compileDebugJavaWithJavac`: PASS
-- `:app:testDebugUnitTest`: PASS (25 tests)
-- `:app:lintDebug`: PASS
-- `:app:assembleDebug`: PASS
-- APK SHA-256: `CA3F1AACDF0E66A10F40CC55693ADDF079618E904FCE4E2FBE46E46DB17245D1`
-- Physical-device and runtime GPU checks: NOT RUN.
+- `./gradlew.bat --max-workers=2 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`: PASS
+- Java/resource compilation: PASS
+- ARM64 CMake native build and APK packaging: PASS
+- APK: `app/build/outputs/apk/debug/app-debug.apk`
+- APK SHA-256: `3CF87C99614598E3F782CD6375A477AB2E2D7A40D6B0C6DF57C768E63EBF6129`
+- Webtoon JPEG segmented export: Java compile and APK build verified; device rendering not claimed.
+- `ModelManagerHttpIntegrationTest` isolated run: PASS
+- Full unit-test count after coordinate/download changes: 31 passed, 0 failed
+- Last-Modified resume validation: Java compilation and unit-test suite PASS
+- `MaskCoordinateTransformTest`: 2 passed
+- MaskCanvasView zoom/pan and webtoon image-import code: Java compilation, Lint, and APK packaging PASS
+- Webtoon PNG/JPEG export progress and cancellation wiring: Java compilation, Lint, and APK packaging PASS
+- LoRA training project tests: 2 passed; total unit tests: 33 passed, 0 failed
+- LoRA project UI/data validation and JSON save/restore: Java compilation, Lint, and APK packaging PASS
+- Multiple LoRA dataset image import and project-private copy: Java compilation, Lint, and APK packaging PASS
+- Prompt randomizer, prompt mixing, and approximate token display: Java compilation, Lint, and APK packaging PASS
+- Character action/target/region profile persistence: Java compilation, Lint, and APK packaging PASS
+- Director CPU sketch/color-grade preview and gallery two-image comparison: Java compilation, Lint, and APK packaging PASS
+- Physical-device Vulkan, CPU fallback, thermal/battery, Adreno compatibility, speed and image-quality checks: intentionally not run per request
 
-## V19.0 continuous development pass
+## Latest incremental verification
 
-- Native engine regression pass: RAII generation gate cleanup and VAE-tiling/Direct-Conv separation: PASS (ARM64 CMake build).
-- `:app:compileDebugJavaWithJavac`: PASS
-- `:app:testDebugUnitTest`: PASS (25 tests)
-- `:app:lintDebug`: PASS
-- `:app:assembleDebug`: PASS
-- APK SHA-256: `79EF9DD876B7DD95737A8F68873BDFBEA5E745DF4EF627B07F096B6DA8FE5AA2`
-- Physical-device/Vulkan runtime generation: NOT RUN by instruction.
-
-- Adaptive generation workspace, cursor autocomplete, model switching, adaptive gallery, and safe model replacement: source implemented.
-- `:app:compileDebugJavaWithJavac`: PASS
-- `:app:testDebugUnitTest`: PASS (24 tests)
-- `:app:lintDebug`: PASS
-- `:app:assembleDebug`: PASS
-- APK SHA-256: `E19EE9E84BC02BEBB431B709C8C74A67DDE4C851319E9A1FC6D3DFA81FB1CC3D`
-- Physical-device/Vulkan runtime generation: NOT RUN.
-- `ModelDependencyTest`: PASS — explicit IP-Adapter, Depth, OpenPose, and unknown-model dependency behavior.
-
-## 2026-11-28 third UI pass
-
-- Duplicate generation action removed: PASS (source review)
-- Active model/status summary: PASS (Java compilation and lint)
-- `:app:compileDebugJavaWithJavac`: PASS
-- `:app:testDebugUnitTest`: PASS (24 tests)
-- `:app:lintDebug`: PASS
-- `:app:assembleDebug`: PASS
-- APK SHA-256: `0EC62FE9C7E53E1F7DE27DF7C9CEF0D55384EBCD1FD7DE34DD0CCE1055E892B2`
-
+- `GenerationComparisonPlanTest`: validates Steps/CFG list parsing, broadcast behavior, seed preservation, and range rejection.
+- `ControlNetBindingSetTest`: validates multi-entry JSON round-trip and rejects ambiguous multi-entry selection for the current single-input native ABI.
+- `ReferenceConfigTest`: validates multi-role reference preset persistence and range checks.
+- `GenerationComparisonPlanTest`: validates Cartesian Steps × CFG × Seed expansion and the 32-job safety limit.
+- `DglIpAdapterGraphTest`: validates host-input graph escaping plus sampler/scheduler propagation.
+- Director CPU outputs are saved as PNG with explicit `ai=false` metadata; no AI result is claimed for these filters.
+- Latest XML reports: 41 tests, 0 failures, 0 errors.
+- DGL host execution attempt: blocked during Windows host linker setup; exact error and reproduction command are recorded in `DGL_HOST_VERIFICATION.md`. No `sd_dgl_run` success is claimed.
+- Added `.github/workflows/dgl-host.yml` and `tools/dgl_host_smoke.cpp` for a CPU CI verification of valid/invalid graph checks, external F32 tensor input, output values, context reuse, cancellation, and release. CI execution is pending remote branch synchronization.
+- Prompt token estimate updates while editing; comparison jobs use the existing generation queue.
+- Command: `./gradlew.bat --max-workers=2 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+- Result: `BUILD SUCCESSFUL`; unit tests, lint, Java compilation, ARM64 CMake/native build, and debug APK packaging passed.
 

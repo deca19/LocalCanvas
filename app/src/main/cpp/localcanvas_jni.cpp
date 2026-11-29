@@ -724,4 +724,3 @@ Java_com_localcanvas_app_NativeEngine_nativePreprocessCanny(
     return nullptr;
 #endif
 }
-

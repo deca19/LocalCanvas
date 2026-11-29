@@ -16,7 +16,9 @@ public class DglIpAdapterGraphTest {
         assertTrue(graph.contains("fn main(image)"));
         assertTrue(graph.contains("encode_vision(vision, image"));
         assertTrue(graph.contains("a\\\\b\\\"c\\nnext"));
+        String custom = DglIpAdapterGraph.build(model, encoder, adapter, "p", "n", 512, 512, 20, 7, 42, .8f, "euler", "discrete");
+        assertTrue(custom.contains("method = \"euler\""));
+        assertTrue(custom.contains("scheduler = \"discrete\""));
         model.delete(); encoder.delete(); adapter.delete(); root.delete();
     }
 }
-

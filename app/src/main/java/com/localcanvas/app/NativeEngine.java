@@ -62,4 +62,3 @@ public final class NativeEngine {
     public static native Bitmap nativePreprocessCanny(
             Bitmap inputBitmap, float highThreshold, float lowThreshold, float weak, float strong);
 }
-

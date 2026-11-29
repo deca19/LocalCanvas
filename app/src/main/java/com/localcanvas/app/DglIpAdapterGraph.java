@@ -8,10 +8,18 @@ final class DglIpAdapterGraph {
 
     static String build(File model, File encoder, File adapter, String prompt, String negative,
                         int width, int height, int steps, float cfg, long seed, float strength) {
+        return build(model, encoder, adapter, prompt, negative, width, height, steps, cfg, seed, strength, "dpm++2m", "karras");
+    }
+
+    static String build(File model, File encoder, File adapter, String prompt, String negative,
+                        int width, int height, int steps, float cfg, long seed, float strength,
+                        String method, String scheduler) {
         require(model, "model");
         require(encoder, "vision encoder");
         require(adapter, "IP-Adapter");
-        if (width < 64 || height < 64 || steps < 1 || strength < 0f || strength > 2f) {
+        if (width < 64 || height < 64 || width % 8 != 0 || height % 8 != 0 || steps < 1 || steps > 200
+                || !Float.isFinite(cfg) || cfg < 1f || cfg > 30f || strength < 0f || strength > 2f
+                || method == null || method.trim().isEmpty() || scheduler == null || scheduler.trim().isEmpty()) {
             throw new IllegalArgumentException("Invalid IP-Adapter generation settings");
         }
         return "# version: 0.0.0\n" +
@@ -39,10 +47,10 @@ final class DglIpAdapterGraph {
                 " neg = predictor(unet, negative, prediction = \"eps\")\n" +
                 " base = tensor::zeros(latent_shape(vae, width = width, height = height))\n" +
                 " guided = cfg(pos, neg, scale = cfg_scale)\n" +
-                " sigmas = make_sigmas(guided, latent = base, scheduler = \"karras\", steps = steps)\n" +
+                " sigmas = make_sigmas(guided, latent = base, scheduler = \"" + q(scheduler) + "\", steps = steps)\n" +
                 " rng = make_rng(\"cpu\", seed = seed)\n" +
                 " start = add_noise(guided, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])\n" +
-                " latent = sample(start, sigmas, predict = guided, method = \"dpm++2m\", rng = rng)\n" +
+                " latent = sample(start, sigmas, predict = guided, method = \"" + q(method) + "\", rng = rng)\n" +
                 " image = vae_decode(vae, unet_to_vae_latents(vae, latent))\n" +
                 " return { image = image }\n}\n";
     }
@@ -63,4 +71,3 @@ final class DglIpAdapterGraph {
         return out.toString();
     }
 }
-

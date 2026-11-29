@@ -20,6 +20,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CancellationException;
 
 /**
  * Manages Webtoon / Storyboard projects: per-scene prompts, characters, models,
@@ -94,6 +95,11 @@ public final class ProjectManager {
     }
 
     private final File root;
+
+    public interface ExportObserver {
+        void onProgress(int completedScenes, int totalScenes, String stage);
+        boolean isCancelled();
+    }
 
     public ProjectManager(Context c) {
         root = new File(c.getFilesDir(), "projects");
@@ -176,8 +182,26 @@ public final class ProjectManager {
 
     /** Exports memory-bounded PNG segments without allocating one full-height bitmap. */
     public List<File> exportWebtoonSegments(File project, int targetWidth, int maxSegmentHeight) throws IOException {
+        return exportWebtoonSegments(project, targetWidth, maxSegmentHeight, Bitmap.CompressFormat.PNG, "png", null);
+    }
+
+    /** Exports memory-bounded JPEG segments for sharing and print workflows. */
+    public List<File> exportWebtoonSegmentsJpeg(File project, int targetWidth, int maxSegmentHeight) throws IOException {
+        return exportWebtoonSegments(project, targetWidth, maxSegmentHeight, Bitmap.CompressFormat.JPEG, "jpg", null);
+    }
+
+    public List<File> exportWebtoonSegments(File project, int targetWidth, int maxSegmentHeight,
+                                             Bitmap.CompressFormat format, String extension,
+                                             ExportObserver observer) throws IOException {
+        return exportWebtoonSegmentsInternal(project, targetWidth, maxSegmentHeight, format, extension, observer);
+    }
+
+    private List<File> exportWebtoonSegmentsInternal(File project, int targetWidth, int maxSegmentHeight,
+                                                      Bitmap.CompressFormat format, String extension,
+                                                      ExportObserver observer) throws IOException {
         List<Scene> scenes = loadScenes(project);
         if (scenes.isEmpty()) throw new IOException("내보낼 장면이 없습니다");
+        int totalScenes = scenes.size();
         int width = Math.max(400, Math.min(2160, targetWidth));
         int limit = Math.max(1024, Math.min(16384, maxSegmentHeight));
         long budgetHeight = (32L * 1024L * 1024L) / Math.max(1L, width * 4L);
@@ -189,6 +213,7 @@ public final class ProjectManager {
         int part = 1;
         try {
             for (Scene scene : scenes) {
+                checkExportCancelled(observer);
                 Bitmap panel = renderPanel(scene, width);
                 int spacing = Math.max(0, scene.spacingPx);
                 if (panel.getHeight() > limit) {
@@ -196,7 +221,7 @@ public final class ProjectManager {
                     throw new IOException("한 컷이 분할 높이 제한보다 큽니다: " + scene.title);
                 }
                 if (!panels.isEmpty() && segmentHeight + spacing + panel.getHeight() > limit) {
-                    outputs.add(writeSegment(project, panels, gaps, width, (int) segmentHeight, part++));
+                    outputs.add(writeSegment(project, panels, gaps, width, (int) segmentHeight, part++, format, extension));
                     for (Bitmap old : panels) old.recycle();
                     panels.clear();
                     gaps.clear();
@@ -205,12 +230,18 @@ public final class ProjectManager {
                 panels.add(panel);
                 gaps.add(spacing);
                 segmentHeight += panel.getHeight() + spacing;
+                if (observer != null) observer.onProgress(outputs.size(), totalScenes, "장면 " + outputs.size() + "/" + totalScenes);
             }
-            if (!panels.isEmpty()) outputs.add(writeSegment(project, panels, gaps, width, (int) segmentHeight, part));
+            checkExportCancelled(observer);
+            if (!panels.isEmpty()) outputs.add(writeSegment(project, panels, gaps, width, (int) segmentHeight, part, format, extension));
             return outputs;
         } finally {
             for (Bitmap panel : panels) if (panel != null && !panel.isRecycled()) panel.recycle();
         }
+    }
+
+    private static void checkExportCancelled(ExportObserver observer) throws CancellationException {
+        if (observer != null && observer.isCancelled()) throw new CancellationException("웹툰 내보내기가 취소되었습니다");
     }
 
     private static Bitmap renderPanel(Scene s, int width) throws IOException {
@@ -235,7 +266,8 @@ public final class ProjectManager {
         return panel;
     }
 
-    private static File writeSegment(File project, List<Bitmap> panels, List<Integer> gaps, int width, int height, int part) throws IOException {
+    private static File writeSegment(File project, List<Bitmap> panels, List<Integer> gaps, int width, int height,
+                                     int part, Bitmap.CompressFormat format, String extension) throws IOException {
         if (project.getUsableSpace() < 16L * 1024L * 1024L) throw new IOException("분할 내보내기에 필요한 저장 공간이 부족합니다");
         Bitmap segment = Bitmap.createBitmap(width, Math.max(1, height), Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(segment); c.drawColor(Color.WHITE);
@@ -245,10 +277,10 @@ public final class ProjectManager {
             c.drawBitmap(panel, 0, y, null);
             y += panel.getHeight() + (i < gaps.size() ? Math.max(0, gaps.get(i)) : 0);
         }
-        File out = new File(project, String.format(java.util.Locale.US, "webtoon_part_%02d.png", part));
+        File out = new File(project, String.format(java.util.Locale.US, "webtoon_part_%02d.%s", part, extension));
         File temp = new File(out.getPath() + ".part");
         try (BufferedOutputStream stream = new BufferedOutputStream(new FileOutputStream(temp))) {
-            if (!segment.compress(Bitmap.CompressFormat.PNG, 100, stream)) throw new IOException("PNG 인코딩 실패");
+            if (!segment.compress(format, 95, stream)) throw new IOException("웹툰 분할 이미지 인코딩 실패");
         } finally { segment.recycle(); }
         try {
             Files.move(temp.toPath(), out.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
@@ -378,4 +410,3 @@ public final class ProjectManager {
         }
     }
 }
-

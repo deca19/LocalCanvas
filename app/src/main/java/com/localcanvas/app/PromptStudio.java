@@ -194,4 +194,22 @@ public final class PromptStudio {
         Collections.shuffle(all);
         return String.join(", ", all.subList(0, Math.max(0, Math.min(count, all.size()))));
     }
+
+    /** Creates a deterministic prompt-mixing expression without hiding model limitations. */
+    public String mix(String first, String second, float strength) {
+        String a = deduplicate(first);
+        String b = deduplicate(second);
+        if (a.isEmpty()) return b;
+        if (b.isEmpty()) return a;
+        float w = Math.max(0f, Math.min(1f, strength));
+        return String.format(Locale.US, "(%s:%.2f), (%s:%.2f)", a, 1f - w, b, w);
+    }
+
+    /** Approximation for UI guidance; this is not a model-specific tokenizer count. */
+    public int estimatedTokenCount(String prompt) {
+        if (prompt == null || prompt.trim().isEmpty()) return 0;
+        int count = 0;
+        for (String part : prompt.split("[,\\s]+")) if (!part.trim().isEmpty()) count++;
+        return count;
+    }
 }

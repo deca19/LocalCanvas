@@ -69,4 +69,3 @@ find_library(android-lib android)
 find_library(jnigraphics-lib jnigraphics)
 find_library(vulkan-lib vulkan)
 target_link_libraries(localcanvas_native PRIVATE ${log-lib} ${android-lib} ${jnigraphics-lib} ${vulkan-lib})
-

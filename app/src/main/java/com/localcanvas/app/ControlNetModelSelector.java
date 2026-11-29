@@ -26,4 +26,3 @@ public final class ControlNetModelSelector {
         return s.replace('-', '_').replace(' ', '_');
     }
 }
-

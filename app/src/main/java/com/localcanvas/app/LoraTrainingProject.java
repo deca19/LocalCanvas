@@ -1,0 +1,121 @@
+package com.localcanvas.app;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+
+/** Local LoRA dataset and training configuration. The native trainer is separate. */
+public final class LoraTrainingProject {
+    public final String id;
+    public String name;
+    public String architecture;
+    public String triggerWords;
+    public int rank = 16;
+    public int steps = 1200;
+    public float learningRate = 0.0001f;
+    public final List<String> imagePaths = new ArrayList<>();
+    public final List<String> captions = new ArrayList<>();
+
+    public LoraTrainingProject(String id, String name) {
+        this.id = id == null || id.isEmpty() ? UUID.randomUUID().toString() : id;
+        this.name = name == null ? "새 LoRA" : name;
+        this.architecture = "SD 1.5";
+        this.triggerWords = "";
+    }
+
+    public void addImage(File image, String caption) throws IOException {
+        if (image == null || !image.isFile() || image.length() == 0) throw new IOException("유효한 학습 이미지를 선택하세요");
+        String path = image.getCanonicalPath();
+        if (imagePaths.contains(path)) return;
+        imagePaths.add(path);
+        captions.add(caption == null ? "" : caption.trim());
+    }
+
+    public void removeImage(int index) {
+        if (index < 0 || index >= imagePaths.size()) return;
+        imagePaths.remove(index);
+        captions.remove(index);
+    }
+
+    public void setCaption(int index, String caption) {
+        if (index >= 0 && index < captions.size()) captions.set(index, caption == null ? "" : caption.trim());
+    }
+
+    public List<String> validate() {
+        List<String> errors = new ArrayList<>();
+        if (name.trim().isEmpty()) errors.add("LoRA 이름이 비어 있습니다");
+        if (imagePaths.size() < 3) errors.add("학습 이미지는 최소 3개가 필요합니다");
+        if (triggerWords.trim().isEmpty()) errors.add("트리거 단어를 입력하세요");
+        if (rank < 1 || rank > 128) errors.add("Rank는 1~128 범위여야 합니다");
+        if (steps < 100 || steps > 100000) errors.add("Steps는 100~100000 범위여야 합니다");
+        if (learningRate <= 0f || learningRate > 1f) errors.add("Learning rate가 올바르지 않습니다");
+        for (String path : imagePaths) if (!new File(path).isFile()) errors.add("누락된 이미지: " + path);
+        return errors;
+    }
+
+    public JSONObject toJson() {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("schemaVersion", 1);
+            o.put("id", id); o.put("name", name); o.put("architecture", architecture);
+            o.put("triggerWords", triggerWords); o.put("rank", rank); o.put("steps", steps);
+            o.put("learningRate", learningRate);
+            JSONArray data = new JSONArray();
+            for (int i = 0; i < imagePaths.size(); i++) {
+                JSONObject item = new JSONObject();
+                item.put("path", imagePaths.get(i));
+                item.put("caption", i < captions.size() ? captions.get(i) : "");
+                data.put(item);
+            }
+            o.put("images", data);
+        } catch (Exception e) { throw new IllegalStateException("LoRA 프로젝트 직렬화 실패", e); }
+        return o;
+    }
+
+    public void save(File directory) throws IOException {
+        if (!directory.exists() && !directory.mkdirs()) throw new IOException("LoRA 프로젝트 폴더를 만들 수 없습니다");
+        File temp = new File(directory, "project.json.tmp");
+        File target = new File(directory, "project.json");
+        try {
+            Files.write(temp.toPath(), toJson().toString(2).getBytes(StandardCharsets.UTF_8));
+        } catch (org.json.JSONException e) {
+            throw new IOException("LoRA 프로젝트 JSON 저장 실패", e);
+        }
+        try { Files.move(temp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+        finally { if (temp.isFile()) temp.delete(); }
+    }
+
+    public static LoraTrainingProject load(File directory) throws IOException {
+        File f = new File(directory, "project.json");
+        if (!f.isFile()) throw new IOException("LoRA 프로젝트 설정을 찾을 수 없습니다");
+        try {
+            JSONObject o = new JSONObject(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+            LoraTrainingProject p = new LoraTrainingProject(o.optString("id"), o.optString("name", "새 LoRA"));
+            p.architecture = o.optString("architecture", "SD 1.5");
+            p.triggerWords = o.optString("triggerWords", "");
+            p.rank = o.optInt("rank", 16); p.steps = o.optInt("steps", 1200);
+            p.learningRate = (float) o.optDouble("learningRate", 0.0001);
+            JSONArray data = o.optJSONArray("images");
+            if (data != null) for (int i = 0; i < data.length(); i++) {
+                JSONObject item = data.optJSONObject(i);
+                if (item != null) { p.imagePaths.add(item.optString("path")); p.captions.add(item.optString("caption", "")); }
+            }
+            return p;
+        } catch (Exception e) { throw new IOException("LoRA 프로젝트 로드 실패", e); }
+    }
+
+    public static List<File> list(File root) {
+        if (root == null || !root.isDirectory()) return Collections.emptyList();
+        File[] files = root.listFiles(File::isDirectory);
+        List<File> result = new ArrayList<>();
+        if (files != null) for (File f : files) if (new File(f, "project.json").isFile()) result.add(f);
+        return result;
+    }
+}

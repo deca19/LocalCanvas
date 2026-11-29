@@ -1,0 +1,26 @@
+name: DGL host tensor verification
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/dgl-host.yml'
+      - 'tools/dgl_host_smoke.cpp'
+      - 'tools/CMakeLists.txt'
+
+jobs:
+  dgl-host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned stable-diffusion.cpp
+        run: |
+          git clone --recursive https://github.com/leejet/stable-diffusion.cpp.git native/stable-diffusion.cpp
+          git -C native/stable-diffusion.cpp checkout dee497f4df67786a24a30b46176ebc188f247192
+          git -C native/stable-diffusion.cpp submodule update --init --recursive
+      - name: Configure and build CPU DGL smoke test
+        run: |
+          cmake -S tools -B build-dgl-host -G Ninja -DSD_SOURCE_DIR="$GITHUB_WORKSPACE/native/stable-diffusion.cpp"
+          cmake --build build-dgl-host --target dgl-host-smoke --parallel 2
+      - name: Run sd_dgl_check and sd_dgl_run tensor verification
+        run: build-dgl-host/dgl-host-smoke

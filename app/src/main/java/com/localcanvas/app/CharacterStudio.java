@@ -16,6 +16,8 @@ public final class CharacterStudio {
     public static final class CharacterProfile {
         public final String name, hair, hairColor, eyeColor, clothing, expression, pose, background;
         public final String description, refImagePath, linkedLoraId;
+        public final String action, actionTarget;
+        public final float regionX, regionY, regionW, regionH;
         public final float loraWeight;
         public final long fixedSeed;
 
@@ -27,6 +29,15 @@ public final class CharacterStudio {
                                 String eyeColor, String clothing, String expression, String pose,
                                 String background, String refImagePath, String linkedLoraId,
                                 float loraWeight, long fixedSeed) {
+            this(name, description, hair, hairColor, eyeColor, clothing, expression, pose, background,
+                    refImagePath, linkedLoraId, loraWeight, fixedSeed, "", "", 0.5f, 0.5f, 0.4f, 0.8f);
+        }
+
+        public CharacterProfile(String name, String description, String hair, String hairColor,
+                                String eyeColor, String clothing, String expression, String pose,
+                                String background, String refImagePath, String linkedLoraId,
+                                float loraWeight, long fixedSeed, String action, String actionTarget,
+                                float regionX, float regionY, float regionW, float regionH) {
             this.name = name;
             this.description = description != null ? description : "";
             this.hair = hair != null ? hair : "";
@@ -40,6 +51,11 @@ public final class CharacterStudio {
             this.linkedLoraId = linkedLoraId != null ? linkedLoraId : "";
             this.loraWeight = loraWeight;
             this.fixedSeed = fixedSeed;
+            this.action = action != null ? action : "";
+            this.actionTarget = actionTarget != null ? actionTarget : "";
+            this.regionX = clamp(regionX); this.regionY = clamp(regionY);
+            this.regionW = Math.max(0.05f, Math.min(1f, regionW));
+            this.regionH = Math.max(0.05f, Math.min(1f, regionH));
         }
 
         public String prompt() {
@@ -53,8 +69,11 @@ public final class CharacterStudio {
             if (!expression.isEmpty()) parts.add(expression);
             if (!pose.isEmpty()) parts.add(pose);
             if (!background.isEmpty()) parts.add(background);
+            if (!action.isEmpty()) parts.add(actionTarget.isEmpty() ? action : action + " toward " + actionTarget);
             return String.join(", ", parts);
         }
+
+        private static float clamp(float v) { return Math.max(0f, Math.min(1f, v)); }
 
         public JSONObject toJson() {
             JSONObject o = new JSONObject();
@@ -72,6 +91,9 @@ public final class CharacterStudio {
                 o.put("linkedLoraId", linkedLoraId);
                 o.put("loraWeight", loraWeight);
                 o.put("fixedSeed", fixedSeed);
+                o.put("action", action); o.put("actionTarget", actionTarget);
+                o.put("regionX", regionX); o.put("regionY", regionY);
+                o.put("regionW", regionW); o.put("regionH", regionH);
             } catch (Exception ignored) {}
             return o;
         }
@@ -107,7 +129,10 @@ public final class CharacterStudio {
                         o.optString("refImagePath", ""),
                         o.optString("linkedLoraId", ""),
                         (float) o.optDouble("loraWeight", 0.8),
-                        o.optLong("fixedSeed", -1L)
+                        o.optLong("fixedSeed", -1L),
+                        o.optString("action", ""), o.optString("actionTarget", ""),
+                        (float) o.optDouble("regionX", 0.5), (float) o.optDouble("regionY", 0.5),
+                        (float) o.optDouble("regionW", 0.4), (float) o.optDouble("regionH", 0.8)
                 );
             } catch (Exception ignored) {}
         }
@@ -124,7 +149,8 @@ public final class CharacterStudio {
         if (src == null || newName == null || newName.trim().isEmpty()) return;
         save(new CharacterProfile(newName.trim(), src.description, src.hair, src.hairColor,
                 src.eyeColor, src.clothing, src.expression, src.pose, src.background,
-                src.refImagePath, src.linkedLoraId, src.loraWeight, src.fixedSeed));
+                src.refImagePath, src.linkedLoraId, src.loraWeight, src.fixedSeed,
+                src.action, src.actionTarget, src.regionX, src.regionY, src.regionW, src.regionH));
     }
 
     public String combinePrompts(List<String> characterNames) {
@@ -159,7 +185,10 @@ public final class CharacterStudio {
                         o.optString("hairColor", ""), o.optString("eyeColor", ""), o.optString("clothing", ""),
                         o.optString("expression", ""), o.optString("pose", ""), o.optString("background", ""),
                         o.optString("refImagePath", ""), o.optString("linkedLoraId", ""),
-                        (float) o.optDouble("loraWeight", 0.8), o.optLong("fixedSeed", -1L)));
+                        (float) o.optDouble("loraWeight", 0.8), o.optLong("fixedSeed", -1L),
+                        o.optString("action", ""), o.optString("actionTarget", ""),
+                        (float) o.optDouble("regionX", 0.5), (float) o.optDouble("regionY", 0.5),
+                        (float) o.optDouble("regionW", 0.4), (float) o.optDouble("regionH", 0.8)));
                 count++;
             }
         } catch (Exception ignored) {}
