@@ -1363,7 +1363,18 @@ public final class V14Activity extends Activity {
             genBtn.setOnClickListener(v -> {
                 activeWebtoonProject = proj;
                 activeWebtoonSceneIndex = idx;
-                prefs.edit().putString("prompt", s.prompt).apply();
+                String scenePrompt = s.prompt;
+                if (s.characterName != null && !s.characterName.trim().isEmpty()) {
+                    CharacterStudio.CharacterProfile cp = characters.get(s.characterName.trim());
+                    if (cp != null) scenePrompt = scenePrompt.isEmpty() ? cp.prompt() : scenePrompt + ", " + cp.prompt();
+                }
+                if (s.modelId != null && !s.modelId.trim().isEmpty()) {
+                    ModelManager.Model sceneModel = models.find(s.modelId.trim());
+                    if (sceneModel != null && sceneModel.isInstalled()) selectedModel = sceneModel.id;
+                }
+                prefs.edit().putString("prompt", scenePrompt).putString("negative", s.negative != null ? s.negative : "").apply();
+                if (promptInput != null) promptInput.setText(scenePrompt);
+                if (negativeInput != null) negativeInput.setText(s.negative != null ? s.negative : "");
                 enqueueGeneration(null, null, null, "none", 0.75f, 0.8f);
             });
             Button editBtn = ui.button("편집");
@@ -1437,18 +1448,25 @@ public final class V14Activity extends Activity {
         LinearLayout box = ui.col();
         EditText titleIn = ui.input("장면 제목", s.title);
         EditText promptIn = ui.input("프롬프트", s.prompt);
+        EditText negativeIn = ui.input("장면 네거티브 프롬프트", s.negative);
+        EditText characterIn = ui.input("재사용할 캐릭터 이름", s.characterName);
+        EditText modelIn = ui.input("장면 모델 ID", s.modelId);
         EditText dialIn = ui.input("말풍선 대사", s.dialogue);
         EditText sfxIn = ui.input("효과음 (SFX)", s.sfx);
         EditText bubbleXIn = numericInput("말풍선 X (0~1)", String.valueOf(s.bubbleX));
         EditText bubbleYIn = numericInput("말풍선 Y (0~1)", String.valueOf(s.bubbleY));
         EditText textSizeIn = numericInput("말풍선 글자 크기", String.valueOf(s.textSizeSp));
         EditText spacingIn = numericInput("하단 간격 (px)", String.valueOf(s.spacingPx));
-        box.addView(titleIn); box.addView(promptIn); box.addView(dialIn); box.addView(sfxIn);
+        box.addView(titleIn); box.addView(promptIn); box.addView(negativeIn); box.addView(characterIn); box.addView(modelIn);
+        box.addView(dialIn); box.addView(sfxIn);
         box.addView(bubbleXIn); box.addView(bubbleYIn); box.addView(textSizeIn); box.addView(spacingIn);
         new AlertDialog.Builder(this).setTitle("장면 편집").setView(box)
                 .setPositiveButton("저장", (d, w) -> {
                     s.title = titleIn.getText().toString();
                     s.prompt = promptIn.getText().toString();
+                    s.negative = negativeIn.getText().toString();
+                    s.characterName = characterIn.getText().toString().trim();
+                    s.modelId = modelIn.getText().toString().trim();
                     s.dialogue = dialIn.getText().toString();
                     s.sfx = sfxIn.getText().toString();
                     s.bubbleX = Math.max(0.05f, Math.min(0.95f, floatVal(bubbleXIn, s.bubbleX)));
