@@ -109,5 +109,28 @@ public class GenerationQueueTest {
         assertArrayEquals(expected, Files.readAllBytes(target.toPath()));
         assertFalse(new File(target.getPath() + ".tmp").exists());
     }
+
+    @Test
+    public void restoredQueueCanReloadOnlyWhenIdle() throws Exception {
+        File file = Files.createTempFile("lc-queue-reload", ".json").toFile();
+        GenerationQueue.Job job = new GenerationQueue.Job(new File("/models/reload.model"), "reload", "", 64, 64,
+                1, 1, 12, 1, "euler", "auto");
+        org.json.JSONArray payload = new org.json.JSONArray().put(job.toPersistenceJson());
+        Files.write(file.toPath(), payload.toString().getBytes(StandardCharsets.UTF_8));
+
+        GenerationQueue restored = new GenerationQueue();
+        restored.attachPersistence(file);
+        restored.setPaused(true);
+        GenerationQueue.Listener noop = new GenerationQueue.Listener() {
+            public void started(int i, int t) {}
+            public void completed(Bitmap b, int i) {}
+            public void failed(String m, int i) {}
+        };
+        assertTrue(restored.reloadFromDiskIfIdle(noop));
+        assertEquals(1, restored.pendingCount());
+        assertFalse(restored.reloadFromDiskIfIdle(noop));
+        restored.cancelPending();
+        restored.shutdown();
+    }
 }
 

@@ -701,6 +701,32 @@ public final class GenerationQueue {
         } catch (Exception ignored) {}
     }
 
+    /** Reloads a newly restored persistence file without overwriting active work. */
+    public boolean reloadFromDiskIfIdle(Listener defaultListener) {
+        if (defaultListener == null) throw new IllegalArgumentException("기본 리스너가 필요합니다");
+        File f;
+        synchronized (queueLock) {
+            if (currentWork != null || !pending.isEmpty()) return false;
+            f = persistenceFile;
+        }
+        if (f == null || !f.isFile()) return false;
+        try {
+            String raw = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+            JSONArray arr = new JSONArray(raw);
+            int restored = 0;
+            for (int i = 0; i < arr.length(); i++) {
+                Job job = Job.fromPersistenceJson(arr.getJSONObject(i));
+                if (job != null) {
+                    submit(job, defaultListener);
+                    restored++;
+                }
+            }
+            return restored > 0;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     public void shutdown() {
         stopped.set(true);
         cancelPending();

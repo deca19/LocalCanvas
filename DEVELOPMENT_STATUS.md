@@ -176,6 +176,14 @@
 - Added a real Android share-sheet action for the privacy-sanitized diagnostic report. The report is still written to the app cache first, then its text is shared through `ACTION_SEND`; no private paths or raw prompt/model files are included.
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Latest local APK SHA-256: `0E375EB10ED1A9842E8D3CBE8FF9C5F46772D30875FB4FF92B3F15D39C58011A`.
+
+## V19.0 continuation checkpoint — idle queue restore
+
+- Added `GenerationQueue.reloadFromDiskIfIdle`, allowing a just-restored backup queue to load without restarting the app when no job is running or pending.
+- Active or already queued work is never overwritten; the settings screen reports that the restored queue will apply on the next app start in that case.
+- Added a regression test for successful idle reload and rejection while pending work exists.
+- Local verification: 52 JVM tests, `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Latest local APK SHA-256: `E7EF4B565733BAF62C3A2FD4430C7397AEB5760A6B814841C83701ABF4C0B659`.
 ## Latest continuation — multi-reference IP-Adapter
 
 Implemented and locally verified a multi-reference IP-Adapter path. The Android picker can import up to 16 images, the queue stores each reference as a temporary PNG, and JNI passes named Bitmap inputs to a DGL graph that independently encodes and applies each reference. This is an actual engine graph path, not a prompt merge.

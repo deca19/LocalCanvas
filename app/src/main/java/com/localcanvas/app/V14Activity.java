@@ -1856,7 +1856,18 @@ public final class V14Activity extends Activity {
         Button restoreBtn = ui.button("최신 백업 복원");
         restoreBtn.setOnClickListener(v -> {
             boolean ok = storage.restoreLatestBackup(characters);
-            Toast.makeText(this, ok ? "캐릭터/설정 복원 완료" : "복원할 백업 파일이 없습니다.", Toast.LENGTH_SHORT).show();
+            if (ok) {
+                boolean queueReloaded = generationQueue.reloadFromDiskIfIdle(new GenerationQueue.Listener() {
+                    public void started(int index, int total) { mainHandler.post(progressPoller); }
+                    public void completed(Bitmap image, int index) {}
+                    public void failed(String message, int index) {}
+                });
+                Toast.makeText(this, queueReloaded
+                        ? "캐릭터/설정/대기열 복원 완료"
+                        : "캐릭터/설정 복원 완료 · 실행 중인 대기열은 다음 앱 시작에 적용됩니다.", Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(this, "복원할 백업 파일이 없습니다.", Toast.LENGTH_SHORT).show();
+            }
         });
         Button diagBtn = ui.button("진단 리포트 내보내기 (개인정보 제외)");
         diagBtn.setOnClickListener(v -> TaskRuntime.fileExecutor().submit(() -> {
