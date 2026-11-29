@@ -262,6 +262,12 @@
 - Older gallery PNG metadata without the new LoRA/ControlNet/IP-Adapter fields now leaves the current app settings unchanged instead of disabling active assets.
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 
+## V19.0 continuation checkpoint — expanded prompt catalog
+
+- Expanded the offline prompt catalog with safe categorized tags for character details, actions, atmosphere, rendering, camera, environment, weather, fantasy, and technology, plus Korean search mappings.
+- Added a regression test requiring at least 400 unique catalog tags and rejecting empty or duplicate entries.
+- Targeted `PromptStudioCatalogTest` passed; full APK verification follows.
+
 ## V19.0 continuation checkpoint — director preview history integration
 
 - CPU Director previews (sketch, lineart, color grade, grayscale, invert, sharpen, denoise, and connected-color background removal) now become the current editor source after completion.
