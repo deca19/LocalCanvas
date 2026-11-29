@@ -10,6 +10,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+import java.io.BufferedInputStream;
+import java.io.FileInputStream;
 
 /** Local LoRA dataset and training configuration. The native trainer is separate. */
 public final class LoraTrainingProject {
@@ -120,6 +126,66 @@ public final class LoraTrainingProject {
         } finally {
             if (temp.isFile()) temp.delete();
         }
+    }
+
+    /**
+     * Exports a self-contained dataset package for an external LoRA trainer.
+     * This copies source images and metadata only; it never claims to train or
+     * synthesize a LoRA checkpoint inside the Android app.
+     */
+    public File exportTrainingPackage(File directory) throws IOException {
+        List<String> errors = validate();
+        if (!errors.isEmpty()) throw new IOException("학습 데이터 검증 실패: " + String.join(", ", errors));
+        if (directory == null) throw new IOException("내보낼 폴더가 없습니다");
+        if (!directory.exists() && !directory.mkdirs()) throw new IOException("내보낼 폴더를 만들 수 없습니다");
+        File out = new File(directory, id + "_lora_dataset.zip");
+        File temp = new File(out.getPath() + ".part");
+        Set<String> names = new HashSet<>();
+        try (ZipOutputStream zip = new ZipOutputStream(new java.io.BufferedOutputStream(new java.io.FileOutputStream(temp)))) {
+            putText(zip, "project.json", toJson().toString(2));
+            StringBuilder manifest = new StringBuilder();
+            byte[] buffer = new byte[64 * 1024];
+            for (int i = 0; i < imagePaths.size(); i++) {
+                File source = new File(imagePaths.get(i));
+                String base = source.getName().replaceAll("[^A-Za-z0-9._-]", "_");
+                String name = "images/" + base;
+                int suffix = 1;
+                while (!names.add(name)) name = "images/" + suffix++ + "_" + base;
+                zip.putNextEntry(new ZipEntry(name));
+                try (BufferedInputStream in = new BufferedInputStream(new FileInputStream(source))) {
+                    int n;
+                    while ((n = in.read(buffer)) != -1) zip.write(buffer, 0, n);
+                }
+                zip.closeEntry();
+                JSONObject item = new JSONObject();
+                try {
+                    item.put("file_name", name.substring("images/".length()));
+                    item.put("text", i < captions.size() ? captions.get(i) : "");
+                } catch (org.json.JSONException e) {
+                    throw new IOException("학습 매니페스트 생성 실패", e);
+                }
+                manifest.append(item).append('\n');
+            }
+            putText(zip, "metadata.jsonl", manifest.toString());
+            zip.finish();
+        } catch (Exception e) {
+            temp.delete();
+            if (e instanceof IOException) throw (IOException) e;
+            throw new IOException("LoRA 학습 패키지 생성 실패", e);
+        }
+        try {
+            Files.move(temp.toPath(), out.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            if (temp.isFile()) temp.delete();
+        }
+        return out;
+    }
+
+    private static void putText(ZipOutputStream zip, String name, String text) throws IOException {
+        zip.putNextEntry(new ZipEntry(name));
+        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        zip.write(bytes);
+        zip.closeEntry();
     }
 
     public static LoraTrainingProject load(File directory) throws IOException {

@@ -1323,6 +1323,16 @@ public final class V14Activity extends Activity {
                         }
                     });
                     projectCard.addView(exportDataset);
+                    Button exportPackage = ui.button("학습 패키지 ZIP 내보내기");
+                    exportPackage.setOnClickListener(v -> TaskRuntime.fileExecutor().submit(() -> {
+                        try {
+                            File pack = project.exportTrainingPackage(new File(loras.trainingDirectory(), "exports"));
+                            runOnUiThread(() -> Toast.makeText(this, "학습 패키지 저장됨: " + pack.getName(), Toast.LENGTH_LONG).show());
+                        } catch (Exception e) {
+                            runOnUiThread(() -> Toast.makeText(this, "학습 패키지 내보내기 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                        }
+                    }));
+                    projectCard.addView(exportPackage);
                     ui.card(content, projectCard);
                 } catch (Exception ignored) {}
             }

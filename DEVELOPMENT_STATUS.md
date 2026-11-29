@@ -239,6 +239,13 @@
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Latest local APK SHA-256: `B46A3F7171F96700D9C1C320F037CF057DEF65555DCB8F7F9278A2663D442772`.
 
+## V19.0 continuation checkpoint — LoRA training package export
+
+- LoRA projects can now export a self-contained ZIP containing `project.json`, copied training images, and a relative-path `metadata.jsonl` manifest.
+- Duplicate or unsafe image names are normalized and disambiguated. The archive is written to a temporary file before atomic replacement.
+- This prepares data for an external trainer only; no Android-native LoRA optimization or checkpoint generation is claimed.
+- Targeted `LoraTrainingProjectTest` passed, including ZIP contents and duplicate-name coverage.
+
 ## V19.0 continuation checkpoint — director preview history integration
 
 - CPU Director previews (sketch, lineart, color grade, grayscale, invert, sharpen, denoise, and connected-color background removal) now become the current editor source after completion.

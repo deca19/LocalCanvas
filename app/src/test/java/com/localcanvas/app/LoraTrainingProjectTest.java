@@ -5,6 +5,7 @@ import java.io.File;
 import java.nio.file.Files;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertEquals;
+import java.util.zip.ZipFile;
 
 public class LoraTrainingProjectTest {
     @Test
@@ -50,5 +51,24 @@ public class LoraTrainingProjectTest {
         assertEquals(3, lines.length);
         assertTrue(lines[0].contains("\"file_name\":\"subject0.png\""));
         assertTrue(lines[0].contains("\"text\":\"subject, portrait 0\""));
+    }
+
+    @Test
+    public void exportsSelfContainedTrainingPackage() throws Exception {
+        File root = Files.createTempDirectory("lc-lora-package").toFile();
+        LoraTrainingProject p = new LoraTrainingProject("package", "package");
+        p.triggerWords = "subject";
+        for (int i = 0; i < 3; i++) {
+            File image = new File(root, "same name " + i + ".png");
+            Files.write(image.toPath(), new byte[]{(byte) i, 2, 3});
+            p.addImage(image, "subject " + i);
+        }
+        File zip = p.exportTrainingPackage(new File(root, "exports"));
+        assertTrue(zip.isFile());
+        try (ZipFile archive = new ZipFile(zip)) {
+            assertTrue(archive.getEntry("project.json") != null);
+            assertTrue(archive.getEntry("metadata.jsonl") != null);
+            assertEquals(3, archive.stream().filter(e -> e.getName().startsWith("images/")).count());
+        }
     }
 }
