@@ -356,6 +356,13 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Latest local APK SHA-256: `890C1000B441052CEEA9AE7F4F7F4E22ACAC59783351D420CD9A35F2DEB0A3BC`.
 
+## Latest continuation — reference role metadata
+
+- Reference image import now supports Character, Style, Outfit, Composition, and Color roles and persists the role with each copied reference file.
+- The generation screen exposes the role selector and explicitly states that the current DGL path stores role metadata but does not pretend to apply independent role-specific engine conditioning.
+- Existing multi-reference input limits and unsupported-combination guards remain unchanged.
+- Targeted `:app:testDebugUnitTest` passed after the Java integration; full APK verification follows this checkpoint.
+
 ## Latest continuation — complete webtoon project archive
 
 

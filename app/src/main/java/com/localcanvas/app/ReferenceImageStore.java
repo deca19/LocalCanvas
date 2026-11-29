@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /** Persistent, copy-on-import reference images for IP-Adapter generation. */
 public final class ReferenceImageStore {
-    public enum Role { CHARACTER, STYLE }
+    public enum Role { CHARACTER, STYLE, OUTFIT, COMPOSITION, COLOR }
     public static final class Reference {
         public final String id;
         public final Role role;

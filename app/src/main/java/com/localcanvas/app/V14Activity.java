@@ -114,6 +114,8 @@ public final class V14Activity extends Activity {
     private boolean ipAdapterEnabled;
     private File ipAdapterReferenceFile;
     private final java.util.List<File> ipAdapterReferenceFiles = new java.util.ArrayList<>();
+    private ReferenceImageStore referenceStore;
+    private ReferenceImageStore.Role selectedReferenceRole = ReferenceImageStore.Role.CHARACTER;
     private boolean generationControlNetEnabled;
     private String generationControlNetType = "none";
     private File generationControlNetReferenceFile;
@@ -240,6 +242,7 @@ public final class V14Activity extends Activity {
         ui = new UiKit(this, prefs.getBoolean("dark_theme", true));
         models = new ModelManager(this);
         loras = new LoraManager(this);
+        referenceStore = new ReferenceImageStore(this);
         prompts = new PromptStudio(this);
         characters = new CharacterStudio(this);
         projects = new ProjectManager(this);
@@ -259,6 +262,12 @@ public final class V14Activity extends Activity {
         selectedSampler = prefs.getString("sampler", "euler");
         selectedScheduler = prefs.getString("scheduler", "auto");
         ipAdapterEnabled = prefs.getBoolean("ip_adapter_enabled", false);
+        try {
+            selectedReferenceRole = ReferenceImageStore.Role.valueOf(
+                    prefs.getString("ip_adapter_reference_role", ReferenceImageStore.Role.CHARACTER.name()));
+        } catch (Exception ignored) {
+            selectedReferenceRole = ReferenceImageStore.Role.CHARACTER;
+        }
         String savedReference = prefs.getString("ip_adapter_reference", "");
         ipAdapterReferenceFile = savedReference.isEmpty() ? null : new File(savedReference);
         String savedReferences = prefs.getString("ip_adapter_references", "");
@@ -360,6 +369,14 @@ public final class V14Activity extends Activity {
 
     private boolean engineReady() {
         return NativeEngine.isNativeLibraryLoaded() && NativeEngine.nativeIsAvailable();
+    }
+
+    private static String referenceRoleLabel(ReferenceImageStore.Role role) {
+        if (role == ReferenceImageStore.Role.STYLE) return "스타일";
+        if (role == ReferenceImageStore.Role.OUTFIT) return "의상";
+        if (role == ReferenceImageStore.Role.COMPOSITION) return "구도";
+        if (role == ReferenceImageStore.Role.COLOR) return "색감";
+        return "캐릭터";
     }
 
     private void showHome() {
@@ -672,7 +689,18 @@ public final class V14Activity extends Activity {
         ipRow.addView(ipCb, ui.lp(0, ui.dp(48), 1));
         ipRow.addView(ipRefBtn, ui.lp(0, ui.dp(48), 1));
         form.addView(ipRow);
-        form.addView(ui.text("IP-Adapter는 설치된 어댑터 모델·이미지 인코더·참조 이미지가 필요합니다.", 11, ui.muted));
+        LinearLayout ipRoleRow = ui.row();
+        Button ipRoleBtn = ui.button("참조 역할: " + referenceRoleLabel(selectedReferenceRole));
+        ipRoleBtn.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("참조 이미지 역할")
+                .setItems(new String[]{"캐릭터", "스타일", "의상", "구도", "색감"}, (d, which) -> {
+                    ReferenceImageStore.Role[] roles = ReferenceImageStore.Role.values();
+                    selectedReferenceRole = roles[which];
+                    prefs.edit().putString("ip_adapter_reference_role", selectedReferenceRole.name()).apply();
+                    ipRoleBtn.setText("참조 역할: " + referenceRoleLabel(selectedReferenceRole));
+                }).show());
+        ipRoleRow.addView(ipRoleBtn, ui.lp(-1, ui.dp(44)));
+        form.addView(ipRoleRow);
+        form.addView(ui.text("역할은 참조 파일과 함께 저장됩니다. 현재 DGL 엔진은 역할별 독립 강도 적용을 아직 지원하지 않습니다.", 11, ui.muted));
 
         LinearLayout controlRow = ui.row();
         CheckBox controlCb = new CheckBox(this);
@@ -3063,8 +3091,6 @@ public final class V14Activity extends Activity {
         } else if (req == REQ_PICK_IP_ADAPTER_REFERENCE) {
             TaskRuntime.fileExecutor().submit(() -> {
                 try {
-                    File dir = new File(getFilesDir(), "references");
-                    dir.mkdirs();
                     java.util.ArrayList<Uri> uris = new java.util.ArrayList<>();
                     if (data.getClipData() != null) {
                         for (int i = 0; i < data.getClipData().getItemCount() && i < 16; i++) {
@@ -3074,14 +3100,7 @@ public final class V14Activity extends Activity {
                     if (uris.isEmpty()) throw new IllegalArgumentException("참조 이미지가 없습니다");
                     java.util.ArrayList<File> imported = new java.util.ArrayList<>();
                     for (int i = 0; i < uris.size(); i++) {
-                        File out = new File(dir, "ip_adapter_reference_" + i + ".png");
-                        try (java.io.InputStream in = getContentResolver().openInputStream(uris.get(i));
-                             java.io.OutputStream os = new java.io.FileOutputStream(out)) {
-                            if (in == null) throw new java.io.IOException("참조 이미지 스트림을 열 수 없습니다");
-                            byte[] buf = new byte[8192]; int n;
-                            while ((n = in.read(buf)) >= 0) os.write(buf, 0, n);
-                        }
-                        imported.add(out);
+                        imported.add(referenceStore.importUri(uris.get(i), selectedReferenceRole, 0.8f).file);
                     }
                     ipAdapterReferenceFiles.clear(); ipAdapterReferenceFiles.addAll(imported);
                     ipAdapterReferenceFile = imported.get(0);
