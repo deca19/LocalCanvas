@@ -71,6 +71,65 @@ final class DglIpAdapterGraph {
         return b.toString();
     }
 
+    /**
+     * Builds a DGL graph with multiple real ControlNet bindings. Each model
+     * and hint is independent and is applied to both CFG branches; no hint is
+     * merged into prompt text. The caller must provide matching arrays.
+     */
+    static String buildWithControls(File model, File[] controlModels, String[] controlTypes,
+                                    int width, int height, int steps, float cfg, long seed,
+                                    String prompt, String negative, float[] strengths,
+                                    String method, String scheduler) {
+        require(model, "model");
+        if (controlModels == null || controlTypes == null || strengths == null
+                || controlModels.length < 2 || controlModels.length > 8
+                || controlModels.length != controlTypes.length || controlModels.length != strengths.length
+                || width < 64 || height < 64 || width % 8 != 0 || height % 8 != 0
+                || steps < 1 || steps > 200 || !Float.isFinite(cfg) || cfg < 1f || cfg > 30f
+                || method == null || method.trim().isEmpty() || scheduler == null || scheduler.trim().isEmpty()) {
+            throw new IllegalArgumentException("Invalid multi-ControlNet generation settings");
+        }
+        StringBuilder b = new StringBuilder(2600 + controlModels.length * 240);
+        b.append("# version: 0.0.0\nvar {\n weights = \"").append(q(model.getAbsolutePath())).append("\"\n")
+                .append(" prompt = \"").append(q(prompt == null ? "" : prompt)).append("\"\n")
+                .append(" negative_prompt = \"").append(q(negative == null ? "" : negative)).append("\"\n")
+                .append(" width = ").append(width).append("\n height = ").append(height)
+                .append("\n steps = ").append(steps).append("\n cfg_scale = ").append(cfg)
+                .append("\n seed = ").append(seed).append("\n}\nfn main(");
+        for (int i = 0; i < controlModels.length; i++) {
+            if (i > 0) b.append(", ");
+            b.append("control_image").append(i);
+        }
+        b.append(") {\n unet = load_unet(weights)\n text = load_text_encoder(weights)\n vae = load_vae(weights)\n")
+                .append(" positive = encode_prompt(text, prompt, width = width, height = height)\n")
+                .append(" negative = encode_prompt(text, negative_prompt, width = width, height = height)\n");
+        for (int i = 0; i < controlModels.length; i++) {
+            require(controlModels[i], "ControlNet " + i);
+            String type = controlTypes[i] == null || controlTypes[i].trim().isEmpty() ? "none" : controlTypes[i].trim();
+            if (!Float.isFinite(strengths[i]) || strengths[i] < 0f || strengths[i] > 2f) {
+                throw new IllegalArgumentException("ControlNet strength is invalid");
+            }
+            b.append(" control").append(i).append(" = controlnet::load(\"")
+                    .append(q(controlModels[i].getAbsolutePath())).append("\", family = \"sd1\")\n")
+                    .append(" positive = controlnet::apply(positive, control").append(i)
+                    .append(", tensor::interpolate(control_image").append(i)
+                    .append(", size = [width, height], axes = [1, 2], mode = \"nearest\"), strength = ")
+                    .append(strengths[i]).append(", type = \"").append(q(type)).append("\")\n")
+                    .append(" negative = controlnet::apply(negative, control").append(i)
+                    .append(", tensor::interpolate(control_image").append(i)
+                    .append(", size = [width, height], axes = [1, 2], mode = \"nearest\"), strength = ")
+                    .append(strengths[i]).append(", type = \"").append(q(type)).append("\")\n");
+        }
+        b.append(" pos = predictor(unet, positive, prediction = \"eps\")\n neg = predictor(unet, negative, prediction = \"eps\")\n")
+                .append(" base = tensor::zeros(latent_shape(vae, width = width, height = height))\n")
+                .append(" guided = cfg(pos, neg, scale = cfg_scale)\n")
+                .append(" sigmas = make_sigmas(guided, latent = base, scheduler = \"").append(q(scheduler)).append("\", steps = steps)\n")
+                .append(" rng = make_rng(\"cuda\", seed = seed)\n start = add_noise(guided, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])\n")
+                .append(" latent = sample(start, sigmas, predict = guided, method = \"").append(q(method)).append("\", rng = rng)\n")
+                .append(" image = vae_decode(vae, unet_to_vae_latents(vae, latent))\n return { image = image }\n}\n");
+        return b.toString();
+    }
+
     static String build(File model, File encoder, File adapter, String prompt, String negative,
                         int width, int height, int steps, float cfg, long seed, float strength,
                         String method, String scheduler) {
