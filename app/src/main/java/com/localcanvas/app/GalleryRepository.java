@@ -29,6 +29,7 @@ import java.util.Map;
  * PNG metadata inspection, favorites/tags, and MediaStore export.
  */
 public final class GalleryRepository {
+    private static final long DISK_THUMBNAIL_LIMIT_BYTES = 32L * 1024L * 1024L;
     public enum SortOrder { RECENT, OLDEST, NAME, FAVORITES }
     public interface ThumbnailCallback {
         void onLoaded(File file, Bitmap thumb);
@@ -181,8 +182,24 @@ public final class GalleryRepository {
                 }
                 temp.delete();
             }
+            pruneDiskThumbnailCache(DISK_THUMBNAIL_LIMIT_BYTES);
         } catch (Exception ignored) {
             temp.delete();
+        }
+    }
+
+    /** Removes oldest derived thumbnails until the cache is within its storage budget. */
+    private void pruneDiskThumbnailCache(long maxBytes) {
+        File[] files = thumbnailDir.listFiles((dir, name) -> name.endsWith(".png"));
+        if (files == null) return;
+        long total = 0L;
+        for (File file : files) total += Math.max(0L, file.length());
+        if (total <= maxBytes) return;
+        java.util.Arrays.sort(files, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
+        for (File file : files) {
+            if (total <= maxBytes) break;
+            long length = Math.max(0L, file.length());
+            if (file.delete()) total -= length;
         }
     }
 

@@ -210,6 +210,11 @@
 - Local verification: `:app:testDebugUnitTest --tests com.localcanvas.app.StorageAndStudioTest --no-daemon --max-workers=1` — PASS.
 - This change does not claim physical-device performance or thermal behavior.
 
+## V19.0 continuation checkpoint — thumbnail cache storage budget
+
+- The gallery disk thumbnail cache now has a 32 MiB derived-data budget and removes the oldest thumbnails when the limit is exceeded.
+- Only cache PNGs are removed; gallery originals, folders, favorites, tags, and PNG metadata are never touched.
+
 ## V19.0 continuation checkpoint — director preview history integration
 
 - CPU Director previews (sketch, lineart, color grade, grayscale, invert, sharpen, denoise, and connected-color background removal) now become the current editor source after completion.
