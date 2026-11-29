@@ -74,4 +74,27 @@ public class GenerationQueueTest {
         assertEquals(original.hiresEnabled, restored.hiresEnabled);
         assertEquals(original.hiresDenoise, restored.hiresDenoise, 0.0001f);
     }
+
+    @Test
+    public void failedJobCanBeRetriedFromHistory() throws Exception {
+        GenerationQueue q = new GenerationQueue();
+        GenerationQueue.Job job = new GenerationQueue.Job(new File("/missing/retry.model"), "retry", "", 64, 64, 1, 1, 7, 1, "euler", "auto");
+        CountDownLatch first = new CountDownLatch(1);
+        GenerationQueue.Listener listener = new GenerationQueue.Listener() {
+            public void started(int i, int t) {}
+            public void completed(Bitmap b, int i) { first.countDown(); }
+            public void failed(String m, int i) { first.countDown(); }
+        };
+        q.submit(job, listener);
+        assertTrue(first.await(3, TimeUnit.SECONDS));
+        CountDownLatch second = new CountDownLatch(1);
+        assertTrue(q.retryJob(job.id, new GenerationQueue.Listener() {
+            public void started(int i, int t) {}
+            public void completed(Bitmap b, int i) { second.countDown(); }
+            public void failed(String m, int i) { second.countDown(); }
+        }));
+        assertTrue(second.await(3, TimeUnit.SECONDS));
+        q.shutdown();
+    }
 }
+

@@ -1504,7 +1504,22 @@ public final class V14Activity extends Activity {
             ui.card(content, row);
         }
         for (GenerationQueue.HistoryEntry h : generationQueue.historySnapshot()) {
-            ui.card(content, ui.text("[" + h.state + "] " + h.job.prompt + (h.error != null ? "\n" + h.error : ""), 12, ui.muted));
+            LinearLayout historyRow = ui.row();
+            historyRow.addView(ui.text("[" + h.state + "] " + h.job.prompt + (h.error != null ? "\n" + h.error : ""), 12, ui.muted), ui.lp(0, -2, 1));
+            if (h.state == GenerationQueue.State.FAILED || h.state == GenerationQueue.State.CANCELLED) {
+                Button retry = ui.button("재시도");
+                retry.setOnClickListener(v -> {
+                    boolean queued = generationQueue.retryJob(h.job.id, new GenerationQueue.Listener() {
+                        public void started(int index, int total) { mainHandler.post(progressPoller); }
+                        public void completed(Bitmap image, int index) {}
+                        public void failed(String message, int index) {}
+                    });
+                    Toast.makeText(this, queued ? "재시도 작업을 대기열에 추가했습니다." : "재시도할 수 없습니다.", Toast.LENGTH_SHORT).show();
+                    showQueueScreen();
+                });
+                historyRow.addView(retry, ui.lp(ui.dp(66), ui.dp(40)));
+            }
+            ui.card(content, historyRow);
         }
     }
 

@@ -533,6 +533,28 @@ public final class GenerationQueue {
         synchronized (queueLock) { return new ArrayList<>(history); }
     }
 
+    /** Re-submits the most recent failed/cancelled configuration with a fresh listener. */
+    public boolean retryJob(String jobId, Listener listener) {
+        if (jobId == null || listener == null) return false;
+        Job retry = null;
+        synchronized (queueLock) {
+            for (HistoryEntry entry : history) {
+                if (jobId.equals(entry.job.id)
+                        && (entry.state == State.FAILED || entry.state == State.CANCELLED)) {
+                    retry = entry.job;
+                    break;
+                }
+            }
+        }
+        if (retry == null) return false;
+        try {
+            submit(retry, listener);
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     public List<Job> pendingSnapshot() {
         synchronized (queueLock) {
             List<Job> out = new ArrayList<>();
@@ -686,3 +708,4 @@ public final class GenerationQueue {
     private static void safeCompleted(Listener l, Bitmap b, int i) { try { l.completed(b, i); } catch (Throwable ignored) {} }
     private static void safeFailed(Listener l, String m, int i) { try { l.failed(m, i); } catch (Throwable ignored) {} }
 }
+
