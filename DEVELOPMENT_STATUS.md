@@ -209,6 +209,12 @@
 - Added a regression test covering source and dimension changes in thumbnail keys.
 - Local verification: `:app:testDebugUnitTest --tests com.localcanvas.app.StorageAndStudioTest --no-daemon --max-workers=1` — PASS.
 - This change does not claim physical-device performance or thermal behavior.
+
+## V19.0 continuation checkpoint — director preview history integration
+
+- CPU Director previews (sketch, lineart, color grade, grayscale, invert, sharpen, denoise, and connected-color background removal) now become the current editor source after completion.
+- The result is pushed into the existing image Undo/Redo history, while the exported PNG remains a separate gallery item with `ai=false` metadata.
+- This keeps CPU filters distinct from AI generation and makes the editor history behavior consistent across transforms and previews.
 ## Latest continuation — multi-reference IP-Adapter
 
 Implemented and locally verified a multi-reference IP-Adapter path. The Android picker can import up to 16 images, the queue stores each reference as a temporary PNG, and JNI passes named Bitmap inputs to a DGL graph that independently encodes and applies each reference. This is an actual engine graph path, not a prompt merge.
