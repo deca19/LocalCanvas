@@ -2,7 +2,6 @@ package com.localcanvas.app;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import org.json.JSONArray;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -13,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import org.json.JSONArray;
 
 /**
  * Offline Prompt Studio: categorized tag DB, Korean->English tag translation,
@@ -47,6 +47,10 @@ public final class PromptStudio {
         CATEGORIES.put("카메라", new String[]{"eye level", "low angle", "high angle", "bird's-eye view", "side view", "back view", "three-quarter view", "symmetrical composition", "rule of thirds", "panorama", "macro", "foreground", "background", "bokeh"});
         CATEGORIES.put("소품", new String[]{"book", "umbrella", "backpack", "camera", "headphones", "notebook", "flower bouquet", "lantern", "teacup", "bicycle", "scarf", "glasses", "hat", "clock", "robot", "telescope"});
         CATEGORIES.put("재질", new String[]{"wood", "glass", "metal", "ceramic", "paper texture", "fabric", "stone", "brushed metal", "matte finish", "glossy finish", "soft texture", "grainy texture"});
+        CATEGORIES.put("상호작용", new String[]{"holding hands", "hugging", "looking at each other", "facing each other", "sitting together", "back to back", "hand on shoulder", "sharing an umbrella", "talking", "dancing", "fighting", "high five", "carrying", "protecting", "reaching toward viewer"});
+        CATEGORIES.put("구도", new String[]{"two shot", "group shot", "dynamic angle", "isometric", "centered composition", "off-center composition", "negative space", "leading lines", "depth layering", "full scene", "wide composition", "vertical composition", "thumbnail composition"});
+        CATEGORIES.put("효과", new String[]{"motion blur", "sparkles", "glow", "lens flare", "light particles", "dust particles", "wind effect", "rain drops", "speed lines", "bloom", "chromatic aberration", "film grain", "dramatic shadows"});
+        CATEGORIES.put("안전 네거티브", new String[]{"low quality", "worst quality", "blurry", "out of focus", "bad anatomy", "bad hands", "extra fingers", "missing fingers", "duplicate", "cropped", "watermark", "signature", "text", "jpeg artifacts"});
         KO_TO_EN.put("소녀", "1girl");
         KO_TO_EN.put("소년", "1boy");
         KO_TO_EN.put("단독", "solo");
@@ -84,6 +88,10 @@ public final class PromptStudio {
     public List<String> suggestions(String prefix) {
         List<String> out = new ArrayList<>();
         String q = prefix == null ? "" : prefix.trim().toLowerCase(Locale.US);
+        // User choices are intentionally ranked first, but all suggestions remain
+        // deterministic so the cursor autocomplete does not jump while typing.
+        for (String t : favorites()) addMatch(out, t, q);
+        for (String t : customTags()) addMatch(out, t, q);
         for (Map.Entry<String, String> ko : KO_TO_EN.entrySet()) {
             if (q.isEmpty() || ko.getKey().contains(q) || ko.getValue().contains(q)) {
                 if (!out.contains(ko.getValue())) out.add(ko.getValue());
@@ -95,6 +103,57 @@ public final class PromptStudio {
             }
         }
         return out;
+    }
+
+    private static void addMatch(List<String> out, String value, String query) {
+        if (value == null || value.trim().isEmpty()) return;
+        String normalized = value.trim();
+        if (query.isEmpty() || normalized.toLowerCase(Locale.US).contains(query)) {
+            if (!out.contains(normalized)) out.add(normalized);
+        }
+    }
+
+    /** Stores a user tag without pretending it is part of the shipped catalog. */
+    public void addCustomTag(String tag) {
+        String t = tag == null ? "" : tag.trim();
+        if (t.isEmpty() || t.length() > 96) return;
+        JSONArray next = new JSONArray();
+        for (String v : customTags()) if (!v.equalsIgnoreCase(t)) next.put(v);
+        next.put(t);
+        prefs.edit().putString("custom_tags", next.toString()).apply();
+    }
+
+    public List<String> customTags() { return readTagArray("custom_tags"); }
+
+    /** Toggles a tag in the persisted favorite list and returns its new state. */
+    public boolean toggleFavorite(String tag) {
+        String t = tag == null ? "" : tag.trim();
+        if (t.isEmpty()) return false;
+        List<String> next = new ArrayList<>(favorites());
+        int found = -1;
+        for (int i = 0; i < next.size(); i++) if (next.get(i).equalsIgnoreCase(t)) { found = i; break; }
+        if (found >= 0) next.remove(found); else next.add(t);
+        JSONArray arr = new JSONArray();
+        for (String v : next) arr.put(v);
+        prefs.edit().putString("favorite_tags", arr.toString()).apply();
+        return found < 0;
+    }
+
+    public boolean isFavorite(String tag) {
+        if (tag == null) return false;
+        for (String v : favorites()) if (v.equalsIgnoreCase(tag.trim())) return true;
+        return false;
+    }
+
+    public List<String> favorites() { return readTagArray("favorite_tags"); }
+
+    private List<String> readTagArray(String key) {
+        List<String> result = new ArrayList<>();
+        try {
+            JSONArray arr = new JSONArray(prefs.getString(key, "[]"));
+            for (int i = 0; i < arr.length(); i++) addMatch(result, arr.optString(i), "");
+        } catch (Exception ignored) {}
+        return result;
     }
 
     public String translateKoreanInput(String input) {
