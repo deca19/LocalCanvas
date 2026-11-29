@@ -311,3 +311,11 @@ Latest final-head CI: [Actions 46254353135](https://github.com/deca19/LocalCanva
 Latest multi-ControlNet source CI: [Actions 46256378458](https://github.com/deca19/LocalCanvas/actions/runs/46256378458) — success. APK SHA-256: `a441193c6cbf536c871bbd7f84e7413e0ee0d025d16a1da6ed0aa2af212f29e1`.
 
 Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanvas/actions/runs/46273290480) — success. APK artifact `15315566348`; APK SHA-256: `1816d889b6dc74c340976048ffae1051dbd371bc944b592893459d7653cba03d`.
+
+## Latest continuation — multi-ControlNet gallery restoration
+
+- Generated PNG metadata now preserves the complete multi-ControlNet binding: model paths, preprocessed input paths, per-input type, and per-input strength.
+- Gallery setting restoration validates that every saved control image still exists before enabling the multi-input state; missing files leave the multi-input state disabled instead of creating a broken job.
+- Multi-ControlNet generation now carries persisted strengths, using `0.8` for legacy settings instead of passing zero-strength values.
+- Existing single-ControlNet metadata remains backward compatible.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.

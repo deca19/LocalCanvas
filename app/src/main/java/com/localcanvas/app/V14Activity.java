@@ -119,6 +119,7 @@ public final class V14Activity extends Activity {
     private float generationControlNetStrength = 0.8f;
     private final java.util.List<File> generationMultiControlReferences = new java.util.ArrayList<>();
     private final java.util.List<String> generationMultiControlTypes = new java.util.ArrayList<>();
+    private final java.util.List<Float> generationMultiControlStrengths = new java.util.ArrayList<>();
     private String activeCharacterLoraId = "";
 
     // Webtoon scene generation target
@@ -282,6 +283,13 @@ public final class V14Activity extends Activity {
         if (!multiTypes.isEmpty()) {
             for (String type : multiTypes.split(",")) {
                 if (!type.trim().isEmpty()) generationMultiControlTypes.add(type.trim().toLowerCase(Locale.US));
+            }
+        }
+        String multiStrengths = prefs.getString("generation_controlnet_multi_strengths", "");
+        if (!multiStrengths.isEmpty()) {
+            for (String value : multiStrengths.split(",")) {
+                try { generationMultiControlStrengths.add(Math.max(0f, Math.min(2f, Float.parseFloat(value)))); }
+                catch (NumberFormatException ignored) { generationMultiControlStrengths.add(0.8f); }
             }
         }
 
@@ -809,9 +817,13 @@ public final class V14Activity extends Activity {
             }
             File[] sources = generationMultiControlReferences.toArray(new File[0]);
             String[] types = generationMultiControlTypes.toArray(new String[0]);
+            float[] strengths = new float[types.length];
+            for (int i = 0; i < strengths.length; i++) {
+                strengths[i] = generationMultiControlStrengths.size() == strengths.length
+                        ? Math.max(0f, Math.min(2f, generationMultiControlStrengths.get(i))) : 0.8f;
+            }
             enqueueGeneration(null, null, null, "none", 0.75f, 0.8f,
-                    new MultiControlRequest(sources, null, types,
-                            new float[types.length]));
+                    new MultiControlRequest(sources, null, types, strengths));
             return;
         }
         if (!generationControlNetEnabled || "none".equalsIgnoreCase(generationControlNetType)) {
@@ -858,6 +870,7 @@ public final class V14Activity extends Activity {
                         return;
                     }
                     generationMultiControlTypes.clear();
+            generationMultiControlStrengths.clear();
                     for (String value : raw) {
                         String type = value.trim().toLowerCase(Locale.US);
                         if ("none".equals(type) || !isGenerationControlType(type)) {
@@ -866,6 +879,7 @@ public final class V14Activity extends Activity {
                             return;
                         }
                         generationMultiControlTypes.add(type);
+                        generationMultiControlStrengths.add(0.8f);
                     }
                     persistMultiControlReferences();
                     showGenerate();
@@ -884,8 +898,25 @@ public final class V14Activity extends Activity {
             if (paths.length() > 0) paths.append('|');
             paths.append(f.getAbsolutePath());
         }
+        StringBuilder strengths = new StringBuilder();
+        for (int i = 0; i < generationMultiControlReferences.size(); i++) {
+            if (strengths.length() > 0) strengths.append(',');
+            float value = generationMultiControlStrengths.size() == generationMultiControlReferences.size()
+                    ? generationMultiControlStrengths.get(i) : 0.8f;
+            strengths.append(String.format(Locale.US, "%.3f", Math.max(0f, Math.min(2f, value))));
+        }
         prefs.edit().putString("generation_controlnet_multi_references", paths.toString())
-                .putString("generation_controlnet_multi_types", String.join(",", generationMultiControlTypes)).apply();
+                .putString("generation_controlnet_multi_types", String.join(",", generationMultiControlTypes))
+                .putString("generation_controlnet_multi_strengths", strengths.toString()).apply();
+    }
+
+    private static String joinFloatValues(java.util.List<Float> values) {
+        StringBuilder out = new StringBuilder();
+        if (values != null) for (Float value : values) {
+            if (out.length() > 0) out.append(',');
+            out.append(String.format(Locale.US, "%.3f", value == null ? 0.8f : value));
+        }
+        return out.toString();
     }
 
     private void showEditScreen() {
@@ -2044,6 +2075,49 @@ public final class V14Activity extends Activity {
             generationControlNetEnabled = !"none".equalsIgnoreCase(generationControlNetType)
                     && generationControlNetReferenceFile != null && generationControlNetReferenceFile.isFile();
         }
+        if (o.has("controlnet_models") && o.has("controlnet_images")) {
+            org.json.JSONArray savedModels = o.optJSONArray("controlnet_models");
+            org.json.JSONArray savedImages = o.optJSONArray("controlnet_images");
+            org.json.JSONArray savedTypes = o.optJSONArray("controlnet_types");
+            org.json.JSONArray savedStrengths = o.optJSONArray("controlnet_strengths");
+            generationMultiControlReferences.clear();
+            generationMultiControlTypes.clear();
+            generationMultiControlStrengths.clear();
+            StringBuilder modelPaths = new StringBuilder();
+            StringBuilder imagePaths = new StringBuilder();
+            boolean usable = savedModels != null && savedImages != null
+                    && savedModels.length() == savedImages.length() && savedModels.length() > 1;
+            if (usable) {
+                for (int i = 0; i < savedModels.length(); i++) {
+                    String imagePath = savedImages.optString(i, "");
+                    File image = imagePath.isEmpty() ? null : new File(imagePath);
+                    if (image == null || !image.isFile()) { usable = false; break; }
+                    generationMultiControlReferences.add(image);
+                    String type = savedTypes != null && i < savedTypes.length()
+                            ? savedTypes.optString(i, "canny") : "canny";
+                    generationMultiControlTypes.add(type.isEmpty() ? "canny" : type.toLowerCase(Locale.US));
+                    float strength = savedStrengths != null && i < savedStrengths.length()
+                            ? (float) savedStrengths.optDouble(i, 0.8) : 0.8f;
+                    generationMultiControlStrengths.add(Math.max(0f, Math.min(2f, strength)));
+                    if (i > 0) { modelPaths.append('|'); imagePaths.append('|'); }
+                    modelPaths.append(savedModels.optString(i, ""));
+                    imagePaths.append(imagePath);
+                }
+            }
+            if (usable) {
+                generationControlNetEnabled = false;
+                prefs.edit()
+                        .putString("generation_controlnet_multi_models", modelPaths.toString())
+                        .putString("generation_controlnet_multi_references", imagePaths.toString())
+                        .putString("generation_controlnet_multi_types", String.join(",", generationMultiControlTypes))
+                        .putString("generation_controlnet_multi_strengths", joinFloatValues(generationMultiControlStrengths))
+                        .apply();
+            } else {
+                generationMultiControlReferences.clear();
+                generationMultiControlTypes.clear();
+                generationMultiControlStrengths.clear();
+            }
+        }
         if (o.has("ip_adapter")) {
             ipAdapterEnabled = o.optBoolean("ip_adapter", false)
                     && ipAdapterReferenceFile != null && ipAdapterReferenceFile.isFile();
@@ -2450,6 +2524,29 @@ public final class V14Activity extends Activity {
             meta.put("hires", job.hiresEnabled);
             meta.put("control_type", job.controlType == null ? "none" : job.controlType);
             meta.put("control_strength", job.controlStrength);
+            if (job.controlNetFiles != null && job.controlNetFiles.length > 1) {
+                org.json.JSONArray controlModels = new org.json.JSONArray();
+                org.json.JSONArray controlImages = new org.json.JSONArray();
+                org.json.JSONArray controlTypes = new org.json.JSONArray();
+                org.json.JSONArray controlStrengths = new org.json.JSONArray();
+                for (int i = 0; i < job.controlNetFiles.length; i++) {
+                    File model = job.controlNetFiles[i];
+                    File image = job.controlImageFiles != null && i < job.controlImageFiles.length
+                            ? job.controlImageFiles[i] : null;
+                    String type = job.controlTypes != null && i < job.controlTypes.length
+                            ? job.controlTypes[i] : "canny";
+                    float strength = job.controlStrengths != null && i < job.controlStrengths.length
+                            ? job.controlStrengths[i] : 0.8f;
+                    controlModels.put(model == null ? "" : model.getAbsolutePath());
+                    controlImages.put(image == null ? "" : image.getAbsolutePath());
+                    controlTypes.put(type == null ? "canny" : type);
+                    controlStrengths.put(Math.max(0f, Math.min(2f, strength)));
+                }
+                meta.put("controlnet_models", controlModels);
+                meta.put("controlnet_images", controlImages);
+                meta.put("controlnet_types", controlTypes);
+                meta.put("controlnet_strengths", controlStrengths);
+            }
             meta.put("ip_adapter", job.ipAdapter != null);
             meta.put("ip_adapter_strength", job.ipAdapterStrength);
             org.json.JSONArray loraFiles = new org.json.JSONArray();
