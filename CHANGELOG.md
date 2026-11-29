@@ -62,3 +62,9 @@
 - Prerelease artifacts: `v19.0-local-20261130`; CI runner remained stuck and was cancelled, so no CI success or CI APK is claimed for this checkpoint.
 - Physical-device Vulkan, CPU fallback runtime, Adreno, thermal, battery, and real-model inference validation remain excluded or unavailable.
 
+## 2026-11-30 — prompt preset management
+
+- Added explicit preset deletion with a confirmation dialog; deleting a preset does not remove prompt history or the tag catalog.
+- Local verification after the change passed Java compilation, 63 unit tests, Lint, ARM64 CMake/native packaging, and APK assembly.
+- New local APK SHA-256: `766E01E2848796BB99AE904251CCAE210C622C35563520E824AFB8B834958812`.
+

@@ -244,6 +244,15 @@ public final class PromptStudio {
         prefs.edit().putString("p." + name.trim(), prompt).putString("n." + name.trim(), negative).apply();
     }
 
+    /** Removes one user preset without touching history or the tag catalog. */
+    public boolean delete(String name) {
+        if (name == null || name.trim().isEmpty()) return false;
+        String key = name.trim();
+        if (!prefs.contains("p." + key) && !prefs.contains("n." + key)) return false;
+        prefs.edit().remove("p." + key).remove("n." + key).apply();
+        return true;
+    }
+
     public String prompt(String name) { return prefs.getString("p." + name, ""); }
     public String negative(String name) { return prefs.getString("n." + name, ""); }
 
@@ -303,3 +312,4 @@ public final class PromptStudio {
         return count;
     }
 }
+
