@@ -1726,6 +1726,20 @@ public final class V14Activity extends Activity {
             box.addView(caption);
         }
         if (fields.isEmpty()) box.addView(ui.text("먼저 학습 이미지를 추가하세요.", 13, ui.muted));
+        Button sidecar = ui.button("같은 이름의 .txt 캡션 불러오기");
+        sidecar.setContentDescription("이미지 옆 텍스트 캡션 불러오기");
+        sidecar.setOnClickListener(v -> {
+            try {
+                int imported = project.importSidecarCaptions(false);
+                for (int i = 0; i < fields.size(); i++) {
+                    fields.get(i).setText(i < project.captions.size() ? project.captions.get(i) : "");
+                }
+                Toast.makeText(this, imported + "개 캡션을 불러왔습니다. 기존 수동 캡션은 유지했습니다.", Toast.LENGTH_LONG).show();
+            } catch (Exception e) {
+                Toast.makeText(this, "sidecar 캡션 불러오기 실패: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
+        box.addView(sidecar);
         new AlertDialog.Builder(this).setTitle("LoRA 캡션 편집").setView(box)
                 .setPositiveButton("저장", (d, w) -> {
                     try {
