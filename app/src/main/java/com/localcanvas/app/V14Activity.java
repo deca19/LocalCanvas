@@ -1711,6 +1711,16 @@ public final class V14Activity extends Activity {
         }));
         top.addView(addScene, ui.lp(0, ui.dp(44), 1));
         top.addView(exportBtn, ui.lp(0, ui.dp(44), 1));
+        Button backupBtn = ui.button("프로젝트 ZIP 백업");
+        backupBtn.setOnClickListener(v -> TaskRuntime.fileExecutor().submit(() -> {
+            try {
+                File out = projects.exportProjectArchive(proj, new File(getFilesDir(), "project_exports"));
+                runOnUiThread(() -> Toast.makeText(this, "프로젝트 백업 완료: " + out.getName(), Toast.LENGTH_LONG).show());
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, "프로젝트 백업 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }));
+        top.addView(backupBtn, ui.lp(0, ui.dp(44), 1));
         Button splitExportBtn = ui.button("분할 PNG");
         splitExportBtn.setOnClickListener(v -> exportWebtoonSegmentsWithDialog(proj, false));
         top.addView(splitExportBtn, ui.lp(0, ui.dp(44), 1));

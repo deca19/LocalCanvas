@@ -347,3 +347,11 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - The output enters the existing editor Undo/Redo history and gallery, with `palette=...;ai=false` metadata so it is not confused with AI style transfer.
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Local APK SHA-256: `7E4F7347A2BFE67AE68E42CF10B98361AB651FBB2D50A8FF9DCE7C92D2EBF875`.
+
+## Latest continuation — complete webtoon project archive
+
+- Added a project-level ZIP backup action in the webtoon editor.
+- The archive contains the storyboard JSON plus all project-local scene images and attachments; it is written to a `.part` file and atomically renamed after completion.
+- Export paths are restricted to the app's project root and the dedicated project export directory; existing project data is never moved or deleted.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Local APK SHA-256: `6E0363D8BA13ACF682785776B71C52A366D5AB91556A010C4AAB2DD8896E4835`.

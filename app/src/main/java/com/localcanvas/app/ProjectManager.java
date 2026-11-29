@@ -10,7 +10,9 @@ import android.graphics.RectF;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.BufferedOutputStream;
+import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -21,6 +23,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CancellationException;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 /**
  * Manages Webtoon / Storyboard projects: per-scene prompts, characters, models,
@@ -140,6 +144,54 @@ public final class ProjectManager {
     }
 
     public File root() { return root; }
+
+    /** Exports a complete project directory, including scene images, as a ZIP. */
+    public File exportProjectArchive(File project, File outputDirectory) throws IOException {
+        if (project == null || !project.isDirectory()) throw new IOException("프로젝트 폴더가 없습니다");
+        String rootPath = root.getCanonicalPath() + File.separator;
+        String projectPath = project.getCanonicalPath();
+        if (!projectPath.startsWith(rootPath)) throw new IOException("허용되지 않은 프로젝트 경로입니다");
+        if (outputDirectory == null) throw new IOException("백업 폴더가 없습니다");
+        if (!outputDirectory.exists() && !outputDirectory.mkdirs()) throw new IOException("백업 폴더를 만들 수 없습니다");
+        String safeName = project.getName().replaceAll("[^A-Za-z0-9._-]", "_");
+        File out = new File(outputDirectory, safeName + "_" + System.currentTimeMillis() + ".zip");
+        File temp = new File(out.getPath() + ".part");
+        try (ZipOutputStream zip = new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(temp)))) {
+            zipDirectory(project, project, zip);
+        } catch (IOException e) {
+            if (temp.isFile()) temp.delete();
+            throw e;
+        }
+        try {
+            Files.move(temp.toPath(), out.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+            Files.move(temp.toPath(), out.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            if (temp.isFile()) temp.delete();
+        }
+        return out;
+    }
+
+    private static void zipDirectory(File current, File base, ZipOutputStream zip) throws IOException {
+        File[] children = current.listFiles();
+        if (children == null) throw new IOException("프로젝트 파일을 읽을 수 없습니다: " + current.getName());
+        for (File child : children) {
+            String entryName = base.toPath().relativize(child.toPath()).toString().replace(File.separatorChar, '/');
+            if (child.isDirectory()) {
+                zipDirectory(child, base, zip);
+            } else if (child.isFile()) {
+                zip.putNextEntry(new ZipEntry(entryName));
+                try (BufferedInputStream in = new BufferedInputStream(new FileInputStream(child))) {
+                    byte[] buffer = new byte[64 * 1024];
+                    int read;
+                    while ((read = in.read(buffer)) != -1) zip.write(buffer, 0, read);
+                } finally {
+                    zip.closeEntry();
+                }
+            }
+        }
+    }
 
     public List<Scene> loadScenes(File project) {
         List<Scene> out = new ArrayList<>();
@@ -430,4 +482,3 @@ public final class ProjectManager {
         }
     }
 }
-
