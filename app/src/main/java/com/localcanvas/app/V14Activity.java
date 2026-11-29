@@ -1626,6 +1626,10 @@ public final class V14Activity extends Activity {
     }
 
     private void showCharacterEditor() {
+        showCharacterEditor(null);
+    }
+
+    private void showCharacterEditor(String editName) {
         screen("studio", "캐릭터 스튜디오");
         LinearLayout form = ui.col();
         String[] labels = {"이름", "설명", "헤어스타일", "머리카락 색상", "눈 색상", "의상", "표정", "자세", "배경",
@@ -1635,7 +1639,15 @@ public final class V14Activity extends Activity {
             fields[i] = ui.input(labels[i], "");
             ui.field(form, labels[i], fields[i]);
         }
-        Button save = ui.accentButton("캐릭터 저장");
+        CharacterStudio.CharacterProfile editing = editName == null ? null : characters.get(editName);
+        if (editing != null) {
+            String[] values = {editing.name, editing.description, editing.hair, editing.hairColor,
+                    editing.eyeColor, editing.clothing, editing.expression, editing.pose, editing.background,
+                    editing.action, editing.actionTarget, String.valueOf(editing.regionX), String.valueOf(editing.regionY),
+                    String.valueOf(editing.regionW), String.valueOf(editing.regionH)};
+            for (int i = 0; i < fields.length; i++) fields[i].setText(values[i]);
+        }
+        Button save = ui.accentButton(editing == null ? "캐릭터 저장" : "캐릭터 수정 저장");
         save.setOnClickListener(v -> {
             String name = fields[0].getText().toString().trim();
             if (name.isEmpty()) { Toast.makeText(this, "이름을 입력하세요.", Toast.LENGTH_SHORT).show(); return; }
@@ -1658,10 +1670,13 @@ public final class V14Activity extends Activity {
             LinearLayout card = ui.col();
             card.addView(ui.text(cp.name + "\n" + cp.prompt(), 13, ui.text));
             LinearLayout row = ui.row();
+            Button edit = ui.button("편집");
+            edit.setOnClickListener(v -> showCharacterEditor(name));
             Button dup = ui.button("복제");
             dup.setOnClickListener(v -> { characters.duplicate(name, name + "_copy"); showCharacterEditor(); });
             Button del = ui.button("삭제");
             del.setOnClickListener(v -> { characters.delete(name); showCharacterEditor(); });
+            row.addView(edit, ui.lp(0, ui.dp(40), 1));
             row.addView(dup, ui.lp(0, ui.dp(40), 1));
             row.addView(del, ui.lp(0, ui.dp(40), 1));
             card.addView(row);
@@ -3418,4 +3433,3 @@ public final class V14Activity extends Activity {
         }
     }
 }
-
