@@ -133,6 +133,77 @@ public final class GenerationQueue {
             this.ipAdapterStrength = ipAdapterStrength;
             this.createdAt = createdAt;
         }
+
+        /** Serializes the complete restart-safe job configuration. Temporary image files are
+         * included only when they still exist; restore will reject a missing input later. */
+        JSONObject toPersistenceJson() throws org.json.JSONException {
+            JSONObject o = new JSONObject();
+            o.put("id", id).put("model", path(model)).put("vae", path(vae))
+                    .put("controlNet", path(controlNet)).put("ipAdapter", path(ipAdapter))
+                    .put("imageEncoder", path(imageEncoder)).put("prompt", prompt)
+                    .put("negative", negative).put("width", width).put("height", height)
+                    .put("steps", steps).put("cfg", cfg).put("seed", seed)
+                    .put("batchCount", batchCount).put("clipSkip", clipSkip).put("threads", threads)
+                    .put("sampler", sampler).put("scheduler", scheduler)
+                    .put("useVulkan", useVulkan).put("cpuFallback", cpuFallback)
+                    .put("flashAttn", flashAttn).put("enableMmap", enableMmap)
+                    .put("vaeTiling", vaeTiling).put("hiresEnabled", hiresEnabled)
+                    .put("hiresScale", hiresScale).put("hiresSteps", hiresSteps)
+                    .put("hiresDenoise", hiresDenoise).put("hiresUpscaler", hiresUpscaler)
+                    .put("initImage", path(initImageFile)).put("maskImage", path(maskImageFile))
+                    .put("strength", strength).put("controlImage", path(controlImageFile))
+                    .put("controlType", controlType).put("controlStrength", controlStrength)
+                    .put("ipAdapterImage", path(ipAdapterImageFile))
+                    .put("ipAdapterStrength", ipAdapterStrength).put("createdAt", createdAt);
+            o.put("loraPaths", strings(loraPaths));
+            o.put("loraWeights", floats(loraWeights));
+            o.put("ipAdapterImages", files(ipAdapterImageFiles));
+            o.put("controlNetFiles", files(controlNetFiles));
+            o.put("controlImageFiles", files(controlImageFiles));
+            o.put("controlTypes", strings(controlTypes));
+            o.put("controlStrengths", floats(controlStrengths));
+            return o;
+        }
+
+        static Job fromPersistenceJson(JSONObject o) {
+            String modelPath = o.optString("model", "");
+            if (modelPath.isEmpty()) return null;
+            String[] lp = readStrings(o.optJSONArray("loraPaths"));
+            float[] lw = readFloats(o.optJSONArray("loraWeights"));
+            Job job = new Job(o.optString("id", null), file(modelPath), file(o.optString("vae", "")),
+                    file(o.optString("controlNet", "")), file(o.optString("ipAdapter", "")),
+                    file(o.optString("imageEncoder", "")), lp, lw,
+                    o.optString("prompt", ""), o.optString("negative", ""),
+                    o.optInt("width", 512), o.optInt("height", 512), o.optInt("steps", 20),
+                    (float) o.optDouble("cfg", 7.0), o.optLong("seed", -1),
+                    o.optInt("batchCount", 1), o.optInt("clipSkip", 1), o.optInt("threads", 4),
+                    o.optString("sampler", "euler"), o.optString("scheduler", "auto"),
+                    o.optBoolean("useVulkan", true), o.optBoolean("cpuFallback", true),
+                    o.optBoolean("flashAttn", true), o.optBoolean("enableMmap", true),
+                    o.optBoolean("vaeTiling", false), o.optBoolean("hiresEnabled", false),
+                    (float) o.optDouble("hiresScale", 1.5), o.optInt("hiresSteps", 10),
+                    (float) o.optDouble("hiresDenoise", 0.5), o.optString("hiresUpscaler", "latent"),
+                    file(o.optString("initImage", "")), file(o.optString("maskImage", "")),
+                    (float) o.optDouble("strength", 0.75), file(o.optString("controlImage", "")),
+                    o.optString("controlType", "none"), (float) o.optDouble("controlStrength", 0.8),
+                    file(o.optString("ipAdapterImage", "")),
+                    (float) o.optDouble("ipAdapterStrength", 0.8), o.optLong("createdAt", System.currentTimeMillis()));
+            job.ipAdapterImageFiles = readFiles(o.optJSONArray("ipAdapterImages"), job.ipAdapterImageFiles);
+            job.controlNetFiles = readFiles(o.optJSONArray("controlNetFiles"), job.controlNetFiles);
+            job.controlImageFiles = readFiles(o.optJSONArray("controlImageFiles"), job.controlImageFiles);
+            if (o.has("controlTypes")) job.controlTypes = readStrings(o.optJSONArray("controlTypes"));
+            if (o.has("controlStrengths")) job.controlStrengths = readFloats(o.optJSONArray("controlStrengths"));
+            return job;
+        }
+
+        private static String path(File f) { return f == null ? "" : f.getAbsolutePath(); }
+        private static File file(String p) { return p == null || p.isEmpty() ? null : new File(p); }
+        private static JSONArray strings(String[] values) { JSONArray a = new JSONArray(); if (values != null) for (String v : values) a.put(v == null ? "" : v); return a; }
+        private static JSONArray floats(float[] values) throws org.json.JSONException { JSONArray a = new JSONArray(); if (values != null) for (float v : values) a.put(v); return a; }
+        private static JSONArray files(File[] values) { JSONArray a = new JSONArray(); if (values != null) for (File v : values) a.put(path(v)); return a; }
+        private static String[] readStrings(JSONArray a) { if (a == null) return new String[0]; String[] out = new String[a.length()]; for (int i = 0; i < out.length; i++) out[i] = a.optString(i, ""); return out; }
+        private static float[] readFloats(JSONArray a) { if (a == null) return new float[0]; float[] out = new float[a.length()]; for (int i = 0; i < out.length; i++) out[i] = (float) a.optDouble(i, 0.0); return out; }
+        private static File[] readFiles(JSONArray a, File[] fallback) { if (a == null) return fallback == null ? new File[0] : fallback; File[] out = new File[a.length()]; for (int i = 0; i < out.length; i++) out[i] = file(a.optString(i, "")); return out; }
     }
 
     public static final class HistoryEntry {
@@ -565,21 +636,7 @@ public final class GenerationQueue {
         if (persistenceFile == null) return;
         try {
             JSONArray arr = new JSONArray();
-            for (Work w : pending) {
-                JSONObject o = new JSONObject();
-                o.put("id", w.job.id);
-                o.put("model", w.job.model != null ? w.job.model.getAbsolutePath() : "");
-                o.put("prompt", w.job.prompt);
-                o.put("negative", w.job.negative);
-                o.put("width", w.job.width);
-                o.put("height", w.job.height);
-                o.put("steps", w.job.steps);
-                o.put("cfg", w.job.cfg);
-                o.put("seed", w.job.seed);
-                o.put("sampler", w.job.sampler);
-                o.put("scheduler", w.job.scheduler);
-                arr.put(o);
-            }
+            for (Work w : pending) arr.put(w.job.toPersistenceJson());
             Files.write(persistenceFile.toPath(), arr.toString().getBytes(StandardCharsets.UTF_8));
         } catch (Exception ignored) {}
     }
@@ -594,12 +651,8 @@ public final class GenerationQueue {
             JSONArray arr = new JSONArray(raw);
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.getJSONObject(i);
-                String modelPath = o.optString("model", "");
-                if (modelPath.isEmpty()) continue;
-                Job job = new Job(new File(modelPath), o.optString("prompt", ""),
-                        o.optString("negative", ""), o.optInt("width", 512), o.optInt("height", 512),
-                        o.optInt("steps", 20), (float) o.optDouble("cfg", 7.0), o.optLong("seed", -1),
-                        4, o.optString("sampler", "euler"), o.optString("scheduler", "auto"));
+                Job job = Job.fromPersistenceJson(o);
+                if (job == null) continue;
                 submit(job, defaultListener);
             }
         } catch (Exception ignored) {}

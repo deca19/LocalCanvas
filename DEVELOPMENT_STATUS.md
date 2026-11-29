@@ -95,6 +95,7 @@
 - CI verified Java/resources, native C++/JNI, 20 unit-test cases, Lint, ARM64 ELF, Vulkan linkage, APK integrity, and artifact upload.
 - Local APK after the same source changes: `app/build/outputs/apk/debug/app-debug.apk`, SHA-256 `80080F3097126C11414C8DE797E8FCF551996F89C9128B7C1C4A9C3082C0E46C`.
 - The editor now has a bounded bitmap history for image-level rotate/crop undo and redo, separate from the existing mask history.
+- GenerationQueue persistence now stores and restores the full engine configuration rather than only prompt, dimensions, and seed; a regression test covers LoRA, ControlNet, IP-Adapter, Hires, sampler, and scheduler fields.
 
 ## Latest editor-history CI checkpoint
 

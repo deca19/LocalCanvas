@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertArrayEquals;
 
 public class GenerationQueueTest {
     @Test
@@ -36,5 +37,41 @@ public class GenerationQueueTest {
         ModelLeaseManager.shared().releaseRead(path);
         assertTrue(ModelLeaseManager.shared().tryAcquireWrite(path));
         ModelLeaseManager.shared().releaseWrite(path);
+    }
+
+    @Test
+    public void persistedJobRoundTripsEngineSettingsAndBindings() throws Exception {
+        GenerationQueue.Job original = new GenerationQueue.Job(
+                "persisted", new File("/models/base.gguf"), new File("/models/vae.gguf"),
+                new File("/models/canny.gguf"), new File("/models/ip.safetensors"),
+                new File("/models/clip.safetensors"),
+                new String[]{"/loras/style.safetensors"}, new float[]{0.65f},
+                "masterpiece, city", "bad hands", 768, 512, 28, 6.5f, 1234L,
+                2, 2, 6, "dpm++2m", "karras", true, true, false, true, true,
+                true, 1.5f, 12, 0.42f, "latent", new File("/tmp/init.png"),
+                new File("/tmp/mask.png"), 0.61f, new File("/tmp/control.png"),
+                "canny", 0.77f, new File("/tmp/reference.png"), 0.83f, 99L);
+        original.controlNetFiles = new File[]{new File("/models/canny.gguf"), new File("/models/depth.gguf")};
+        original.controlImageFiles = new File[]{new File("/tmp/canny.png"), new File("/tmp/depth.png")};
+        original.controlTypes = new String[]{"canny", "depth"};
+        original.controlStrengths = new float[]{0.7f, 0.4f};
+        original.ipAdapterImageFiles = new File[]{new File("/tmp/ref-a.png"), new File("/tmp/ref-b.png")};
+
+        GenerationQueue.Job restored = GenerationQueue.Job.fromPersistenceJson(
+                new org.json.JSONObject(original.toPersistenceJson().toString()));
+        assertEquals(original.id, restored.id);
+        assertEquals(original.prompt, restored.prompt);
+        assertEquals(original.width, restored.width);
+        assertEquals(original.height, restored.height);
+        assertEquals(original.steps, restored.steps);
+        assertEquals(original.cfg, restored.cfg, 0.0001f);
+        assertEquals(original.sampler, restored.sampler);
+        assertEquals(original.scheduler, restored.scheduler);
+        assertArrayEquals(original.loraPaths, restored.loraPaths);
+        assertArrayEquals(original.controlTypes, restored.controlTypes);
+        assertEquals(2, restored.controlNetFiles.length);
+        assertEquals(2, restored.ipAdapterImageFiles.length);
+        assertEquals(original.hiresEnabled, restored.hiresEnabled);
+        assertEquals(original.hiresDenoise, restored.hiresDenoise, 0.0001f);
     }
 }

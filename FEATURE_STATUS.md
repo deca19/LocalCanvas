@@ -15,7 +15,7 @@
 | 8. 프롬프트 스튜디오 | 오프라인 태그 DB, 한글→영어 태그, 중복/충돌 감지, 가중치, 프리셋, 기록, 랜덤 태그, 프롬프트 혼합, 입력 중 실시간 추정 토큰 수 | `IMPLEMENTED / BUILD VERIFIED` | `PromptStudio.java`, `V14Activity.java` | 모델별 실제 토크나이저 수는 미연결 |
 | 9. 캐릭터 스튜디오 | 프로필, 외형·의상·표정·포즈, 행동·대상 캐릭터, 정규화 영역, LoRA/고정 Seed, 참조 이미지, 복제, 조합, JSON 백업 | `PARTIAL / BUILD VERIFIED` | `CharacterStudio.java`, `V14Activity.java` | 실제 독립 영역 생성 엔진은 미연결 |
 | 10. 프로젝트/웹툰 | 스토리보드, 장면 생성/편집/순서/복제/삭제, 외부 이미지 가져오기, 말풍선/효과음, 세로 PNG 내보내기, PNG/JPEG 분할 내보내기, 진행률·취소, 높이 제한 | `IMPLEMENTED / BUILD VERIFIED` | `ProjectManager.java`, `V14Activity.java` | 직접 요소 편집은 `PARTIAL` |
-| 11. 대기열 | 단일 소비자, 일시정지/순서/취소, 디스크 영속화, ForegroundService 알림, 임시 파일 정리 | `IMPLEMENTED` | `GenerationQueue.java`, `GenerationForegroundService.java` | - |
+| 11. 대기열 | 단일 소비자, 일시정지/순서/취소, 전체 생성 설정 디스크 영속화·복원, ForegroundService 알림, 임시 파일 정리 | `IMPLEMENTED / BUILD VERIFIED` | `GenerationQueue.java`, `GenerationForegroundService.java`, `GenerationQueueTest.java` | 앱 재실행 시 입력 파일이 삭제·이동된 작업은 실제 실행 단계에서 실패를 명시함 |
 | 12. 갤러리 | 비동기 `LruCache`, 페이지네이션, 검색/즐겨찾기, PNG `tEXt` 메타데이터, 설정 복사/재생성, 2장 이미지 비교, 메타데이터 차이, 공유, MediaStore | `IMPLEMENTED / BUILD VERIFIED` | `GalleryRepository.java`, `ImageEditProcessor.java`, `V14Activity.java` | - |
 | 12. 생성 비교 | Steps × CFG × Seed Cartesian 축 검증, 최대 32개 작업 제한, 기존 생성 큐에 개별 작업 등록 | `IMPLEMENTED / BUILD VERIFIED` | `GenerationComparisonPlan.java`, `V14Activity.java`, `GenerationComparisonPlanTest.java` | Sampler/LoRA/ControlNet 등 다른 축은 현재 UI에서 고정; 결과 이미지는 엔진과 모델에 의존 |
 | 12. ControlNet 구성 | 여러 ControlNet 항목의 enable/type/model/preprocessor/input/strength/guidance start/end/resolution JSON 저장·복원, 다중 DGL 모델·힌트 그래프, JNI Bitmap 배열 입력, GenerationQueue 다중 배열 경로 | `PARTIAL / BUILD VERIFIED` | `ControlNetBindingSet.java`, `DglIpAdapterGraph.java`, `GenerationQueue.java`, `NativeEngine.java`, `localcanvas_jni.cpp` | 현재 화면에서는 단일 ControlNet 선택만 제공; 다중 DGL 경로의 실제 모델 추론은 미검증 |
@@ -53,6 +53,7 @@
 - Multi-ControlNet DGL jobs now include every selected ControlNet model when calculating the native file-access root, preventing valid models in sibling model directories from being rejected by the sandbox policy.
 - The editor now exposes a CPU-only contiguous-color background-removal preview and saves it with `ai=false` metadata.
 - The editor now keeps a bounded eight-state bitmap history for rotate/crop transformations and exposes image-level undo/redo separately from mask undo/redo.
+- Generation queue persistence now round-trips model dependencies, LoRA paths/weights, ControlNet arrays, IP-Adapter references, Hires settings, sampler, scheduler, and core dimensions; legacy prompt-only records remain readable.
 ## V19.0 continuation checkpoint — multi-reference IP-Adapter
 
 - Added a real DGL multi-reference graph path: each selected image is encoded independently and applied through a separate `ip_adapter::apply` binding. It is not prompt concatenation.
