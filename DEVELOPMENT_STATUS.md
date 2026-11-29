@@ -333,3 +333,10 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Values are persisted with the multi-input references and are passed into the DGL request in input order; legacy multi-input settings default to `0.8`.
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Local APK SHA-256: `27C59A3AD19A8E5B48032F63969CC982715BBA69D13E2B4197ED3F4D060C7BC7`.
+
+## Latest continuation — prompt history restore UI
+
+- The existing prompt history store is now exposed in the prompt preset dialog as a recent-use list, limited to the ten newest entries.
+- Selecting a history entry restores the prompt into the generation editor without overwriting the negative prompt or generation settings.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Local APK SHA-256: `BCB8225FA7C35E7CC4ED40D970C0A0C510B7EC632E72EFEE6B859AFCE673D7E3`.

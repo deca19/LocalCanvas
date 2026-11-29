@@ -2755,6 +2755,19 @@ public final class V14Activity extends Activity {
             });
             box.addView(load);
         }
+        List<String> recent = prompts.history();
+        if (!recent.isEmpty()) {
+            box.addView(ui.text("최근 사용 프롬프트", 13, ui.muted));
+            for (int i = 0; i < Math.min(10, recent.size()); i++) {
+                final String value = recent.get(i);
+                Button loadRecent = ui.button((i + 1) + ". " + value);
+                loadRecent.setOnClickListener(v -> {
+                    if (promptInput != null) promptInput.setText(value);
+                    if (promptInput != null) promptInput.setSelection(promptInput.length());
+                });
+                box.addView(loadRecent);
+            }
+        }
         new AlertDialog.Builder(this).setTitle("프롬프트 프리셋").setView(box)
                 .setPositiveButton("현재 설정 저장", (d, w) -> prompts.save(name.getText().toString(),
                         promptInput != null ? promptInput.getText().toString() : "",
