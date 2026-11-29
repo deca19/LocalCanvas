@@ -2695,7 +2695,9 @@ public final class V14Activity extends Activity {
                     generationMultiControlReferences.clear();
                     generationMultiControlReferences.addAll(imported);
                     generationMultiControlTypes.clear();
+                    generationControlNetEnabled = false;
                     persistMultiControlReferences();
+                    prefs.edit().putBoolean("generation_controlnet_enabled", false).apply();
                     runOnUiThread(this::configureMultiControlTypes);
                 } catch (Exception e) {
                     runOnUiThread(() -> Toast.makeText(this, "다중 ControlNet 이미지 저장 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
@@ -2714,7 +2716,11 @@ public final class V14Activity extends Activity {
                         while ((n = in.read(buf)) >= 0) os.write(buf, 0, n);
                     }
                     generationControlNetReferenceFile = out;
+                    generationMultiControlReferences.clear();
+                    generationMultiControlTypes.clear();
                     prefs.edit().putString("generation_controlnet_reference", out.getAbsolutePath()).apply();
+                    prefs.edit().remove("generation_controlnet_multi_references")
+                            .remove("generation_controlnet_multi_types").apply();
                     runOnUiThread(() -> { Toast.makeText(this, "ControlNet 제어 이미지가 저장되었습니다.", Toast.LENGTH_SHORT).show(); showGenerate(); });
                 } catch (Exception e) {
                     runOnUiThread(() -> Toast.makeText(this, "ControlNet 이미지 저장 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());

@@ -246,6 +246,11 @@
 - This prepares data for an external trainer only; no Android-native LoRA optimization or checkpoint generation is claimed.
 - Targeted `LoraTrainingProjectTest` passed, including ZIP contents and duplicate-name coverage.
 
+## V19.0 continuation checkpoint — ControlNet input mode isolation
+
+- Switching between single and multi-ControlNet inputs now clears the other mode's persisted references and types, preventing stale controls from being silently reused.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+
 ## V19.0 continuation checkpoint — director preview history integration
 
 - CPU Director previews (sketch, lineart, color grade, grayscale, invert, sharpen, denoise, and connected-color background removal) now become the current editor source after completion.
