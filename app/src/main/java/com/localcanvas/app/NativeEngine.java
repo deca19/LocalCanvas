@@ -34,6 +34,9 @@ public final class NativeEngine {
     /** Executes a graph with two or more independently encoded reference images. */
     public static native Bitmap nativeDglRunWithReferences(String source, Bitmap[] referenceBitmaps,
                                                             String allowedRoot);
+    /** Executes a graph with multiple named ControlNet hint tensors. */
+    public static native Bitmap nativeDglRunWithControls(String source, Bitmap[] controlBitmaps,
+                                                          String allowedRoot);
     public static native void nativeDglCancel();
     public static native void nativeDglRelease();
     public static native String nativeLastError();
