@@ -146,6 +146,14 @@
 - Regression test `failedJobCanBeRetriedFromHistory` passes; local Java/Lint/ARM64 APK build passes.
 - Latest local APK SHA-256: `E80EB3CA3E91DE674F78765F61A4E47A26393AA43E12C13C3D44CFC79BE67077`.
 
+## Latest queue persistence safety checkpoint
+
+- Local commit `8fe7c14f6f6862840b683cd2c4dcd45fdd75c85f`: generation queue persistence now writes to a temporary file and atomically replaces the target, with a filesystem fallback and cleanup test.
+- Remote source commit: `871af075f6829b5c2d88b5b2284b69d713d0edf7`.
+- Local verification: `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug` — PASS; ARM64 native build included.
+- Latest local APK SHA-256: `FBC52360BF945DDFE972A9CFAF2EBD555A7A42E71F5C716062CEF319061AC157`.
+- Actions run `46283623524` is in progress; CI hash will be recorded after artifact verification.
+
 ## Latest editor-history CI checkpoint
 
 - Source: remote `fix/v16.1-core` commit `47878ec76c12be553795e08a74f0091c79f37f05`.
