@@ -162,6 +162,14 @@
 - CI APK SHA-256: `4623ade0468db8b7e53f8dafc8bc6dca2dc67bd7355a024db7c820e42c23acab`.
 - Local APK SHA-256: `D1FA1672E2250A5D74BF7C37411141AE86FBBBECF7A7B381EEEE4830BD1A7321`.
 - CI verified Java/resources, C++/JNI, unit tests, Lint, ARM64 ELF, Vulkan linkage, APK integrity, and artifact upload.
+
+## V19.0 continuation checkpoint — backup state coverage
+
+- `StorageCenter` backups now include `gallery_meta` (folder/favorite metadata) and the persisted `queue_pending.json` payload when present.
+- Restore writes the queue payload through the same atomic replacement path and safely skips corrupt backup files, so queue state is available after the next app start.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Latest local APK SHA-256: `F4BEF625F4FFF473E5D27F4438BCCF60C129479C8880980CB0BCB0724CE1C823`.
+- Physical Vulkan/CPU-fallback execution remains excluded from validation; real model inference is not claimed.
 ## Latest continuation — multi-reference IP-Adapter
 
 Implemented and locally verified a multi-reference IP-Adapter path. The Android picker can import up to 16 images, the queue stores each reference as a temporary PNG, and JNI passes named Bitmap inputs to a DGL graph that independently encodes and applies each reference. This is an actual engine graph path, not a prompt merge.

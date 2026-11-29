@@ -98,7 +98,15 @@ public final class StorageCenter {
         root.put("timestamp", System.currentTimeMillis());
         root.put("settings", new JSONObject(c.getSharedPreferences("v14_settings", Context.MODE_PRIVATE).getAll()));
         root.put("prompts", new JSONObject(c.getSharedPreferences("prompt_studio", Context.MODE_PRIVATE).getAll()));
+        root.put("gallery_meta", new JSONObject(c.getSharedPreferences("gallery_meta", Context.MODE_PRIVATE).getAll()));
         root.put("characters", new JSONObject(characters.exportAllJson()));
+
+        // Queue state is kept as JSON because it contains nested job configuration.
+        // It is restored atomically and picked up on the next app start.
+        File queue = new File(c.getFilesDir(), "queue_pending.json");
+        if (queue.isFile()) {
+            root.put("queue_pending", new String(Files.readAllBytes(queue.toPath()), StandardCharsets.UTF_8));
+        }
 
         File backupDir = new File(c.getFilesDir(), "backups");
         backupDir.mkdirs();
@@ -122,8 +130,18 @@ public final class StorageCenter {
                 if (root.has("prompts")) {
                     restorePrefs(c.getSharedPreferences("prompt_studio", Context.MODE_PRIVATE), root.getJSONObject("prompts"));
                 }
+                if (root.has("gallery_meta")) {
+                    restorePrefs(c.getSharedPreferences("gallery_meta", Context.MODE_PRIVATE), root.getJSONObject("gallery_meta"));
+                }
                 if (root.has("characters")) {
                     characters.importAllJson(root.getJSONObject("characters").toString());
+                }
+                if (root.has("queue_pending")) {
+                    String queueJson = root.optString("queue_pending", "");
+                    if (!queueJson.isEmpty()) {
+                        writeAtomically(new File(c.getFilesDir(), "queue_pending.json"),
+                                queueJson.getBytes(StandardCharsets.UTF_8));
+                    }
                 }
                 return true;
             } catch (Exception e) {

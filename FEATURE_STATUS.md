@@ -22,7 +22,7 @@
 | 13. Reference Studio | 캐릭터/스타일/의상/구도/색감 역할, 이미지별 weight/fidelity/preferSameOutfit, 최대 16장 프리셋 JSON 저장·복원, 다중 이미지 DGL 입력 경로 | `PARTIAL / BUILD VERIFIED` | `ReferenceConfig.java`, `ReferenceImageStore.java`, `DglIpAdapterGraph.java`, `NativeEngine.java` | 실제 다중 참조 모델 추론은 실모델·실기기 없이 미검증; ControlNet/LoRA/Hires/Img2Img 조합은 현재 경로에서 거부 |
 | 13. UI | Edge-to-Edge `WindowInsets`, 다크/라이트 테마, 반응형 레이아웃, 접근성 | `IMPLEMENTED` | `UiKit.java`, `V14Activity.java` | - |
 | 14. 성능/발열 | Vulkan+CPU 폴백, Thermal API(API 29+), 배터리/RAM 조절 | `IMPLEMENTED` | `PerformanceMonitor.java` | Adreno 840 실측 `BLOCKED` |
-| 15. 저장공간 | 카테고리 용량, 캐시/임시파일 정리, 중복 SHA-256, JSON 백업/복원, v14→v15 마이그레이션 | `IMPLEMENTED` | `StorageCenter.java` | - |
+| 15. 저장공간 | 카테고리 용량, 캐시/임시파일 정리, 중복 SHA-256, JSON 백업/복원, 갤러리 메타데이터·생성 대기열 백업, v14→v15 마이그레이션 | `IMPLEMENTED / BUILD VERIFIED` | `StorageCenter.java` | 대기열 복원은 다음 앱 시작에서 적용 |
 | 16. 진단 | 링 버퍼 로그, 오류 안내, 개인정보 제외 리포트 | `IMPLEMENTED` | `DiagnosticsCenter.java` | - |
 | CI / APK | GitHub Actions V16.1 `46129902303` (`lint test assembleDebug` + ARM64/JNI/Vulkan 검사) | `PASS` | `.github/workflows/build-apk.yml` | [실행 기록](https://github.com/deca19/LocalCanvas/actions/runs/46129902303) |
 
