@@ -32,12 +32,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: 3. Set up official Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: 3a. Restore Android SDK cache
+      - name: 3. Restore Android SDK cache
         uses: actions/cache@v4
         with:
           path: |
