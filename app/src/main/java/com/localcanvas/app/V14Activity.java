@@ -3043,9 +3043,13 @@ public final class V14Activity extends Activity {
                     File reference = new File(c.refImagePath);
                     if (reference.isFile()) {
                         ipAdapterReferenceFile = reference;
+                        ipAdapterReferenceFiles.add(reference);
+                        ipAdapterReferenceStrengths = new float[]{clampReferenceStrength(c.loraWeight > 0f ? c.loraWeight : ipAdapterStrength)};
                         ipAdapterEnabled = true;
                         prefs.edit().putBoolean("ip_adapter_enabled", true)
-                                .putString("ip_adapter_reference", reference.getAbsolutePath()).apply();
+                                .putString("ip_adapter_reference", reference.getAbsolutePath())
+                                .putString("ip_adapter_references", reference.getAbsolutePath()).apply();
+                        persistIpAdapterReferenceStrengths();
                     } else {
                         Toast.makeText(this, "캐릭터 참조 이미지 파일을 찾을 수 없습니다.", Toast.LENGTH_LONG).show();
                     }
