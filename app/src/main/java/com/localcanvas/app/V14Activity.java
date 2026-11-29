@@ -3191,6 +3191,53 @@ public final class V14Activity extends Activity {
                 }).show();
     }
 
+    private void showIpAdapterReferenceRoleDialog() {
+        if (ipAdapterReferenceFiles.isEmpty()) {
+            Toast.makeText(this, "먼저 IP-Adapter 참조 이미지를 선택하세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final ReferenceImageStore.Role[] roles = ReferenceImageStore.Role.values();
+        String[] savedRoles = referenceRolesForFiles(ipAdapterReferenceFiles.toArray(new File[0]));
+        final ReferenceImageStore.Role[] working = new ReferenceImageStore.Role[savedRoles.length];
+        for (int i = 0; i < savedRoles.length; i++) {
+            try { working[i] = ReferenceImageStore.Role.valueOf(savedRoles[i]); }
+            catch (Exception ignored) { working[i] = ReferenceImageStore.Role.CHARACTER; }
+        }
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(ui.dp(18), ui.dp(8), ui.dp(18), ui.dp(4));
+        for (int i = 0; i < working.length; i++) {
+            final int index = i;
+            LinearLayout row = ui.row();
+            row.addView(ui.text("참조 " + (i + 1), 12, ui.muted), ui.lp(0, ui.dp(44), 1));
+            Button role = ui.button(referenceRoleLabel(working[i]));
+            role.setContentDescription("참조 " + (i + 1) + " 역할");
+            role.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("참조 " + (index + 1) + " 역할")
+                    .setItems(new String[]{"캐릭터", "스타일", "의상", "구도", "색감"}, (dialog, which) -> {
+                        working[index] = roles[which];
+                        role.setText(referenceRoleLabel(working[index]));
+                    }).show());
+            row.addView(role, ui.lp(ui.dp(120), ui.dp(44)));
+            panel.addView(row);
+        }
+        new AlertDialog.Builder(this).setTitle("참조 이미지별 역할")
+                .setMessage("역할은 파일과 생성 메타데이터에 저장됩니다. 현재 엔진은 역할별 독립 조건 적용을 지원하지 않습니다.")
+                .setView(panel)
+                .setNegativeButton("취소", null)
+                .setPositiveButton("저장", (dialog, which) -> {
+                    java.util.List<ReferenceImageStore.Reference> stored = referenceStore.list(null);
+                    for (int i = 0; i < working.length; i++) {
+                        for (ReferenceImageStore.Reference ref : stored) {
+                            if (ref.file != null && ipAdapterReferenceFiles.get(i).getAbsolutePath().equals(ref.file.getAbsolutePath())) {
+                                referenceStore.setRole(ref.id, working[i]);
+                                break;
+                            }
+                        }
+                    }
+                    showGenerate();
+                }).show();
+    }
+
     @Override
     protected void onActivityResult(int req, int resultCode, Intent data) {
         super.onActivityResult(req, resultCode, data);
@@ -3342,7 +3389,7 @@ public final class V14Activity extends Activity {
                     for (File f : imported) { if (paths.length() > 0) paths.append('|'); paths.append(f.getAbsolutePath()); }
                     prefs.edit().putString("ip_adapter_reference", ipAdapterReferenceFile.getAbsolutePath())
                             .putString("ip_adapter_references", paths.toString()).apply();
-                    runOnUiThread(() -> { Toast.makeText(this, "IP-Adapter 참조 이미지 " + imported.size() + "장 저장됨", Toast.LENGTH_SHORT).show(); showGenerate(); });
+                    runOnUiThread(() -> { Toast.makeText(this, "IP-Adapter 참조 이미지 " + imported.size() + "장 저장됨", Toast.LENGTH_SHORT).show(); showIpAdapterReferenceRoleDialog(); });
                 } catch (Exception e) {
                     runOnUiThread(() -> Toast.makeText(this, "참조 이미지 저장 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
                 }
@@ -3393,43 +3440,4 @@ public final class V14Activity extends Activity {
             final String projectId = pendingLoraProjectId;
             TaskRuntime.fileExecutor().submit(() -> {
                 try {
-                    if (projectId == null || projectId.isEmpty()) throw new IOException("LoRA 프로젝트가 선택되지 않았습니다");
-                    File projectDir = new File(loras.trainingDirectory(), projectId);
-                    LoraTrainingProject project = LoraTrainingProject.load(projectDir);
-                    File imageDir = new File(projectDir, "images");
-                    if (!imageDir.exists() && !imageDir.mkdirs()) throw new IOException("학습 이미지 폴더를 만들 수 없습니다");
-                    List<Uri> uris = new ArrayList<>();
-                    if (data.getClipData() != null) {
-                        for (int i = 0; i < data.getClipData().getItemCount(); i++) uris.add(data.getClipData().getItemAt(i).getUri());
-                    } else if (data.getData() != null) uris.add(data.getData());
-                    int added = 0;
-                    for (Uri selected : uris) {
-                        String filename = "image_" + System.currentTimeMillis() + "_" + added + ".img";
-                        File out = new File(imageDir, filename);
-                        File temp = new File(out.getPath() + ".part");
-                        try (java.io.InputStream in = getContentResolver().openInputStream(selected);
-                             java.io.OutputStream os = new java.io.BufferedOutputStream(new java.io.FileOutputStream(temp))) {
-                            if (in == null) continue;
-                            byte[] buf = new byte[64 * 1024]; int n;
-                            while ((n = in.read(buf)) != -1) os.write(buf, 0, n);
-                        }
-                        if (!temp.isFile() || temp.length() == 0) { temp.delete(); continue; }
-                        java.nio.file.Files.move(temp.toPath(), out.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                        try {
-                            Bitmap check = BitmapFactory.decodeFile(out.getAbsolutePath());
-                            if (check == null) { out.delete(); continue; }
-                            check.recycle();
-                        } catch (Exception invalid) { out.delete(); continue; }
-                        project.addImage(out, project.triggerWords);
-                        added++;
-                    }
-                    project.save(projectDir);
-                    int imported = added;
-                    runOnUiThread(() -> { Toast.makeText(this, "학습 이미지 " + imported + "개 추가됨", Toast.LENGTH_SHORT).show(); showModelStore(); });
-                } catch (Exception e) {
-                    runOnUiThread(() -> Toast.makeText(this, "학습 이미지 추가 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
-                }
-            });
-        }
-    }
-}
+ 
