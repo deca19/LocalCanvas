@@ -1,66 +1,1 @@
-# LocalCanvas V19.0 Development Status
-
-## Current baseline
-
-- Branch: `fix/v16.1-core`
-- Latest source commit: `3779daf6b6493f27dfae9488dfa3f1b1f8903264`
-- Engine baseline: stable-diffusion.cpp `dee497f4df67786a24a30b46176ebc188f247192`
-- Working environment: project-local Android SDK, NDK `27.2.12479018`, CMake `3.22.1`, Gradle `8.9`
-
-## Completed in this session
-
-- Installed the required Android SDK packages in `.android-sdk/`.
-- Added a project-local `LOCALCANVAS_ENABLE_VULKAN` CMake/Gradle switch, defaulting to ON.
-- Built the real stable-diffusion.cpp ARM64 CPU path with `requireSdCpp=ON`.
-- Packaged an engine-included debug APK.
-- Verified APK ARM64 ELF architecture and JNI symbols.
-- Expanded model-store results to expose every eligible Hugging Face file and every Civitai version/file with a direct HTTPS download URL.
-- Replaced the unavailable native Canny preprocessing symbol with an in-app CPU Canny-style preview path.
-- Applied the V16.1 navy/lavender UI tokens, 48dp touch targets, input/card surfaces, and accessibility labels.
-- Added explicit Canny/Lineart/Scribble/SoftEdge/Depth control-image preview routing; OpenPose is rejected without a pose model.
-- Confirmed GitHub Actions run `46129902303` passed the Vulkan link/inspection gate.
-- Confirmed Actions run `46133822927` built commit `252f251014192ea6c348b03f3349a5993347a25b` with Vulkan checks and APK SHA-256 `f19e127bc8f13d24753bc46e28d0b4bcc67bea2773b6782ff8deabca32cecc39`.
-- Confirmed no ADB device is connected; physical-device inference remains unverified.
-
-## Current verification baseline
-
-- Local Java/unit-test baseline: 31 tests pass, including coordinate-transform regression tests.
-- The latest validated local APK was built from commit `3779daf6b6493f27dfae9488dfa3f1b1f8903264`.
-- Webtoon segmented PNG export uses a bounded 32 MiB pixel-buffer budget and atomic storyboard backup/restore.
-- Model download resume is verified for HTTP 200/206/416, strong ETag changes, SHA-256 mismatch, and corrupt payload rejection.
-- Model status inspection distinguishes missing, downloading, corrupt, hash mismatch, missing dependency, and structurally ready.
-- Download resume metadata accepts either a strong ETag or Last-Modified validator and rejects mismatched partial responses.
-- `MaskCoordinateTransform` provides tested original-image â†” viewport mapping with fit, zoom, and pan math.
-- `MaskCanvasView` now applies two-finger zoom/pan and inverse viewport coordinates while drawing masks.
-- Webtoon scenes can import an external image into project-private storage and persist the scene reference.
-- PNG/JPEG webtoon segment export now reports progress and supports cooperative cancellation with cleanup.
-- LoRA training projects now store dataset image paths, captions, trigger words, rank, steps, learning rate, and validation state.
-- LoRA projects now accept multiple image selections, copy verified image files into project-private storage, and assign default captions from the trigger words.
-- Prompt Studio now exposes offline random tags, prompt mixing, and an explicitly approximate token estimate.
-- Character profiles now preserve action/target relationships and normalized composition regions without claiming independent regional engine control.
-- Director CPU previews now include sketch and color-grade operations, explicitly labeled as non-AI previews.
-- Gallery supports selecting two images for side-by-side preview and PNG metadata difference inspection.
-- DGL/IP-Adapter graph construction and JNI safety checks are covered by source tests; actual model inference is not claimed without model execution.
-
-## Resume point
-
-1. Re-run complete local Java/unit/lint/APK verification after source changes.
-2. Finish only source-verifiable editor, project, gallery, and model-management gaps.
-3. Keep engine-supported reference, ControlNet, and multi-character paths separate from UI/data-model support.
-4. The current generation ABI accepts one ControlNet model and one control bitmap per job. Multi-ControlNet configurations are now persistable and validated, but simultaneous native application remains blocked until the engine exposes a multi-input contract.
-5. Parameter comparison queues real existing generation jobs with validated Steps/CFG variants; it does not synthesize comparison results without a model.
-6. Director CPU filters now save results in the gallery with explicit non-AI metadata. Reference presets support five roles and multiple images, but the existing IP-Adapter execution contract still determines how many are actually consumed.
-7. XYZ comparison now expands Steps, CFG, and Seed as a bounded Cartesian plan. Sampler, scheduler, checkpoint, LoRA weight, denoise, ControlNet weight, and IP-Adapter strength remain fixed by the current screen and are not falsely advertised as comparison axes.
-8. The IP-Adapter DGL builder now receives the queued job sampler and scheduler instead of hard-coding `dpm++2m`/`karras`; graph source validation covers custom values. Native DGL execution still requires an Android runtime with compatible installed model files.
-9. A real CPU-host DGL build was attempted twice. CMake/Ninja configured far enough to invoke NDK Clang, but the Windows host linker could not find system libraries (`kernel32`, `user32`, `msvcrt`, `libgcc`). See `DGL_HOST_VERIFICATION.md`; this is recorded as `HOST_BUILD_BLOCKED`, not as a successful DGL run.
-4. Keep runtime/model/device evidence separate from compile-time evidence in the reports.
-
-## Latest verified checkpoint (2026-11-29)
-
-- Source: `91a88a9d0b24146a37d5146f864124863450b692` (`fix/v16.1-core`).
-- Local `:app:testDebugUnitTest` passed with 41 tests; `:app:assembleDebug` passed with ARM64 native CMake output.
-- Local APK SHA-256: `ACE2B7E3A929A3FBB0A427C4B3A53E911C799EF7F4D11EB7894D897E667C5631`.
-- Native generation now retries a failed Vulkan diffusion operation on a newly created CPU context when the request enables fallback. This is source/build evidence, not physical-device runtime evidence.
-- IP-Adapter plus one ControlNet now has an official DGL composition path with named reference/control tensor inputs. Multi-ControlNet remains unsupported by the current one-slot native ABI.
-- Prompt Studio custom tags and favorites are persisted and exposed in autocomplete. Token count remains approximate and is not reported as model-tokenizer exact.
-- Remote APK Actions run `46248266018` is still in progress at the time of this update; no final CI SHA is recorded until it completes.
+YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíÛM5N‹Z–‹­¦ëeŠw¬ÔŒ1½…±…¹Ù…ÌXÄä¸À•Ù•±½Áµ•¹ĞMÑ…ÑÕÌ((ŒŒÕÉÉ•¹Ğ‰…Í•±¥¹”((´	É…¹ è™¥à½ØÄØ¸Äµ½É•€(´1…Ñ•ÍĞÍ½ÕÉ”½µµ¥Ğè€ÌÜÜå‘…˜ÙˆØĞäÍ˜Èİ‘™…”äĞàá‘™„Í˜ÅˆÅ˜àäÀÌÈØÑ€(´¹¥¹”‰…Í•±¥¹”èÍÑ…‰±”µ‘¥™™ÕÍ¥½¸¹ÁÀ‘•”Ğäİ˜Ñ‘˜ØÜÜàÙ„ÈÑ„ÌÁˆĞØÄÜÙ•‰ŒÄàá˜ÈĞÜÄäÉ€(´]½É­¥¹œ•¹Ù¥É½¹µ•¹ĞèÁÉ½©•Ğµ±½…°¹‘É½¥M,°9,€ÈÜ¸È¸ÄÈĞÜäÀÄá€°5…­”€Ì¸ÈÈ¸Å€°É…‘±”€à¸å€((ŒŒ½µÁ±•Ñ•¥¸Ñ¡¥ÌÍ•ÍÍ¥½¸((´%¹ÍÑ…±±•Ñ¡”É•ÅÕ¥É•¹‘É½¥M,Á…­…•Ì¥¸€¹…¹‘É½¥µÍ‘¬½€¸(´‘‘•„ÁÉ½©•Ğµ±½…°1=19YM}9	1}YU1-9€5…­”½É…‘±”Íİ¥Ñ °‘•™…Õ±Ñ¥¹œÑ¼=8¸(´	Õ¥±ĞÑ¡”É•…°ÍÑ…‰±”µ‘¥™™ÕÍ¥½¸¹ÁÀI4ØĞATÁ…Ñ İ¥Ñ É•ÅÕ¥É•M‘ÁÀõ=9€¸(´A…­…•…¸•¹¥¹”µ¥¹±Õ‘•‘•‰ÕœA,¸(´Y•É¥™¥•A,I4ØĞ1…É¡¥Ñ•ÑÕÉ”…¹)9$Íåµ‰½±Ì¸(´áÁ…¹‘•µ½‘•°µÍÑ½É”É•ÍÕ±ÑÌÑ¼•áÁ½Í”•Ù•Éä•±¥¥‰±”!Õ¥¹œ…”™¥±”…¹•Ù•Éä¥Ù¥Ñ…¤Ù•ÉÍ¥½¸½™¥±”İ¥Ñ „‘¥É•Ğ!QQAL‘½İ¹±½…UI0¸(´I•Á±…•Ñ¡”Õ¹…Ù…¥±…‰±”¹…Ñ¥Ù”…¹¹äÁÉ•ÁÉ½•ÍÍ¥¹œÍåµ‰½°İ¥Ñ …¸¥¸µ…ÁÀAT…¹¹äµÍÑå±”ÁÉ•Ù¥•ÜÁ…Ñ ¸(´ÁÁ±¥•Ñ¡”XÄØ¸Ä¹…Ùä½±…Ù•¹‘•ÈU$Ñ½­•¹Ì°€Ğá‘ÀÑ½Õ Ñ…É•ÑÌ°¥¹ÁÕĞ½…ÉÍÕÉ™…•Ì°…¹…•ÍÍ¥‰¥±¥Ñä±…‰•±Ì¸(´‘‘••áÁ±¥¥Ğ…¹¹ä½1¥¹•…ÉĞ½MÉ¥‰‰±”½M½™Ñ‘”½•ÁÑ ½¹ÑÉ½°µ¥µ…”ÁÉ•Ù¥•ÜÉ½ÕÑ¥¹œì=Á•¹A½Í”¥ÌÉ•©•Ñ•İ¥Ñ¡½ÕĞ„Á½Í”µ½‘•°¸(´½¹™¥Éµ•¥Ñ!ÕˆÑ¥½¹ÌÉÕ¸€ĞØÄÈääÀÈÌÀÍ€Á…ÍÍ•Ñ¡”YÕ±­…¸±¥¹¬½¥¹ÍÁ•Ñ¥½¸…Ñ”¸(´½¹™¥Éµ•Ñ¥½¹ÌÉÕ¸€ĞØÄÌÌàÈÈäÈİ€‰Õ¥±Ğ½µµ¥Ğ€ÈÔÉ˜ÈÔÄÀÄĞÄäÉ•„ÙŒÌĞáˆÀÍ˜ÌÌĞå„ÔääÌÌĞİ„ÈÕ‰€İ¥Ñ YÕ±­…¸¡•­Ì…¹A,M!´ÈÔØ˜Äå”ÄÈİ‰Œá˜ÄÍÈĞÜÔÍ‰ŒĞÙ”ÈáÁˆÑ‰ŒØİ‰•„ÈÜÜÍˆØÜàÉ™˜á‘•…‰„ÌÉ•ŒÌå€¸(´½¹™¥Éµ•¹¼‘•Ù¥”¥Ì½¹¹•Ñ•ìÁ¡åÍ¥…°µ‘•Ù¥”¥¹™•É•¹”É•µ…¥¹ÌÕ¹Ù•É¥™¥•¸((ŒŒÕÉÉ•¹ĞÙ•É¥™¥…Ñ¥½¸‰…Í•±¥¹”((´1½…°)…Ù„½Õ¹¥ĞµÑ•ÍĞ‰…Í•±¥¹”è€ÌÄÑ•ÍÑÌÁ…ÍÌ°¥¹±Õ‘¥¹œ½½É‘¥¹…Ñ”µÑÉ…¹Í™½É´É•É•ÍÍ¥½¸Ñ•ÍÑÌ¸(´Q¡”±…Ñ•ÍĞÙ…±¥‘…Ñ•±½…°A,İ…Ì‰Õ¥±Ğ™É½´½µµ¥Ğ€ÌÜÜå‘…˜ÙˆØĞäÍ˜Èİ‘™…”äĞàá‘™„Í˜ÅˆÅ˜àäÀÌÈØÑ€¸(´]•‰Ñ½½¸Í•µ•»Í5¶‰Ëkºwµç}¸ÅÕ•Õ•ÌÉ•…°•á¥ÍÑ¥¹œ•¹•É…Ñ¥½¸©½‰Ìİ¥Ñ Ù…±¥‘…Ñ•MÑ•ÁÌ½Ù…É¥…¹ÑÌì¥Ğ‘½•Ì¹½ĞÍå¹Ñ¡•Í¥é”½µÁ…É¥Í½¸É•ÍÕ±ÑÌİ¥Ñ¡½ÕĞ„µ½‘•°¸(Ø¸¥É•Ñ½ÈAT™¥±Ñ•ÉÌ¹½ÜÍ…Ù”É•ÍÕ±ÑÌ¥¸Ñ¡”…±±•Éäİ¥Ñ •áÁ±¥¥Ğ¹½¸µ$µ•Ñ…‘…Ñ„¸I•™•É•¹”ÁÉ•Í•ÑÌÍÕÁÁ½ÉĞ™¥Ù”É½±•Ì…¹µÕ±Ñ¥Á±”¥µ…•Ì°‰ÕĞÑ¡”•á¥ÍÑ¥¹œ%@µ‘…ÁÑ•È•á•ÕÑ¥½¸½¹ÑÉ…ĞÍÑ¥±°‘•Ñ•Éµ¥¹•Ì¡½Üµ…¹ä…É”…ÑÕ…±±ä½¹ÍÕµ•¸(Ü¸aeh½µÁ…É¥Í½¸¹½Ü•áÁ…¹‘ÌMÑ•ÁÌ°°…¹M••…Ì„‰½Õ¹‘•…ÉÑ•Í¥…¸Á±…¸¸M…µÁ±•È°Í¡•‘Õ±•È°¡•­Á½¥¹Ğ°1½Iİ•¥¡Ğ°‘•¹½¥Í”°½¹ÑÉ½±9•Ğİ•¥¡Ğ°…¹%@µ‘…ÁÑ•ÈÍÑÉ•¹Ñ É•µ…¥¸™¥á•‰äÑ¡”ÕÉÉ•¹ĞÍÉ••¸…¹…É”¹½Ğ™…±Í•±ä…‘Ù•ÉÑ¥Í•…Ì½µÁ…É¥Í½¸…á•Ì¸(à¸Q¡”%@µ‘…ÁÑ•È0‰Õ¥±‘•È¹½ÜÉ••¥Ù•ÌÑ¡”ÅÕ•Õ•©½ˆÍ…µÁ±•È…¹Í¡•‘Õ±•È¥¹ÍÑ•…½˜¡…Éµ½‘¥¹œ‘Á´¬¬Éµ€½­…ÉÉ…Í€ìÉ…Á Í½ÕÉ”Ù…±¥‘…Ñ¥½¸½Ù•ÉÌÕÍÑ½´Ù…±Õ•Ì¸9…Ñ¥Ù”0•á•ÕÑ¥½¸ÍÑ¥±°É•ÅÕ¥É•Ì…¸¹‘É½¥ÉÕ¹Ñ¥µ”İ¥Ñ ½µÁ…Ñ¥‰±”¥¹ÍÑ…±±•µ½‘•°™¥±•Ì¸(ä¸É•…°ATµ¡½ÍĞ0‰Õ¥±İ…Ì…ÑÑ•µÁÑ•Ñİ¥”¸5…­”½9¥¹©„½¹™¥ÕÉ•™…È•¹½Õ Ñ¼¥¹Ù½­”9,±…¹œ°‰ÕĞÑ¡”]¥¹‘½İÌ¡½ÍĞ±¥¹­•È½Õ±¹½Ğ™¥¹ÍåÍÑ•´±¥‰É…É¥•Ì€¡­•É¹•°ÌÉ€°ÕÍ•ÈÌÉ€°µÍÙÉÑ€°±¥‰€¤¸M•”1}!=MQ}YI%%Q%=8¹µ‘€ìÑ¡¥Ì¥ÌÉ•½É‘•…Ì!=MQ}	U%1}	1=-€°¹½Ğ…Ì„ÍÕ•ÍÍ™Õ°0ÉÕ¸¸(Ğ¸-••ÀÉÕ¹Ñ¥µ”½µ½‘•°½‘•Ù¥”•Ù¥‘•¹”Í•Á…É…Ñ”™É½´½µÁ¥±”µÑ¥µ”•Ù¥‘•¹”¥¸Ñ¡”É•Á½ÉÑÌ¸((ŒŒ1…Ñ•ÍĞÙ•É¥™¥•¡•­Á½¥¹Ğ€ ÈÀÈØ´ÄÄ´Èä¤((´1½IÉ•ÍÕµ…‰±”‘½İ¹±½…¡•­Á½¥¹Ğè±½…°½µµ¥Ğ™ÄÁ‰‰€ìÉ•µ½Ñ”‰É…¹ ½µµ¥Ğ€Ñ™ŒÌØĞàääĞÅˆÍØÍˆØÉ„Øá‰ˆÀÉ…™„ÄÙÕÅ˜äİ„Ñ€¸(´1½I…¹•±±…Ñ¥½¸ÁÉ•Í•ÉÙ•Ì½¹±ä„É•ÍÕµ…‰±”Á…ÉÑ¥…°™¥±”…¹µ•Ñ…‘…Ñ„ì½µÁ±•Ñ•‘½İ¹±½…‘Ì…É”Ù…±¥‘…Ñ•…¹…Ñ½µ¥…±±ä…Ñ¥Ù…Ñ•¸Q¡”±…Ñ•ÍĞÑ¥½¹ÌÉÕ¸¥Ì€ĞØÈĞäÈĞÄØÌÉ€…¹É•µ…¥¹Ì¥¸ÁÉ½É•ÍÌÕ¹Ñ¥°$™¥¹¥Í¡•Ì¸((´M½ÕÉ”è€äÅ„àá„åÁˆÈĞÄĞÙ„ÌİÔÄĞÙ˜àØĞÄÈĞàØÌĞÔÁˆØäÉ€€¡™¥à½ØÄØ¸Äµ½É•€¤¸(´1½…°€é…ÁÀéÑ•ÍÑ•‰ÕU¹¥ÑQ•ÍÑ€Á…ÍÍ•İ¥Ñ €ĞÄÑ•ÍÑÌì€é…ÁÀé…ÍÍ•µ‰±••‰Õ€Á…ÍÍ•İ¥Ñ I4ØĞ¹…Ñ¥Ù”5…­”½ÕÑÁÕĞ¸(´1½…°A,M!´ÈÔØèÉİÍäÈåÍ	ÁĞÈİÑÍÔÍäÄÅÜäåİÑÄÅÜàäÑàäİØØİÔØÌÅ€¸(´9…Ñ¥Ù”•¹•É…Ñ¥½¸¹½ÜÉ•ÑÉ¥•Ì„™…¥±•YÕ±­…¸‘¥™™ÕÍ¥½¸½Á•É…Ñ¥½¸½¸„¹•İ±äÉ•…Ñ•AT½¹Ñ•áĞİ¡•¸Ñ¡”É•ÅÕ•ÍĞ•¹…‰±•Ì™…±±‰…¬¸Q¡¥Ì¥ÌÍ½ÕÉ”½‰Õ¥±•Ù¥‘•¹”°¹½ĞÁ¡åÍ¥…°µ‘•Ù¥”ÉÕ¹Ñ¥µ”•Ù¥‘•¹”¸(´%@µ‘…ÁÑ•ÈÁ±ÕÌ½¹”½¹ÑÉ½±9•Ğ¹½Ü¡…Ì…¸½™™¥¥…°0½µÁ½Í¥Ñ¥½¸Á…Ñ İ¥Ñ ¹…µ•É•™•É•¹”½½¹ÑÉ½°Ñ•¹Í½È¥¹ÁÕÑÌ¸5Õ±Ñ¤µ½¹ÑÉ½±9•ĞÉ•µ…¥¹ÌÕ¹ÍÕÁÁ½ÉÑ•‰äÑ¡”ÕÉÉ•¹Ğ½¹”µÍ±½Ğ¹…Ñ¥Ù”	$¸(´AÉ½µÁĞMÑÕ‘¥¼ÕÍÑ½´Ñ…Ì…¹™…Ù½É¥Ñ•Ì…É”Á•ÉÍ¥ÍÑ•…¹•áÁ½Í•¥¸…ÕÑ½½µÁ±•Ñ”¸Q½­•¸½Õ¹ĞÉ•µ…¥¹Ì…ÁÁÉ½á¥µ…Ñ”…¹¥Ì¹½ĞÉ•Á½ÉÑ•…Ìµ½‘•°µÑ½­•¹¥é•È•á…Ğ¸(´I•µ½Ñ”A,Ñ¥½¹ÌÉÕ¸€ĞØÈĞàÈØØÀÄá€¥ÌÍÑ¥±°¥¸ÁÉ½É•ÍÌ…ĞÑ¡”Ñ¥µ”½˜Ñ¡¥ÌÕÁ‘…Ñ”ì¹¼™¥¹…°$M!¥ÌÉ•½É‘•Õ¹Ñ¥°¥Ğ½µÁ±•Ñ•Ì¸
