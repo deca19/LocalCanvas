@@ -191,6 +191,15 @@
 - The operation uses the existing bicubic image transform, is labeled as a normal conversion rather than AI upscaling, and enters the existing image Undo/Redo history.
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Latest local APK SHA-256: `70AA6D62FD202A4E6478439004D3249989CEE6AC335FD3159B4E9492482CC262`.
+
+## V19.0 continuation checkpoint — webtoon panel image layout
+
+- Webtoon scenes now persist image X/Y offset and scale in scene JSON.
+- Strip and segmented exports apply the saved layout, with bounded values (offset ±1.0, scale 0.25–4.0); legacy scenes default to the previous centered full-panel layout.
+- Scene editing exposes the three layout controls and scene duplication preserves them.
+- Added scene JSON round-trip regression coverage.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Latest local APK SHA-256: `06C028E4CA1F29230F51C57C08D7B4A38D065ECD4F0FB11960FAA4C1F2240EBC`.
 ## Latest continuation — multi-reference IP-Adapter
 
 Implemented and locally verified a multi-reference IP-Adapter path. The Android picker can import up to 16 images, the queue stores each reference as a temporary PNG, and JNI passes named Bitmap inputs to a DGL graph that independently encodes and applies each reference. This is an actual engine graph path, not a prompt merge.

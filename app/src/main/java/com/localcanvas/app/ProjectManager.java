@@ -37,6 +37,10 @@ public final class ProjectManager {
         public String characterName;
         public String modelId;
         public String imagePath;
+        /** Normalized panel image offset and scale; zero offset/1.0 is the legacy layout. */
+        public float imageX = 0f;
+        public float imageY = 0f;
+        public float imageScale = 1f;
         public String dialogue;
         public String sfx;
         public float bubbleX = 0.5f;
@@ -66,6 +70,9 @@ public final class ProjectManager {
                 o.put("characterName", characterName);
                 o.put("modelId", modelId);
                 o.put("imagePath", imagePath);
+                o.put("imageX", imageX);
+                o.put("imageY", imageY);
+                o.put("imageScale", imageScale);
                 o.put("dialogue", dialogue);
                 o.put("sfx", sfx);
                 o.put("bubbleX", bubbleX);
@@ -84,6 +91,9 @@ public final class ProjectManager {
             s.characterName = o.optString("characterName", "");
             s.modelId = o.optString("modelId", "sd15");
             s.imagePath = o.optString("imagePath", "");
+        s.imageX = (float) o.optDouble("imageX", 0.0);
+        s.imageY = (float) o.optDouble("imageY", 0.0);
+        s.imageScale = (float) o.optDouble("imageScale", 1.0);
             s.dialogue = o.optString("dialogue", "");
             s.sfx = o.optString("sfx", "");
             s.bubbleX = (float) o.optDouble("bubbleX", 0.5);
@@ -252,9 +262,7 @@ public final class ProjectManager {
         Canvas c = new Canvas(panel);
         c.drawColor(Color.WHITE);
         if (src != null) {
-            Bitmap scaled = Bitmap.createScaledBitmap(src, width, panelH, true);
-            c.drawBitmap(scaled, 0, 0, null);
-            if (scaled != src) scaled.recycle();
+            drawSceneImage(c, src, s, width, panelH);
             src.recycle();
         } else {
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -305,6 +313,9 @@ public final class ProjectManager {
         cloned.characterName = copy.characterName;
         cloned.modelId = copy.modelId;
         cloned.imagePath = copy.imagePath;
+        cloned.imageX = copy.imageX;
+        cloned.imageY = copy.imageY;
+        cloned.imageScale = copy.imageScale;
         cloned.dialogue = copy.dialogue;
         cloned.sfx = copy.sfx;
         cloned.bubbleX = copy.bubbleX;
@@ -335,9 +346,7 @@ public final class ProjectManager {
                 Canvas c = new Canvas(panel);
                 c.drawColor(Color.WHITE);
                 if (src != null) {
-                    Bitmap scaled = Bitmap.createScaledBitmap(src, width, panelH, true);
-                    c.drawBitmap(scaled, 0, 0, null);
-                    if (scaled != src) scaled.recycle();
+                    drawSceneImage(c, src, s, width, panelH);
                     src.recycle();
                 } else {
                     Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -379,6 +388,17 @@ public final class ProjectManager {
         }
     }
 
+    private static void drawSceneImage(Canvas c, Bitmap src, Scene s, int width, int height) {
+        float scale = Math.max(0.25f, Math.min(4f, s.imageScale));
+        int drawW = Math.max(1, Math.round(width * scale));
+        int drawH = Math.max(1, Math.round(height * scale));
+        Bitmap scaled = Bitmap.createScaledBitmap(src, drawW, drawH, true);
+        float x = width / 2f + Math.max(-1f, Math.min(1f, s.imageX)) * width - drawW / 2f;
+        float y = height / 2f + Math.max(-1f, Math.min(1f, s.imageY)) * height - drawH / 2f;
+        c.drawBitmap(scaled, x, y, null);
+        if (scaled != src) scaled.recycle();
+    }
+
     private static void drawBubbleAndSfx(Canvas c, Scene s, int w, int h) {
         if (s.dialogue != null && !s.dialogue.trim().isEmpty()) {
             Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -410,3 +430,4 @@ public final class ProjectManager {
         }
     }
 }
+

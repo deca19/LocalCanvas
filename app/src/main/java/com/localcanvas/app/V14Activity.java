@@ -1471,6 +1471,9 @@ public final class V14Activity extends Activity {
         EditText negativeIn = ui.input("장면 네거티브 프롬프트", s.negative);
         EditText characterIn = ui.input("재사용할 캐릭터 이름", s.characterName);
         EditText modelIn = ui.input("장면 모델 ID", s.modelId);
+        EditText imageXIn = numericInput("이미지 X 오프셋 (-1~1)", String.valueOf(s.imageX));
+        EditText imageYIn = numericInput("이미지 Y 오프셋 (-1~1)", String.valueOf(s.imageY));
+        EditText imageScaleIn = numericInput("이미지 배율 (0.25~4)", String.valueOf(s.imageScale));
         EditText dialIn = ui.input("말풍선 대사", s.dialogue);
         EditText sfxIn = ui.input("효과음 (SFX)", s.sfx);
         EditText bubbleXIn = numericInput("말풍선 X (0~1)", String.valueOf(s.bubbleX));
@@ -1478,6 +1481,7 @@ public final class V14Activity extends Activity {
         EditText textSizeIn = numericInput("말풍선 글자 크기", String.valueOf(s.textSizeSp));
         EditText spacingIn = numericInput("하단 간격 (px)", String.valueOf(s.spacingPx));
         box.addView(titleIn); box.addView(promptIn); box.addView(negativeIn); box.addView(characterIn); box.addView(modelIn);
+        box.addView(imageXIn); box.addView(imageYIn); box.addView(imageScaleIn);
         box.addView(dialIn); box.addView(sfxIn);
         box.addView(bubbleXIn); box.addView(bubbleYIn); box.addView(textSizeIn); box.addView(spacingIn);
         new AlertDialog.Builder(this).setTitle("장면 편집").setView(box)
@@ -1487,6 +1491,9 @@ public final class V14Activity extends Activity {
                     s.negative = negativeIn.getText().toString();
                     s.characterName = characterIn.getText().toString().trim();
                     s.modelId = modelIn.getText().toString().trim();
+                    s.imageX = Math.max(-1f, Math.min(1f, floatVal(imageXIn, s.imageX)));
+                    s.imageY = Math.max(-1f, Math.min(1f, floatVal(imageYIn, s.imageY)));
+                    s.imageScale = Math.max(0.25f, Math.min(4f, floatVal(imageScaleIn, s.imageScale)));
                     s.dialogue = dialIn.getText().toString();
                     s.sfx = sfxIn.getText().toString();
                     s.bubbleX = Math.max(0.05f, Math.min(0.95f, floatVal(bubbleXIn, s.bubbleX)));

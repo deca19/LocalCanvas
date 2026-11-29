@@ -61,6 +61,9 @@ public class StorageAndStudioTest {
         scene.bubbleY = 0.31f;
         scene.textSizeSp = 26f;
         scene.spacingPx = 44;
+        scene.imageX = -0.22f;
+        scene.imageY = 0.14f;
+        scene.imageScale = 1.35f;
         ProjectManager.Scene restored = ProjectManager.Scene.fromJson(scene.toJson());
         assertEquals(scene.dialogue, restored.dialogue);
         assertEquals(scene.sfx, restored.sfx);
@@ -71,6 +74,9 @@ public class StorageAndStudioTest {
         assertEquals(scene.bubbleY, restored.bubbleY, 0.0001f);
         assertEquals(scene.textSizeSp, restored.textSizeSp, 0.0001f);
         assertEquals(scene.spacingPx, restored.spacingPx);
+        assertEquals(scene.imageX, restored.imageX, 0.0001f);
+        assertEquals(scene.imageY, restored.imageY, 0.0001f);
+        assertEquals(scene.imageScale, restored.imageScale, 0.0001f);
     }
 
     @Test
