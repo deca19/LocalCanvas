@@ -81,6 +81,7 @@ public final class V14Activity extends Activity {
     private String currentTab = "home";
     private int galleryPage = 0;
     private boolean galleryFavoritesOnly = false;
+    private GalleryRepository.SortOrder gallerySortOrder = GalleryRepository.SortOrder.RECENT;
     private final Set<String> galleryCompareSelection = new HashSet<>();
 
     // Rewarded-ad demo state. Credits are granted only after a user-started,
@@ -1449,14 +1450,22 @@ public final class V14Activity extends Activity {
         });
         Button favBtn = galleryFavoritesOnly ? ui.accentButton("★") : ui.button("☆");
         favBtn.setOnClickListener(v -> { galleryFavoritesOnly = !galleryFavoritesOnly; galleryPage = 0; showGallery(); });
+        Button sortBtn = ui.button("정렬: " + gallerySortOrderLabel());
+        sortBtn.setOnClickListener(v -> {
+            GalleryRepository.SortOrder[] values = GalleryRepository.SortOrder.values();
+            gallerySortOrder = values[(gallerySortOrder.ordinal() + 1) % values.length];
+            galleryPage = 0;
+            showGallery();
+        });
 
         LinearLayout top = ui.row();
         top.addView(searchBox, ui.lp(0, ui.dp(46), 1));
         top.addView(searchBtn, ui.lp(ui.dp(66), ui.dp(46)));
         top.addView(favBtn, ui.lp(ui.dp(48), ui.dp(46)));
+        top.addView(sortBtn, ui.lp(ui.dp(96), ui.dp(46)));
         ui.card(content, top);
 
-        List<GalleryRepository.GalleryItem> items = galleryRepo.listPaged(prefs.getString("gal_q", ""), galleryFavoritesOnly, galleryPage * 12, 12);
+        List<GalleryRepository.GalleryItem> items = galleryRepo.listPaged(prefs.getString("gal_q", ""), galleryFavoritesOnly, galleryPage * 12, 12, gallerySortOrder);
         if (items.isEmpty()) {
             ui.card(content, ui.text("표시할 이미지가 없습니다.", 14, ui.muted));
             if (galleryPage > 0) { Button back = ui.button("이전 페이지"); back.setOnClickListener(v -> { galleryPage--; showGallery(); }); ui.card(content, back); }
@@ -1499,6 +1508,15 @@ public final class V14Activity extends Activity {
         compareBtn.setEnabled(galleryCompareSelection.size() == 2);
         compareBtn.setOnClickListener(v -> showGalleryCompare());
         ui.card(content, compareBtn);
+    }
+
+    private String gallerySortOrderLabel() {
+        switch (gallerySortOrder) {
+            case OLDEST: return "오래된순";
+            case NAME: return "이름순";
+            case FAVORITES: return "즐겨찾기";
+            default: return "최신순";
+        }
     }
 
     private void showGalleryCompare() {

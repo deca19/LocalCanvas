@@ -14,6 +14,7 @@ import java.io.FileInputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -23,6 +24,7 @@ import java.util.Map;
  * PNG metadata inspection, favorites/tags, and MediaStore export.
  */
 public final class GalleryRepository {
+    public enum SortOrder { RECENT, OLDEST, NAME, FAVORITES }
     public interface ThumbnailCallback {
         void onLoaded(File file, Bitmap thumb);
     }
@@ -62,10 +64,19 @@ public final class GalleryRepository {
     public File directory() { return galleryDir; }
 
     public List<GalleryItem> listPaged(String search, boolean favoritesOnly, int offset, int limit) {
+        return listPaged(search, favoritesOnly, offset, limit, SortOrder.RECENT);
+    }
+
+    public List<GalleryItem> listPaged(String search, boolean favoritesOnly, int offset, int limit,
+                                       SortOrder sortOrder) {
         File[] files = galleryDir.listFiles((d, n) -> n.toLowerCase(Locale.US).endsWith(".png"));
         List<GalleryItem> result = new ArrayList<>();
         if (files == null || files.length == 0) return result;
-        Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+        SortOrder order = sortOrder == null ? SortOrder.RECENT : sortOrder;
+        Comparator<File> byDate = (a, b) -> Long.compare(b.lastModified(), a.lastModified());
+        if (order == SortOrder.OLDEST) byDate = (a, b) -> Long.compare(a.lastModified(), b.lastModified());
+        else if (order == SortOrder.NAME) byDate = (a, b) -> a.getName().compareToIgnoreCase(b.getName());
+        Arrays.sort(files, byDate);
         String q = search == null ? "" : search.trim().toLowerCase(Locale.US);
 
         List<GalleryItem> filtered = new ArrayList<>();
@@ -80,6 +91,12 @@ public final class GalleryRepository {
                 if (!haystack.contains(q)) continue;
             }
             filtered.add(new GalleryItem(f, fav, tags, meta));
+        }
+        if (order == SortOrder.FAVORITES) {
+            filtered.sort((a, b) -> {
+                if (a.favorite != b.favorite) return a.favorite ? -1 : 1;
+                return Long.compare(b.file.lastModified(), a.file.lastModified());
+            });
         }
 
         int start = Math.max(0, Math.min(offset, filtered.size()));
