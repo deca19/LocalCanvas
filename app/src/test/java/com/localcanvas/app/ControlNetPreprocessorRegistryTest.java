@@ -9,6 +9,11 @@ public class ControlNetPreprocessorRegistryTest {
         assertEquals("openpose-body-pth", ControlNetPreprocessorRegistry.forMode("openpose").modelId);
         assertTrue(ControlNetPreprocessorRegistry.missingModelMessage("depth").contains("proxy는 사용하지 않습니다"));
     }
+
+    @Test(expected = UnsupportedOperationException.class)
+    public void depthPreviewNeverFallsBackToLuminanceProxy() {
+        ImageEditProcessor.controlPreview(null, "depth");
+    }
 }
 
 
