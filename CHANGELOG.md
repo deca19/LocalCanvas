@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-30 — V19.0 LoRA dataset checkpoint
+
+- LoRA dataset picker now accepts image files and optional same-basename UTF-8 `.txt` sidecar captions.
+- Sidecar captions are normalized and matched case-insensitively; `.txt` files are never decoded as images.
+- Existing manual captions remain unchanged unless explicitly overwritten through the caption editor.
+- Local verification: 66 unit tests, Lint, ARM64 native build, and APK packaging passed.
+- Latest local APK SHA-256: `E665E4F19B0794E179C446FF160C4E67008238689D4AADC3CD441545DC732807`.
+- This is caption preparation only; AI autocaptioning and native LoRA training remain unimplemented.
+
 ## V15.4 (versionCode 154)
 
 - 복구된 공식 Gradle Wrapper JAR 및 Wrapper 무결성 검사.
