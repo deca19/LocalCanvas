@@ -101,6 +101,7 @@ public final class V14Activity extends Activity {
     private Bitmap editSourceBitmap;
     private Bitmap editCompareBitmap;
     private Bitmap editControlPreviewBitmap;
+    private final BitmapHistory editHistory = new BitmapHistory(8);
     private boolean showCompareAfter = true;
     private String editControlType = "none";
     private float editDenoise = 0.65f;
@@ -688,6 +689,7 @@ public final class V14Activity extends Activity {
     private void showEditScreen() {
         screen("edit", "편집 · Inpaint · Outpaint · ControlNet");
         LinearLayout box = ui.col();
+        if (editSourceBitmap != null && editHistory.current() == null) editHistory.reset(editSourceBitmap);
 
         LinearLayout topRow = ui.row();
         Button pickBtn = ui.button("이미지 불러오기");
@@ -770,13 +772,17 @@ public final class V14Activity extends Activity {
         Button rotBtn = ui.button("회전 90°");
         rotBtn.setOnClickListener(v -> {
             if (editSourceBitmap == null) return;
-            editSourceBitmap = ImageEditProcessor.rotate(editSourceBitmap, 90f);
+            Bitmap next = ImageEditProcessor.rotate(editSourceBitmap, 90f);
+            editHistory.push(next);
+            editSourceBitmap = next;
             maskView.setBackgroundBitmap(editSourceBitmap);
         });
         Button cropBtn = ui.button("1:1 자르기");
         cropBtn.setOnClickListener(v -> {
             if (editSourceBitmap == null) return;
-            editSourceBitmap = ImageEditProcessor.centerCropSquare(editSourceBitmap);
+            Bitmap next = ImageEditProcessor.centerCropSquare(editSourceBitmap);
+            editHistory.push(next);
+            editSourceBitmap = next;
             maskView.setBackgroundBitmap(editSourceBitmap);
         });
         Button outpaintBtn = ui.button("Outpaint 여백 설정");
@@ -802,10 +808,24 @@ public final class V14Activity extends Activity {
                         enqueueBitmapEdit(pair.initBitmap, pair.maskBitmap, null, "none", editDenoise);
                     }).show();
         });
+        Button imageUndoBtn = ui.button("이미지 실행취소");
+        imageUndoBtn.setOnClickListener(v -> {
+            Bitmap state = editHistory.undo();
+            if (state != null) { editSourceBitmap = state; maskView.setBackgroundBitmap(state); }
+        });
+        Button imageRedoBtn = ui.button("이미지 다시실행");
+        imageRedoBtn.setOnClickListener(v -> {
+            Bitmap state = editHistory.redo();
+            if (state != null) { editSourceBitmap = state; maskView.setBackgroundBitmap(state); }
+        });
         geoRow.addView(rotBtn, ui.lp(0, ui.dp(42), 1));
         geoRow.addView(cropBtn, ui.lp(0, ui.dp(42), 1));
         geoRow.addView(outpaintBtn, ui.lp(0, ui.dp(42), 1));
         box.addView(geoRow);
+        LinearLayout imageHistoryRow = ui.row();
+        imageHistoryRow.addView(imageUndoBtn, ui.lp(0, ui.dp(42), 1));
+        imageHistoryRow.addView(imageRedoBtn, ui.lp(0, ui.dp(42), 1));
+        box.addView(imageHistoryRow);
 
         LinearLayout cnRow = ui.row();
         Button cnTypeBtn = ui.button("ControlNet: " + editControlType);
@@ -2150,6 +2170,7 @@ public final class V14Activity extends Activity {
                     Bitmap bmp = BitmapFactory.decodeStream(in);
                     runOnUiThread(() -> {
                         editSourceBitmap = bmp;
+                        editHistory.reset(bmp);
                         showCompareAfter = false;
                         showEditScreen();
                     });
