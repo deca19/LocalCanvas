@@ -659,8 +659,29 @@ public final class GenerationQueue {
         try {
             JSONArray arr = new JSONArray();
             for (Work w : pending) arr.put(w.job.toPersistenceJson());
-            Files.write(persistenceFile.toPath(), arr.toString().getBytes(StandardCharsets.UTF_8));
+            writeAtomically(persistenceFile, arr.toString().getBytes(StandardCharsets.UTF_8));
         } catch (Exception ignored) {}
+    }
+
+    /** Writes queue state so a process interruption cannot leave a half-written JSON file. */
+    static void writeAtomically(File target, byte[] data) throws IOException {
+        if (target == null || data == null) throw new IOException("대기열 저장 대상이 없습니다");
+        File parent = target.getParentFile();
+        if (parent != null && !parent.exists() && !parent.mkdirs()) {
+            throw new IOException("대기열 저장 폴더를 만들 수 없습니다");
+        }
+        File temp = new File(target.getPath() + ".tmp");
+        try {
+            Files.write(temp.toPath(), data);
+            try {
+                Files.move(temp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.move(temp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            if (temp.isFile()) temp.delete();
+        }
     }
 
     public void restoreFromDisk(Listener defaultListener) {

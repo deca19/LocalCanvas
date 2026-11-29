@@ -3,6 +3,8 @@ package com.localcanvas.app;
 import android.graphics.Bitmap;
 import org.junit.Test;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -95,6 +97,17 @@ public class GenerationQueueTest {
         }));
         assertTrue(second.await(3, TimeUnit.SECONDS));
         q.shutdown();
+    }
+
+    @Test
+    public void queuePersistenceReplacesFileAtomicallyAndCleansTemp() throws Exception {
+        File dir = Files.createTempDirectory("lc-queue-atomic").toFile();
+        File target = new File(dir, "nested/queue.json");
+        byte[] expected = "{\"jobs\":[]}".getBytes(StandardCharsets.UTF_8);
+        GenerationQueue.writeAtomically(target, expected);
+        assertTrue(target.isFile());
+        assertArrayEquals(expected, Files.readAllBytes(target.toPath()));
+        assertFalse(new File(target.getPath() + ".tmp").exists());
     }
 }
 
