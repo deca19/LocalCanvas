@@ -97,3 +97,9 @@
 - Actions run `46254353135`: SUCCESS.
 - CI completed compilation, 43-test suite execution, Lint, ARM64 ELF/JNI/Vulkan checks, and APK packaging.
 - CI APK SHA-256: `df4b87836e15946e3c2d597da9899a0ed9102ba06af8242a2d3532c9d1b5caae`.
+
+## Latest local incremental verification
+
+- `./gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon --max-workers=2`: SUCCESS.
+- Test suite now contains 45 tests, including independent multi-ControlNet graph coverage.
+- ARM64 native CMake build and APK packaging: SUCCESS.
