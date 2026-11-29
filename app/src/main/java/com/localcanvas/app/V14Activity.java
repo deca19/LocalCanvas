@@ -114,6 +114,7 @@ public final class V14Activity extends Activity {
     private boolean ipAdapterEnabled;
     private File ipAdapterReferenceFile;
     private final java.util.List<File> ipAdapterReferenceFiles = new java.util.ArrayList<>();
+    private float[] ipAdapterReferenceStrengths = new float[0];
     private ReferenceImageStore referenceStore;
     private ReferenceImageStore.Role selectedReferenceRole = ReferenceImageStore.Role.CHARACTER;
     private float ipAdapterStrength = 0.8f;
@@ -279,6 +280,16 @@ public final class V14Activity extends Activity {
         if (ipAdapterReferenceFiles.isEmpty() && ipAdapterReferenceFile != null && ipAdapterReferenceFile.isFile()) {
             ipAdapterReferenceFiles.add(ipAdapterReferenceFile);
         }
+        String savedReferenceStrengths = prefs.getString("ip_adapter_reference_strengths", "");
+        if (!savedReferenceStrengths.isEmpty()) {
+            String[] values = savedReferenceStrengths.split("\\|");
+            ipAdapterReferenceStrengths = new float[values.length];
+            for (int i = 0; i < values.length; i++) {
+                try { ipAdapterReferenceStrengths[i] = clampReferenceStrength(Float.parseFloat(values[i])); }
+                catch (Exception ignored) { ipAdapterReferenceStrengths[i] = ipAdapterStrength; }
+            }
+        }
+        ensureIpAdapterReferenceStrengths();
         generationControlNetEnabled = prefs.getBoolean("generation_controlnet_enabled", false);
         generationControlNetType = prefs.getString("generation_controlnet_type", "none");
         String controlReference = prefs.getString("generation_controlnet_reference", "");
@@ -718,6 +729,9 @@ public final class V14Activity extends Activity {
         });
         form.addView(ipStrengthLabel);
         form.addView(ipStrengthBar);
+        Button perReferenceStrengthBtn = ui.button("참조 이미지별 강도 설정");
+        perReferenceStrengthBtn.setOnClickListener(v -> showIpAdapterReferenceStrengthDialog());
+        form.addView(perReferenceStrengthBtn);
         form.addView(ui.text("역할은 참조 파일과 함께 저장됩니다. 현재 DGL 엔진은 역할별 독립 강도 적용을 아직 지원하지 않습니다.", 11, ui.muted));
 
         LinearLayout controlRow = ui.row();
@@ -2284,6 +2298,15 @@ public final class V14Activity extends Activity {
                 ipAdapterStrength = Math.max(0f, Math.min(1f, (float) o.optDouble("ip_adapter_strength", 0.8)));
                 prefs.edit().putFloat("ip_adapter_strength", ipAdapterStrength).apply();
             }
+            org.json.JSONArray savedReferenceStrengths = o.optJSONArray("ip_adapter_reference_strengths");
+            if (savedReferenceStrengths != null && savedReferenceStrengths.length() == ipAdapterReferenceFiles.size()) {
+                ipAdapterReferenceStrengths = new float[savedReferenceStrengths.length()];
+                for (int i = 0; i < ipAdapterReferenceStrengths.length; i++) {
+                    ipAdapterReferenceStrengths[i] = clampReferenceStrength(
+                            (float) savedReferenceStrengths.optDouble(i, ipAdapterStrength));
+                }
+                persistIpAdapterReferenceStrengths();
+            }
             String savedRole = o.optString("ip_adapter_reference_role", "");
             if (!savedRole.isEmpty()) {
                 try {
@@ -2619,6 +2642,8 @@ public final class V14Activity extends Activity {
                         if (f != null) copied.add(f);
                     }
                     job.ipAdapterImageFiles = copied.toArray(new File[0]);
+                    ensureIpAdapterReferenceStrengths();
+                    job.ipAdapterReferenceStrengths = ipAdapterReferenceStrengths.clone();
                 }
 
                 runOnUiThread(() -> {
@@ -2722,6 +2747,11 @@ public final class V14Activity extends Activity {
             }
             meta.put("ip_adapter", job.ipAdapter != null);
             meta.put("ip_adapter_strength", job.ipAdapterStrength);
+            if (job.ipAdapterReferenceStrengths != null && job.ipAdapterReferenceStrengths.length > 0) {
+                org.json.JSONArray referenceStrengths = new org.json.JSONArray();
+                for (float value : job.ipAdapterReferenceStrengths) referenceStrengths.put(clampReferenceStrength(value));
+                meta.put("ip_adapter_reference_strengths", referenceStrengths);
+            }
             org.json.JSONArray loraFiles = new org.json.JSONArray();
             org.json.JSONArray loraWeights = new org.json.JSONArray();
             if (job.loraPaths != null) {
@@ -2992,6 +3022,75 @@ public final class V14Activity extends Activity {
         try { return Float.parseFloat(e.getText().toString().trim()); } catch (Exception x) { return fallback; }
     }
 
+    private static float clampReferenceStrength(float value) {
+        if (!Float.isFinite(value)) return 0.8f;
+        return Math.max(0f, Math.min(2f, value));
+    }
+
+    private void ensureIpAdapterReferenceStrengths() {
+        int count = ipAdapterReferenceFiles.size();
+        if (count == 0) {
+            ipAdapterReferenceStrengths = new float[0];
+            return;
+        }
+        if (ipAdapterReferenceStrengths.length == count) return;
+        float[] next = new float[count];
+        java.util.Arrays.fill(next, ipAdapterStrength);
+        System.arraycopy(ipAdapterReferenceStrengths, 0, next, 0,
+                Math.min(ipAdapterReferenceStrengths.length, next.length));
+        for (int i = 0; i < next.length; i++) next[i] = clampReferenceStrength(next[i]);
+        ipAdapterReferenceStrengths = next;
+    }
+
+    private void persistIpAdapterReferenceStrengths() {
+        StringBuilder value = new StringBuilder();
+        for (float strength : ipAdapterReferenceStrengths) {
+            if (value.length() > 0) value.append('|');
+            value.append(String.format(Locale.US, "%.4f", clampReferenceStrength(strength)));
+        }
+        prefs.edit().putString("ip_adapter_reference_strengths", value.toString()).apply();
+    }
+
+    private void showIpAdapterReferenceStrengthDialog() {
+        ensureIpAdapterReferenceStrengths();
+        if (ipAdapterReferenceFiles.isEmpty()) {
+            Toast.makeText(this, "먼저 IP-Adapter 참조 이미지를 선택하세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final float[] working = ipAdapterReferenceStrengths.clone();
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(ui.dp(18), ui.dp(8), ui.dp(18), ui.dp(4));
+        for (int i = 0; i < working.length; i++) {
+            TextView label = ui.text("참조 " + (i + 1) + " · "
+                    + String.format(Locale.US, "%.2f", working[i]), 12, ui.muted);
+            SeekBar bar = new SeekBar(this);
+            bar.setMax(200);
+            bar.setProgress(Math.round(clampReferenceStrength(working[i]) * 100f));
+            bar.setContentDescription("IP-Adapter 참조 " + (i + 1) + " 강도");
+            final int index = i;
+            bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    working[index] = progress / 100f;
+                    label.setText("참조 " + (index + 1) + " · "
+                            + String.format(Locale.US, "%.2f", working[index]));
+                }
+                public void onStartTrackingTouch(SeekBar seekBar) {}
+                public void onStopTrackingTouch(SeekBar seekBar) {}
+            });
+            panel.addView(label);
+            panel.addView(bar, ui.lp(-1, ui.dp(44)));
+        }
+        new AlertDialog.Builder(this).setTitle("참조 이미지별 강도")
+                .setMessage("각 참조 이미지는 DGL 그래프에 독립적인 strength로 전달됩니다.")
+                .setView(panel)
+                .setNegativeButton("취소", null)
+                .setPositiveButton("저장", (dialog, which) -> {
+                    ipAdapterReferenceStrengths = working.clone();
+                    persistIpAdapterReferenceStrengths();
+                }).show();
+    }
+
     @Override
     protected void onActivityResult(int req, int resultCode, Intent data) {
         super.onActivityResult(req, resultCode, data);
@@ -3136,6 +3235,9 @@ public final class V14Activity extends Activity {
                     }
                     ipAdapterReferenceFiles.clear(); ipAdapterReferenceFiles.addAll(imported);
                     ipAdapterReferenceFile = imported.get(0);
+                    ipAdapterReferenceStrengths = new float[imported.size()];
+                    java.util.Arrays.fill(ipAdapterReferenceStrengths, ipAdapterStrength);
+                    persistIpAdapterReferenceStrengths();
                     StringBuilder paths = new StringBuilder();
                     for (File f : imported) { if (paths.length() > 0) paths.append('|'); paths.append(f.getAbsolutePath()); }
                     prefs.edit().putString("ip_adapter_reference", ipAdapterReferenceFile.getAbsolutePath())
