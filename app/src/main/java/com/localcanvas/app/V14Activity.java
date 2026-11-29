@@ -3440,4 +3440,43 @@ public final class V14Activity extends Activity {
             final String projectId = pendingLoraProjectId;
             TaskRuntime.fileExecutor().submit(() -> {
                 try {
- 
+                    if (projectId == null || projectId.isEmpty()) throw new IOException("LoRA 프로젝트가 선택되지 않았습니다");
+                    File projectDir = new File(loras.trainingDirectory(), projectId);
+                    LoraTrainingProject project = LoraTrainingProject.load(projectDir);
+                    File imageDir = new File(projectDir, "images");
+                    if (!imageDir.exists() && !imageDir.mkdirs()) throw new IOException("학습 이미지 폴더를 만들 수 없습니다");
+                    List<Uri> uris = new ArrayList<>();
+                    if (data.getClipData() != null) {
+                        for (int i = 0; i < data.getClipData().getItemCount(); i++) uris.add(data.getClipData().getItemAt(i).getUri());
+                    } else if (data.getData() != null) uris.add(data.getData());
+                    int added = 0;
+                    for (Uri selected : uris) {
+                        String filename = "image_" + System.currentTimeMillis() + "_" + added + ".img";
+                        File out = new File(imageDir, filename);
+                        File temp = new File(out.getPath() + ".part");
+                        try (java.io.InputStream in = getContentResolver().openInputStream(selected);
+                             java.io.OutputStream os = new java.io.BufferedOutputStream(new java.io.FileOutputStream(temp))) {
+                            if (in == null) continue;
+                            byte[] buf = new byte[64 * 1024]; int n;
+                            while ((n = in.read(buf)) != -1) os.write(buf, 0, n);
+                        }
+                        if (!temp.isFile() || temp.length() == 0) { temp.delete(); continue; }
+                        java.nio.file.Files.move(temp.toPath(), out.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                        try {
+                            Bitmap check = BitmapFactory.decodeFile(out.getAbsolutePath());
+                            if (check == null) { out.delete(); continue; }
+                            check.recycle();
+                        } catch (Exception invalid) { out.delete(); continue; }
+                        project.addImage(out, project.triggerWords);
+                        added++;
+                    }
+                    project.save(projectDir);
+                    int imported = added;
+                    runOnUiThread(() -> { Toast.makeText(this, "학습 이미지 " + imported + "개 추가됨", Toast.LENGTH_SHORT).show(); showModelStore(); });
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(this, "학습 이미지 추가 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            });
+        }
+    }
+}
