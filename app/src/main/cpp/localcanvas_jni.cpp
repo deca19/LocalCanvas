@@ -583,8 +583,55 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
                 failure = std::string("failed to configure option '") + (failedOption ? failedOption : "unknown") + "': " + engineError("unknown option or type/range mismatch");
             } else if (g_cancel_requested.load()) {
                 failure = "generation cancelled";
-            } else if (sd_generate_image(ctx, io, &result) != SD_STATUS_OK) {
-                failure = engineError("image generation failed");
+            } else {
+                sd_status_t generateStatus = sd_generate_image(ctx, io, &result);
+                if (generateStatus != SD_STATUS_OK && useVulkan && cpuFallback && desiredBackend == "vulkan") {
+                    // A Vulkan context can be created successfully and still fail
+                    // during a device-specific diffusion operation. Do not reuse
+                    // that context: invalidate it before retrying on CPU so a
+                    // later request cannot inherit a broken backend state.
+                    std::string vulkanFailure = engineError("Vulkan image generation failed");
+                    if (result) {
+                        sd_result_free(result);
+                        result = nullptr;
+                    }
+                    {
+                        std::lock_guard<std::mutex> l(g_state_mutex);
+                        if (g_cached_ctx == ctx) freeCachedContextLocked();
+                        else if (ctx) sd_ctx_free(ctx);
+                        ctx = nullptr;
+                        g_active_backend = "none";
+                    }
+                    desiredBackend = "cpu";
+                    const std::string cpuKey = model + "|" + vae + "|" + cn + "|" + ipa
+                            + "|cpu|0|" + (enableMmap ? "1" : "0") + "|0";
+                    sd_status_t cpuContextStatus = createContextForBackend(
+                            model, vae, cn, ipa, "cpu", threads, false, enableMmap, false, &ctx);
+                    if (cpuContextStatus == SD_STATUS_OK && ctx) {
+                        {
+                            std::lock_guard<std::mutex> l(g_state_mutex);
+                            g_cached_ctx = ctx;
+                            g_cached_key = cpuKey;
+                            g_active_backend = "cpu";
+                        }
+                        sd_set_generation_progress_callback(ctx, progressCallback, nullptr);
+                        g_progress.store(0);
+                        generateStatus = sd_generate_image(ctx, io, &result);
+                        sd_set_generation_progress_callback(ctx, nullptr, nullptr);
+                        if (generateStatus == SD_STATUS_OK) {
+                            failure.clear();
+                            LOGI("Vulkan generation failed; CPU retry succeeded: %s", vulkanFailure.c_str());
+                        } else {
+                            std::string cpuFailure = engineError("CPU image generation failed after Vulkan fallback");
+                            failure = "Vulkan generation failed (" + vulkanFailure + "); CPU fallback failed (" + cpuFailure + ")";
+                        }
+                    } else {
+                        failure = "Vulkan generation failed (" + vulkanFailure + "); CPU fallback context creation failed ("
+                                + engineError("unknown CPU context error") + ")";
+                    }
+                } else if (generateStatus != SD_STATUS_OK) {
+                    failure = engineError("image generation failed");
+                }
             }
 #undef LC_SET_OPTION
         }
