@@ -60,6 +60,8 @@ public final class GenerationQueue {
         public final int hiresSteps;
         public final String hiresUpscaler;
         public final File initImageFile, maskImageFile, controlImageFile, ipAdapterImageFile;
+        /** Optional multi-reference set. The legacy single file remains for compatibility. */
+        public File[] ipAdapterImageFiles;
         public final float strength, controlStrength, ipAdapterStrength;
         public final String controlType;
         public final long createdAt;
@@ -118,6 +120,7 @@ public final class GenerationQueue {
             this.controlType = controlType;
             this.controlStrength = controlStrength;
             this.ipAdapterImageFile = ipAdapterImageFile;
+            this.ipAdapterImageFiles = ipAdapterImageFile == null ? new File[0] : new File[]{ipAdapterImageFile};
             this.ipAdapterStrength = ipAdapterStrength;
             this.createdAt = createdAt;
         }
@@ -222,6 +225,7 @@ public final class GenerationQueue {
                 cleanupTempFile(w.job.maskImageFile);
                 cleanupTempFile(w.job.controlImageFile);
                 cleanupTempFile(w.job.ipAdapterImageFile);
+                cleanupTempFiles(w.job.ipAdapterImageFiles);
                 currentWork = null;
                 recordHistory(w.job, State.CANCELLED, "취소됨");
                 notifyQueueChanged();
@@ -242,7 +246,25 @@ public final class GenerationQueue {
                     throw new IOException("모델 파일이 없습니다");
                 }
                 Bitmap[] images;
-                if (w.job.ipAdapter != null && w.job.imageEncoder != null && ipaBmp != null) {
+                File[] referenceFiles = validReferenceFiles(w.job.ipAdapterImageFiles);
+                if (w.job.ipAdapter != null && w.job.imageEncoder != null && referenceFiles.length > 1) {
+                    if ((w.job.loraPaths != null && w.job.loraPaths.length > 0)
+                            || w.job.hiresEnabled || initBmp != null || w.job.controlNet != null) {
+                        throw new IOException("현재 다중 IP-Adapter DGL 그래프는 LoRA·Hires.fix·Img2Img·ControlNet 조합을 지원하지 않습니다");
+                    }
+                    Bitmap[] refs = decodeBitmaps(referenceFiles);
+                    try {
+                        String graph = DglIpAdapterGraph.buildWithReferences(w.job.model, w.job.imageEncoder,
+                                w.job.ipAdapter, refs.length, w.job.prompt, w.job.negative, w.job.width,
+                                w.job.height, w.job.steps, w.job.cfg, w.job.seed, w.job.ipAdapterStrength,
+                                w.job.sampler, w.job.scheduler);
+                        Bitmap dglImage = NativeEngine.nativeDglRunWithReferences(graph, refs, commonRoot(w.job));
+                        if (dglImage == null) throw new IOException("다중 IP-Adapter DGL 생성 실패: " + NativeEngine.nativeLastError());
+                        images = new Bitmap[]{dglImage};
+                    } finally {
+                        recycleBitmaps(refs);
+                    }
+                } else if (w.job.ipAdapter != null && w.job.imageEncoder != null && ipaBmp != null) {
                     if ((w.job.loraPaths != null && w.job.loraPaths.length > 0)
                             || w.job.hiresEnabled || initBmp != null) {
                         throw new IOException("현재 IP-Adapter DGL 그래프는 LoRA·Hires.fix·Img2Img 조합을 지원하지 않습니다");
@@ -317,6 +339,7 @@ public final class GenerationQueue {
                 cleanupTempFile(w.job.maskImageFile);
                 cleanupTempFile(w.job.controlImageFile);
                 cleanupTempFile(w.job.ipAdapterImageFile);
+                cleanupTempFiles(w.job.ipAdapterImageFiles);
                 releaseModel(w.job.model);
                 currentWork = null;
                 notifyQueueChanged();
@@ -345,6 +368,35 @@ public final class GenerationQueue {
         if (f != null && f.getName().startsWith("tmp_") && f.isFile()) {
             f.delete();
         }
+    }
+
+    private static void cleanupTempFiles(File[] files) {
+        if (files == null) return;
+        for (File f : files) cleanupTempFile(f);
+    }
+
+    private static File[] validReferenceFiles(File[] files) {
+        if (files == null) return new File[0];
+        List<File> out = new ArrayList<>();
+        for (File f : files) if (f != null && f.isFile()) out.add(f);
+        return out.toArray(new File[0]);
+    }
+
+    private static Bitmap[] decodeBitmaps(File[] files) throws IOException {
+        Bitmap[] out = new Bitmap[files.length];
+        for (int i = 0; i < files.length; i++) {
+            out[i] = decodeOptionalBitmap(files[i]);
+            if (out[i] == null) {
+                recycleBitmaps(out);
+                throw new IOException("IP-Adapter 참조 이미지를 읽을 수 없습니다: " + files[i].getName());
+            }
+        }
+        return out;
+    }
+
+    private static void recycleBitmaps(Bitmap[] bitmaps) {
+        if (bitmaps == null) return;
+        for (Bitmap b : bitmaps) recycleIfUnused(b);
     }
 
     private static Bitmap decodeOptionalBitmap(File f) {

@@ -40,4 +40,8 @@
 - Added Gallery sorting by recent, oldest, name, and favorites.
 - CI run `46251795515` passed with 42 tests, ARM64 native packaging, Vulkan compile/link checks, and APK SHA-256 `8525666DF3CA1F40B4085D3FBB551C09371A4A77E4F7640FB578E2B3C1828EC1`.
 
+## V19.0 continuation
 
+- Added multi-reference IP-Adapter DGL graph and JNI Bitmap-array input.
+- Added Android multi-select reference import and queue cleanup/restoration handling.
+- Added regression coverage for independent named reference inputs.

@@ -46,4 +46,12 @@
 - Local verification: `:app:testDebugUnitTest` passed with 42 tests and `:app:assembleDebug` passed with ARM64 native output.
 - Latest local APK SHA-256: `2E8B00323741B82401770A27C38548F0AFC2B6C8A62E8786B5FB7DA9A6D2EA26`.
 - Latest source checkpoint: local `7d1f00a`; the remote API checkpoint is `ea081a20479521e6faf4af410aaab324b01388d0`.
+## V19.0 continuation checkpoint — multi-reference IP-Adapter
 
+- Added a real DGL multi-reference graph path: each selected image is encoded independently and applied through a separate `ip_adapter::apply` binding. It is not prompt concatenation.
+- Added JNI `nativeDglRunWithReferences` with named inputs `image0` through `image15` and input-count validation.
+- Generation queue now preserves multiple temporary reference files, decodes them asynchronously, invokes the multi-reference graph, and cleans them up safely.
+- Generation UI accepts multiple image selections through Android document picker and restores the selected file set from settings.
+- The multi-reference route intentionally rejects unsupported combinations currently absent from the DGL path: ControlNet, LoRA, Hires.fix, and Img2Img.
+- Verification: `:app:testDebugUnitTest` and `:app:assembleDebug` passed; ARM64 native CMake build passed. Local APK SHA-256: `C67813792E5E25AF6E1E447EA2196A2CF1ABF3FD6E2C056991E49B496245A521`.
+- Runtime generation with real IP-Adapter model files remains unverified here because no model assets or physical target device are available.

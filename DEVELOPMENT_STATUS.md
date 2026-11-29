@@ -76,4 +76,12 @@
 - Local verification passed: 42 unit tests and ARM64 `assembleDebug`.
 - Local APK SHA-256: `2E8B00323741B82401770A27C38548F0AFC2B6C8A62E8786B5FB7DA9A6D2EA26`.
 - Latest remote Actions run for the gallery checkpoint: `46251795515`; it is still running at the time of this update.
+## Latest continuation — multi-reference IP-Adapter
 
+Implemented and locally verified a multi-reference IP-Adapter path. The Android picker can import up to 16 images, the queue stores each reference as a temporary PNG, and JNI passes named Bitmap inputs to a DGL graph that independently encodes and applies each reference. This is an actual engine graph path, not a prompt merge.
+
+The path intentionally rejects ControlNet/LoRA/Hires.fix/Img2Img combinations until an engine graph supporting those combinations is implemented. Physical-device Vulkan, CPU-fallback-after-Vulkan, and real model inference remain excluded from validation by request.
+
+Latest local build: `app/build/outputs/apk/debug/app-debug.apk`  
+SHA-256: `C67813792E5E25AF6E1E447EA2196A2CF1ABF3FD6E2C056991E49B496245A521`  
+Verification: `./gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon --max-workers=2` — success; ARM64 CMake native build included.

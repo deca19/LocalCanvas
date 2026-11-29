@@ -31,6 +31,9 @@ public final class NativeEngine {
     /** Executes a DGL graph with reference image and control-image tensor inputs. */
     public static native Bitmap nativeDglRunWithControl(String source, Bitmap referenceBitmap,
                                                          Bitmap controlBitmap, String allowedRoot);
+    /** Executes a graph with two or more independently encoded reference images. */
+    public static native Bitmap nativeDglRunWithReferences(String source, Bitmap[] referenceBitmaps,
+                                                            String allowedRoot);
     public static native void nativeDglCancel();
     public static native void nativeDglRelease();
     public static native String nativeLastError();

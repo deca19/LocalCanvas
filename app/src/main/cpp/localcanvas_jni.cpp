@@ -377,6 +377,33 @@ Java_com_localcanvas_app_NativeEngine_nativeDglRunWithControl(
 #endif
 }
 
+extern "C" JNIEXPORT jobject JNICALL
+Java_com_localcanvas_app_NativeEngine_nativeDglRunWithReferences(
+        JNIEnv* env, jclass, jstring jSource, jobjectArray jReferences, jstring jAllowedRoot) {
+#if LOCALCANVAS_HAS_SDCPP
+    if (!jReferences) { setError("DGL_REFERENCES_REQUIRED"); return nullptr; }
+    jsize count = env->GetArrayLength(jReferences);
+    if (count < 2 || count > 16) { setError("DGL_REFERENCE_COUNT_INVALID"); return nullptr; }
+    std::vector<std::pair<std::string, jobject>> inputs;
+    inputs.reserve(static_cast<size_t>(count));
+    for (jsize i = 0; i < count; ++i) {
+        jobject bitmap = env->GetObjectArrayElement(jReferences, i);
+        if (!bitmap) {
+            for (const auto& entry : inputs) env->DeleteLocalRef(entry.second);
+            setError("DGL_REFERENCE_BITMAP_REQUIRED");
+            return nullptr;
+        }
+        inputs.emplace_back("image" + std::to_string(i), bitmap);
+    }
+    jobject result = runDglGraph(env, jstrToStd(env, jSource), inputs, jstrToStd(env, jAllowedRoot));
+    for (const auto& entry : inputs) env->DeleteLocalRef(entry.second);
+    return result;
+#else
+    (void)env; (void)jSource; (void)jReferences; (void)jAllowedRoot;
+    return nullptr;
+#endif
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_com_localcanvas_app_NativeEngine_nativeDglCancel(JNIEnv*, jclass) {
 #if LOCALCANVAS_HAS_SDCPP

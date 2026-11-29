@@ -106,6 +106,7 @@ public final class V14Activity extends Activity {
     private float editDenoise = 0.65f;
     private boolean ipAdapterEnabled;
     private File ipAdapterReferenceFile;
+    private final java.util.List<File> ipAdapterReferenceFiles = new java.util.ArrayList<>();
     private String activeCharacterLoraId = "";
 
     // Webtoon scene generation target
@@ -235,6 +236,13 @@ public final class V14Activity extends Activity {
         ipAdapterEnabled = prefs.getBoolean("ip_adapter_enabled", false);
         String savedReference = prefs.getString("ip_adapter_reference", "");
         ipAdapterReferenceFile = savedReference.isEmpty() ? null : new File(savedReference);
+        String savedReferences = prefs.getString("ip_adapter_references", "");
+        if (!savedReferences.isEmpty()) for (String path : savedReferences.split("\\|")) {
+            File f = new File(path); if (f.isFile()) ipAdapterReferenceFiles.add(f);
+        }
+        if (ipAdapterReferenceFiles.isEmpty() && ipAdapterReferenceFile != null && ipAdapterReferenceFile.isFile()) {
+            ipAdapterReferenceFiles.add(ipAdapterReferenceFile);
+        }
 
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         showHome();
@@ -599,12 +607,13 @@ public final class V14Activity extends Activity {
             ipAdapterEnabled = c;
             prefs.edit().putBoolean("ip_adapter_enabled", c).apply();
         });
-        Button ipRefBtn = ui.button(ipAdapterReferenceFile != null && ipAdapterReferenceFile.isFile()
-                ? "참조 이미지 변경" : "참조 이미지 선택");
+        Button ipRefBtn = ui.button(ipAdapterReferenceFiles.size() > 1 ? "참조 이미지 " + ipAdapterReferenceFiles.size() + "장"
+                : (ipAdapterReferenceFile != null && ipAdapterReferenceFile.isFile() ? "참조 이미지 변경" : "참조 이미지 선택"));
         ipRefBtn.setOnClickListener(v -> {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             i.setType("image/*");
             i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
             startActivityForResult(i, REQ_PICK_IP_ADAPTER_REFERENCE);
         });
         ipRow.addView(ipCb, ui.lp(0, ui.dp(48), 1));
@@ -1779,6 +1788,8 @@ public final class V14Activity extends Activity {
             final File finalIpModel = ipModel != null ? ipModel.file : null;
             final File finalEncoderFile = encoderModel != null ? encoderModel.file : null;
             final File finalIpReference = ipAdapterEnabled ? ipAdapterReferenceFile : null;
+            final java.util.ArrayList<File> finalIpReferences = new java.util.ArrayList<>(
+                    ipAdapterEnabled ? ipAdapterReferenceFiles : java.util.Collections.emptyList());
             File controlNetFile = null;
             if (ctrlBmp != null && ctrlType != null && !"none".equalsIgnoreCase(ctrlType)) {
                 ModelManager.Model selectedControl = ControlNetModelSelector.find(
@@ -1816,6 +1827,16 @@ public final class V14Activity extends Activity {
                         hires, 1.5f, 10, 0.5f, "latent",
                         initFile, maskFile, strength, ctrlFile, ctrlType, ctrlStrength,
                         ipReferenceFile, 0.8f, System.currentTimeMillis());
+                if (finalIpReferences.size() > 1) {
+                    java.util.ArrayList<File> copied = new java.util.ArrayList<>();
+                    for (int i = 0; i < finalIpReferences.size(); i++) {
+                        Bitmap b = BitmapFactory.decodeFile(finalIpReferences.get(i).getAbsolutePath());
+                        File f = saveTempBitmap(b, "tmp_ipa_" + jobUid + "_" + i + ".png");
+                        if (b != null && !b.isRecycled()) b.recycle();
+                        if (f != null) copied.add(f);
+                    }
+                    job.ipAdapterImageFiles = copied.toArray(new File[0]);
+                }
 
                 runOnUiThread(() -> {
                     if (genStatusView != null) genStatusView.setText("대기열 추가됨 · 남은 작업 " + (generationQueue.pendingCount() + 1));
@@ -1983,6 +2004,7 @@ public final class V14Activity extends Activity {
                 activeCharacterLoraId = c.linkedLoraId == null ? "" : c.linkedLoraId;
                 ipAdapterEnabled = false;
                 ipAdapterReferenceFile = null;
+                    ipAdapterReferenceFiles.clear();
                 prefs.edit().putBoolean("ip_adapter_enabled", false).remove("ip_adapter_reference").apply();
                 if (promptInput != null) {
                     promptInput.append((promptInput.length() == 0 ? "" : ", ") + c.prompt());
@@ -2047,7 +2069,7 @@ public final class V14Activity extends Activity {
     @Override
     protected void onActivityResult(int req, int resultCode, Intent data) {
         super.onActivityResult(req, resultCode, data);
-        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        if (resultCode != RESULT_OK || data == null) return;
         Uri uri = data.getData();
         if (req == REQ_IMPORT_MODEL || req == REQ_IMPORT_VAE || req == REQ_IMPORT_UPSCALER) {
             ModelManager.AssetType type = (req == REQ_IMPORT_VAE) ? ModelManager.AssetType.VAE
@@ -2077,17 +2099,34 @@ public final class V14Activity extends Activity {
             });
         } else if (req == REQ_PICK_IP_ADAPTER_REFERENCE) {
             TaskRuntime.fileExecutor().submit(() -> {
-                try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                try {
                     File dir = new File(getFilesDir(), "references");
                     dir.mkdirs();
-                    File out = new File(dir, "ip_adapter_reference.png");
-                    try (java.io.OutputStream os = new java.io.FileOutputStream(out)) {
-                        byte[] buf = new byte[8192]; int n;
-                        while ((n = in.read(buf)) >= 0) os.write(buf, 0, n);
+                    java.util.ArrayList<Uri> uris = new java.util.ArrayList<>();
+                    if (data.getClipData() != null) {
+                        for (int i = 0; i < data.getClipData().getItemCount() && i < 16; i++) {
+                            uris.add(data.getClipData().getItemAt(i).getUri());
+                        }
+                    } else if (uri != null) uris.add(uri);
+                    if (uris.isEmpty()) throw new IllegalArgumentException("참조 이미지가 없습니다");
+                    java.util.ArrayList<File> imported = new java.util.ArrayList<>();
+                    for (int i = 0; i < uris.size(); i++) {
+                        File out = new File(dir, "ip_adapter_reference_" + i + ".png");
+                        try (java.io.InputStream in = getContentResolver().openInputStream(uris.get(i));
+                             java.io.OutputStream os = new java.io.FileOutputStream(out)) {
+                            if (in == null) throw new java.io.IOException("참조 이미지 스트림을 열 수 없습니다");
+                            byte[] buf = new byte[8192]; int n;
+                            while ((n = in.read(buf)) >= 0) os.write(buf, 0, n);
+                        }
+                        imported.add(out);
                     }
-                    ipAdapterReferenceFile = out;
-                    prefs.edit().putString("ip_adapter_reference", out.getAbsolutePath()).apply();
-                    runOnUiThread(() -> { Toast.makeText(this, "IP-Adapter 참조 이미지 저장됨", Toast.LENGTH_SHORT).show(); showGenerate(); });
+                    ipAdapterReferenceFiles.clear(); ipAdapterReferenceFiles.addAll(imported);
+                    ipAdapterReferenceFile = imported.get(0);
+                    StringBuilder paths = new StringBuilder();
+                    for (File f : imported) { if (paths.length() > 0) paths.append('|'); paths.append(f.getAbsolutePath()); }
+                    prefs.edit().putString("ip_adapter_reference", ipAdapterReferenceFile.getAbsolutePath())
+                            .putString("ip_adapter_references", paths.toString()).apply();
+                    runOnUiThread(() -> { Toast.makeText(this, "IP-Adapter 참조 이미지 " + imported.size() + "장 저장됨", Toast.LENGTH_SHORT).show(); showGenerate(); });
                 } catch (Exception e) {
                     runOnUiThread(() -> Toast.makeText(this, "참조 이미지 저장 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
                 }

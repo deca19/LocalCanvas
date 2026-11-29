@@ -83,4 +83,11 @@
 - Vulkan backend compile/link evidence is present in the CI build log; physical Vulkan execution remains intentionally excluded.
 - CI APK SHA-256: `8525666DF3CA1F40B4085D3FBB551C09371A4A77E4F7640FB578E2B3C1828EC1`.
 
+## Latest local verification
 
+- Command: `./gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon --max-workers=2`
+- Result: SUCCESS.
+- Native: ARM64 CMake build succeeded; APK packaging succeeded.
+- Added test: `DglIpAdapterGraphTest.multiReferenceGraphUsesIndependentNamedInputs`.
+- APK SHA-256: `C67813792E5E25AF6E1E447EA2196A2CF1ABF3FD6E2C056991E49B496245A521`.
+- Not performed: physical-device inference and Vulkan/CPU fallback runtime validation.

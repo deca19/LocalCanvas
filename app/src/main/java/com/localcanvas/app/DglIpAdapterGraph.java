@@ -11,6 +11,66 @@ final class DglIpAdapterGraph {
         return build(model, encoder, adapter, prompt, negative, width, height, steps, cfg, seed, strength, "dpm++2m", "karras");
     }
 
+    /**
+     * Builds the real multi-reference IP-Adapter graph. Each host image is
+     * encoded independently and applied as a separate IP-Adapter binding;
+     * references are not flattened into prompt text.
+     */
+    static String buildWithReferences(File model, File encoder, File adapter, int referenceCount,
+                                      String prompt, String negative, int width, int height,
+                                      int steps, float cfg, long seed, float strength,
+                                      String method, String scheduler) {
+        require(model, "model");
+        require(encoder, "vision encoder");
+        require(adapter, "IP-Adapter");
+        if (referenceCount < 2 || referenceCount > 16 || width < 64 || height < 64
+                || width % 8 != 0 || height % 8 != 0 || steps < 1 || steps > 200
+                || !Float.isFinite(cfg) || cfg < 1f || cfg > 30f
+                || !Float.isFinite(strength) || strength < 0f || strength > 2f
+                || method == null || method.trim().isEmpty()
+                || scheduler == null || scheduler.trim().isEmpty()) {
+            throw new IllegalArgumentException("Invalid multi-reference IP-Adapter generation settings");
+        }
+        StringBuilder b = new StringBuilder(3000 + referenceCount * 260);
+        b.append("# version: 0.0.0\nvar {\n")
+                .append(" weights = \"").append(q(model.getAbsolutePath())).append("\"\n")
+                .append(" vision_encoder_path = \"").append(q(encoder.getAbsolutePath())).append("\"\n")
+                .append(" ip_adapter_path = \"").append(q(adapter.getAbsolutePath())).append("\"\n")
+                .append(" prompt = \"").append(q(prompt == null ? "" : prompt)).append("\"\n")
+                .append(" negative_prompt = \"").append(q(negative == null ? "" : negative)).append("\"\n")
+                .append(" width = ").append(width).append("\n height = ").append(height)
+                .append("\n steps = ").append(steps).append("\n cfg_scale = ").append(cfg)
+                .append("\n seed = ").append(seed).append("\n strength = ").append(strength)
+                .append("\n}\nfn main(");
+        for (int i = 0; i < referenceCount; i++) {
+            if (i > 0) b.append(", ");
+            b.append("image").append(i);
+        }
+        b.append(") {\n")
+                .append(" unet = load_unet(weights)\n text = load_text_encoder(weights)\n")
+                .append(" vae = load_vae(weights)\n vision = load_vision_encoder(vision_encoder_path)\n")
+                .append(" adapter = ip_adapter::load(ip_adapter_path, family = \"sd1\")\n")
+                .append(" positive = encode_prompt(text, prompt, width = width, height = height)\n")
+                .append(" negative = encode_prompt(text, negative_prompt, width = width, height = height)\n");
+        for (int i = 0; i < referenceCount; i++) {
+            b.append(" embedding").append(i).append(" = encode_vision(vision, image").append(i).append(", pooled = true)\n")
+                    .append(" positive_tokens").append(i).append(" = ip_adapter::project(adapter, embedding").append(i).append(")\n")
+                    .append(" negative_tokens").append(i).append(" = ip_adapter::project(adapter, tensor::zeros_like(embedding").append(i).append("))\n")
+                    .append(" positive = ip_adapter::apply(positive, adapter, positive_tokens").append(i).append(", strength = strength)\n")
+                    .append(" negative = ip_adapter::apply(negative, adapter, negative_tokens").append(i).append(", strength = strength)\n");
+        }
+        b.append(" pos = predictor(unet, positive, prediction = \"eps\")\n")
+                .append(" neg = predictor(unet, negative, prediction = \"eps\")\n")
+                .append(" base = tensor::zeros(latent_shape(vae, width = width, height = height))\n")
+                .append(" guided = cfg(pos, neg, scale = cfg_scale)\n")
+                .append(" sigmas = make_sigmas(guided, latent = base, scheduler = \"").append(q(scheduler)).append("\", steps = steps)\n")
+                .append(" rng = make_rng(\"cuda\", seed = seed)\n")
+                .append(" start = add_noise(guided, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])\n")
+                .append(" latent = sample(start, sigmas, predict = guided, method = \"").append(q(method)).append("\", rng = rng)\n")
+                .append(" image = vae_decode(vae, unet_to_vae_latents(vae, latent))\n return { image = image }\n}\n");
+        return b.toString();
+    }
+
     static String build(File model, File encoder, File adapter, String prompt, String negative,
                         int width, int height, int steps, float cfg, long seed, float strength,
                         String method, String scheduler) {

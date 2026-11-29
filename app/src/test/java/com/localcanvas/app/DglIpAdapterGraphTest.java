@@ -30,4 +30,22 @@ public class DglIpAdapterGraphTest {
         control.delete();
         model.delete(); encoder.delete(); adapter.delete(); root.delete();
     }
+
+    @Test public void multiReferenceGraphUsesIndependentNamedInputs() throws Exception {
+        File root = new File(System.getProperty("java.io.tmpdir"), "lc-dgl-multi-" + System.nanoTime());
+        assertTrue(root.mkdirs());
+        File model = new File(root, "model.safetensors");
+        File encoder = new File(root, "encoder.safetensors");
+        File adapter = new File(root, "adapter.safetensors");
+        assertTrue(model.createNewFile()); assertTrue(encoder.createNewFile()); assertTrue(adapter.createNewFile());
+        String graph = DglIpAdapterGraph.buildWithReferences(model, encoder, adapter, 3,
+                "scene", "bad", 512, 512, 20, 7, 42, .7f, "euler", "discrete");
+        assertTrue(graph.contains("fn main(image0, image1, image2)"));
+        assertTrue(graph.contains("encode_vision(vision, image0"));
+        assertTrue(graph.contains("encode_vision(vision, image1"));
+        assertTrue(graph.contains("encode_vision(vision, image2"));
+        assertTrue(graph.contains("positive = ip_adapter::apply(positive"));
+        assertTrue(graph.contains("negative = ip_adapter::apply(negative"));
+        model.delete(); encoder.delete(); adapter.delete(); root.delete();
+    }
 }
