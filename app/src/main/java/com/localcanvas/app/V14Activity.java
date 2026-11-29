@@ -2483,11 +2483,18 @@ public final class V14Activity extends Activity {
         perfCard.addView(cpuCb);
 
         CheckBox lowMemCb = new CheckBox(this);
-        lowMemCb.setText("저메모리 모드 (VAE Tiling + Direct Conv)");
+        lowMemCb.setText("저메모리 모드 (VAE Tiling)");
         lowMemCb.setTextColor(ui.text);
         lowMemCb.setChecked(prefs.getBoolean("low_mem_mode", perf.recommendLowMemMode));
         lowMemCb.setOnCheckedChangeListener((b, c) -> prefs.edit().putBoolean("low_mem_mode", c).apply());
         perfCard.addView(lowMemCb);
+
+        CheckBox directConvCb = new CheckBox(this);
+        directConvCb.setText("Direct Conv 사용 (실험적, 기본 OFF)");
+        directConvCb.setTextColor(ui.text);
+        directConvCb.setChecked(prefs.getBoolean("direct_conv", false));
+        directConvCb.setOnCheckedChangeListener((b, c) -> prefs.edit().putBoolean("direct_conv", c).apply());
+        perfCard.addView(directConvCb);
 
         Button themeBtn = ui.button(ui.dark ? "라이트 테마로 전환" : "다크 테마로 전환");
         themeBtn.setOnClickListener(v -> {
@@ -2658,6 +2665,7 @@ public final class V14Activity extends Activity {
             final boolean useVulkan = prefs.getBoolean("use_vulkan", true);
             final boolean cpuFallback = prefs.getBoolean("cpu_fallback", true);
             final boolean vaeTiling = prefs.getBoolean("low_mem_mode", perf.recommendLowMemMode);
+            final boolean directConv = prefs.getBoolean("direct_conv", false);
             final boolean hires = prefs.getBoolean("hires", false);
             final String negPrompt = negativeInput != null ? negativeInput.getText().toString() : prefs.getString("negative", "");
             final File vaeFile = vaeModel != null && vaeModel.isInstalled() ? vaeModel.file : null;
@@ -2736,7 +2744,7 @@ public final class V14Activity extends Activity {
                         loraPaths, loraWeights, finalPrompt, negPrompt,
                         w, h, s, cfg, seed, batch, clipSkip, perf.recommendedThreads,
                         jobSampler, jobScheduler,
-                        useVulkan, cpuFallback, true, true, vaeTiling,
+                        useVulkan, cpuFallback, true, true, vaeTiling, directConv,
                         hires, 1.5f, 10, 0.5f, "latent",
                         initFile, maskFile, strength, ctrlFile, ctrlType, ctrlStrength,
                         ipReferenceFile, ipAdapterStrength, System.currentTimeMillis());

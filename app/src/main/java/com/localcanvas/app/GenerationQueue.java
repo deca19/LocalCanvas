@@ -54,7 +54,7 @@ public final class GenerationQueue {
         public final int width, height, steps, threads, batchCount, clipSkip;
         public final float cfg;
         public final long seed;
-        public final boolean useVulkan, cpuFallback, flashAttn, enableMmap, vaeTiling;
+        public final boolean useVulkan, cpuFallback, flashAttn, enableMmap, vaeTiling, directConv;
         public final boolean hiresEnabled;
         public final float hiresScale, hiresDenoise;
         public final int hiresSteps;
@@ -83,7 +83,7 @@ public final class GenerationQueue {
 
         public Job(File m, String p, String n, int w, int h, int s, float c, long sd, int th, String sm, String sc) {
             this(UUID.randomUUID().toString(), m, null, null, null, null, null, null, p, n, w, h, s, c, sd,
-                    1, 1, th, sm, sc, true, true, true, true, false,
+                    1, 1, th, sm, sc, true, true, true, true, false, false,
                     false, 1.5f, 10, 0.5f, "latent",
                     null, null, 0.75f, null, "none", 0.8f, null, 0.8f,
                     System.currentTimeMillis());
@@ -93,7 +93,7 @@ public final class GenerationQueue {
                    String[] loraPaths, float[] loraWeights,
                    String prompt, String negative, int width, int height, int steps, float cfg, long seed,
                    int batchCount, int clipSkip, int threads, String sampler, String scheduler,
-                   boolean useVulkan, boolean cpuFallback, boolean flashAttn, boolean enableMmap, boolean vaeTiling,
+                   boolean useVulkan, boolean cpuFallback, boolean flashAttn, boolean enableMmap, boolean vaeTiling, boolean directConv,
                    boolean hiresEnabled, float hiresScale, int hiresSteps, float hiresDenoise, String hiresUpscaler,
                    File initImageFile, File maskImageFile, float strength,
                    File controlImageFile, String controlType, float controlStrength,
@@ -123,6 +123,7 @@ public final class GenerationQueue {
             this.flashAttn = flashAttn;
             this.enableMmap = enableMmap;
             this.vaeTiling = vaeTiling;
+            this.directConv = directConv;
             this.hiresEnabled = hiresEnabled;
             this.hiresScale = hiresScale;
             this.hiresSteps = hiresSteps;
@@ -159,7 +160,7 @@ public final class GenerationQueue {
                     .put("sampler", sampler).put("scheduler", scheduler)
                     .put("useVulkan", useVulkan).put("cpuFallback", cpuFallback)
                     .put("flashAttn", flashAttn).put("enableMmap", enableMmap)
-                    .put("vaeTiling", vaeTiling).put("hiresEnabled", hiresEnabled)
+                    .put("vaeTiling", vaeTiling).put("directConv", directConv).put("hiresEnabled", hiresEnabled)
                     .put("hiresScale", hiresScale).put("hiresSteps", hiresSteps)
                     .put("hiresDenoise", hiresDenoise).put("hiresUpscaler", hiresUpscaler)
                     .put("initImage", path(initImageFile)).put("maskImage", path(maskImageFile))
@@ -198,7 +199,7 @@ public final class GenerationQueue {
                     o.optString("sampler", "euler"), o.optString("scheduler", "auto"),
                     o.optBoolean("useVulkan", true), o.optBoolean("cpuFallback", true),
                     o.optBoolean("flashAttn", true), o.optBoolean("enableMmap", true),
-                    o.optBoolean("vaeTiling", false), o.optBoolean("hiresEnabled", false),
+                    o.optBoolean("vaeTiling", false), o.optBoolean("directConv", false), o.optBoolean("hiresEnabled", false),
                     (float) o.optDouble("hiresScale", 1.5), o.optInt("hiresSteps", 10),
                     (float) o.optDouble("hiresDenoise", 0.5), o.optString("hiresUpscaler", "latent"),
                     file(o.optString("initImage", "")), file(o.optString("maskImage", "")),
@@ -433,7 +434,7 @@ public final class GenerationQueue {
                         w.job.batchCount, w.job.clipSkip, w.job.threads,
                         w.job.sampler, w.job.scheduler,
                         w.job.useVulkan, w.job.cpuFallback, w.job.flashAttn,
-                        w.job.enableMmap, w.job.vaeTiling,
+                        w.job.enableMmap, w.job.vaeTiling, w.job.directConv,
                         w.job.hiresEnabled, w.job.hiresScale, w.job.hiresSteps, w.job.hiresDenoise, w.job.hiresUpscaler,
                         initBmp, maskBmp, w.job.strength,
                         ctrlBmp, w.job.controlType, w.job.controlStrength,

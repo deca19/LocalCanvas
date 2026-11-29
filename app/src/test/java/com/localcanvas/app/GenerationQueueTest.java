@@ -49,7 +49,7 @@ public class GenerationQueueTest {
                 new File("/models/clip.safetensors"),
                 new String[]{"/loras/style.safetensors"}, new float[]{0.65f},
                 "masterpiece, city", "bad hands", 768, 512, 28, 6.5f, 1234L,
-                2, 2, 6, "dpm++2m", "karras", true, true, false, true, true,
+                2, 2, 6, "dpm++2m", "karras", true, true, false, true, true, true,
                 true, 1.5f, 12, 0.42f, "latent", new File("/tmp/init.png"),
                 new File("/tmp/mask.png"), 0.61f, new File("/tmp/control.png"),
                 "canny", 0.77f, new File("/tmp/reference.png"), 0.83f, 99L);
@@ -87,6 +87,7 @@ public class GenerationQueueTest {
         assertEquals(original.webtoonSceneId, restored.webtoonSceneId);
         assertEquals(original.hiresEnabled, restored.hiresEnabled);
         assertEquals(original.hiresDenoise, restored.hiresDenoise, 0.0001f);
+        assertEquals(original.directConv, restored.directConv);
     }
 
     @Test

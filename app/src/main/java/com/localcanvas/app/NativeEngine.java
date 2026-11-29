@@ -59,7 +59,7 @@ public final class NativeEngine {
             int batchCount, int clipSkip, int threads,
             String sampler, String scheduler,
             boolean useVulkan, boolean cpuFallback, boolean flashAttn,
-            boolean enableMmap, boolean vaeTiling,
+            boolean enableMmap, boolean vaeTiling, boolean directConv,
             boolean hiresEnabled, float hiresScale, int hiresSteps, float hiresDenoise, String hiresUpscaler,
             Bitmap initBitmap, Bitmap maskBitmap, float strength,
             Bitmap controlBitmap, String controlType, float controlStrength,
@@ -71,3 +71,4 @@ public final class NativeEngine {
     public static native Bitmap nativePreprocessCanny(
             Bitmap inputBitmap, float highThreshold, float lowThreshold, float weak, float strong);
 }
+

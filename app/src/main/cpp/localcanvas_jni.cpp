@@ -508,7 +508,7 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
         jint batchCount, jint clipSkip, jint threads,
         jstring jsampler, jstring jscheduler,
         jboolean useVulkan, jboolean cpuFallback, jboolean flashAttn,
-        jboolean enableMmap, jboolean vaeTiling,
+        jboolean enableMmap, jboolean vaeTiling, jboolean directConv,
         jboolean hiresEnabled, jfloat hiresScale, jint hiresSteps, jfloat hiresDenoise, jstring jhiresUpscaler,
         jobject jInitBitmap, jobject jMaskBitmap, jfloat strength,
         jobject jControlBitmap, jstring jControlType, jfloat controlStrength,
@@ -573,9 +573,10 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
     std::string desiredBackend = useVulkan ? "vulkan" : "cpu";
     // VAE tiling is an image option, not a request to enable Direct Conv.
     // Keep the context key independent from that unrelated optimization.
-    const bool directConv = false;
+    const bool directConvEnabled = directConv == JNI_TRUE;
     std::string cacheKey = model + "|" + vae + "|" + cn + "|" + ipa + "|" + desiredBackend
-            + "|" + (flashAttn ? "1" : "0") + "|" + (enableMmap ? "1" : "0") + "|0";
+            + "|" + (flashAttn ? "1" : "0") + "|" + (enableMmap ? "1" : "0")
+            + "|" + (directConvEnabled ? "1" : "0");
 
     sd_ctx_t* ctx = nullptr;
     sd_img_gen_opt_t* io = nullptr;
@@ -593,7 +594,7 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
             ctx = g_cached_ctx;
         } else {
             freeCachedContextLocked();
-            sd_status_t st = createContextForBackend(model, vae, cn, ipa, desiredBackend, threads, flashAttn, enableMmap, directConv, &ctx);
+            sd_status_t st = createContextForBackend(model, vae, cn, ipa, desiredBackend, threads, flashAttn, enableMmap, directConvEnabled, &ctx);
             if (st != SD_STATUS_OK && useVulkan && cpuFallback) {
                 LOGI("Vulkan context creation failed (%s), falling back to CPU", engineError("").c_str());
                 desiredBackend = "cpu";
@@ -796,7 +797,7 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerate(
     jobjectArray arr = Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
             env, cls, jm, nullptr, nullptr, nullptr, nullptr, nullptr, jp, jn,
             width, height, steps, cfg, seed, 1, 1, threads,
-            jsampler, jscheduler, JNI_TRUE, JNI_TRUE, JNI_TRUE, JNI_TRUE, JNI_FALSE,
+            jsampler, jscheduler, JNI_TRUE, JNI_TRUE, JNI_TRUE, JNI_TRUE, JNI_FALSE, JNI_FALSE,
             JNI_FALSE, 1.0f, 0, 0.5f, nullptr,
             nullptr, nullptr, 0.75f,
             nullptr, nullptr, 0.8f,
@@ -904,3 +905,4 @@ Java_com_localcanvas_app_NativeEngine_nativePreprocessCanny(
     return nullptr;
 #endif
 }
+
