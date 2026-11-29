@@ -51,3 +51,14 @@
 - Actions `46256378458` passed for the multi-ControlNet source; APK SHA-256 `a441193c6cbf536c871bbd7f84e7413e0ee0d025d16a1da6ed0aa2af212f29e1`.
 - Connected the multi-ControlNet DGL path to `GenerationQueue.Job` array fields while preserving the single-ControlNet native path.
 - Final queue-wiring CI `46273290480` passed; APK SHA-256 `1816d889b6dc74c340976048ffae1051dbd371bc944b592893459d7653cba03d`.
+
+## 2026-11-30 — local V19.0 verification checkpoint
+
+- Character Studio reference, linked-LoRA, fixed-seed, and region bindings are persisted and covered by regression tests; semantic model conditioning remains unverified.
+- Depth/OpenPose preprocessing remains explicitly unsupported without a bundled real vision runtime/model; luminance/edge proxies are not reported as AI preprocessing.
+- Local command `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` passed with 63 tests and 0 failures/errors.
+- APK: `app/build/outputs/apk/debug/app-debug.apk`; SHA-256 `BB2CDF193A82324A9AA522351E91ED5190788489DDE4ED99F759822EB26D2B63`.
+- Static packaging checks passed: versionCode 161, target SDK 35, ARM64 AArch64 native ELF, required JNI symbols, and `libvulkan.so` dependency.
+- Prerelease artifacts: `v19.0-local-20261130`; CI runner remained stuck and was cancelled, so no CI success or CI APK is claimed for this checkpoint.
+- Physical-device Vulkan, CPU fallback runtime, Adreno, thermal, battery, and real-model inference validation remain excluded or unavailable.
+

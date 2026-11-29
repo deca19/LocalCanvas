@@ -109,3 +109,18 @@ Latest multi-ControlNet CI run `46256378458` also passed compilation, unit tests
 Latest local incremental build after queue wiring: `:app:testDebugUnitTest :app:assembleDebug` SUCCESS; 45 tests and ARM64 native packaging.
 
 Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `1816d889b6dc74c340976048ffae1051dbd371bc944b592893459d7653cba03d`.
+
+## 2026-11-30 local release checkpoint
+
+- Command: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`
+- Result: SUCCESS; 63 tests, 0 failures, 0 errors.
+- Native/package checks: ARM64 CMake build and APK packaging passed. AAPT reports versionCode 161 and target SDK 35. `liblocalcanvas_native.so` is AArch64 and declares `libvulkan.so`.
+- JNI symbols checked: `nativeGenerateEx`, `nativeUpscale`, and `nativePreprocessCanny`.
+- APK: `app/build/outputs/apk/debug/app-debug.apk`
+- APK SHA-256: `BB2CDF193A82324A9AA522351E91ED5190788489DDE4ED99F759822EB26D2B63`
+- Release: `https://github.com/deca19/LocalCanvas/releases/tag/v19.0-local-20261130`
+- APK: `https://github.com/deca19/LocalCanvas/releases/download/v19.0-local-20261130/app-debug.apk`
+- Source ZIP SHA-256: `6DF5B84C4BEFF73BA03645E777048DD1565DFF7178AA50A02DF3122664E3A7BA`
+- GitHub Actions: the latest external runner remained stuck in the build step and was cancelled; no successful CI artifact is claimed for this checkpoint.
+- Not tested by design: physical-device Vulkan/CPU-fallback runtime, Adreno 840 compatibility, thermal/battery behavior, and real-model inference quality.
+
