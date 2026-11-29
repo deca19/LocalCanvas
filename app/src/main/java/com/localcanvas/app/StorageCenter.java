@@ -103,7 +103,7 @@ public final class StorageCenter {
         File backupDir = new File(c.getFilesDir(), "backups");
         backupDir.mkdirs();
         File out = new File(backupDir, "localcanvas_backup_" + System.currentTimeMillis() + ".json");
-        Files.write(out.toPath(), root.toString(2).getBytes(StandardCharsets.UTF_8));
+        writeAtomically(out, root.toString(2).getBytes(StandardCharsets.UTF_8));
         return out;
     }
 
@@ -112,22 +112,42 @@ public final class StorageCenter {
         File[] files = backupDir.listFiles((d, n) -> n.endsWith(".json"));
         if (files == null || files.length == 0) return false;
         java.util.Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+        for (File backup : files) {
+            try {
+                String raw = new String(Files.readAllBytes(backup.toPath()), StandardCharsets.UTF_8);
+                JSONObject root = new JSONObject(raw);
+                if (root.has("settings")) {
+                    restorePrefs(c.getSharedPreferences("v14_settings", Context.MODE_PRIVATE), root.getJSONObject("settings"));
+                }
+                if (root.has("prompts")) {
+                    restorePrefs(c.getSharedPreferences("prompt_studio", Context.MODE_PRIVATE), root.getJSONObject("prompts"));
+                }
+                if (root.has("characters")) {
+                    characters.importAllJson(root.getJSONObject("characters").toString());
+                }
+                return true;
+            } catch (Exception e) {
+                DiagnosticsCenter.log("BACKUP_ERR", "백업 복원 건너뜀(" + backup.getName() + "): " + e.getMessage());
+            }
+        }
+        return false;
+    }
+
+    static void writeAtomically(File target, byte[] data) throws Exception {
+        if (target == null || data == null) throw new IllegalArgumentException("백업 저장 대상이 없습니다");
+        File parent = target.getParentFile();
+        if (parent != null && !parent.exists() && !parent.mkdirs()) throw new java.io.IOException("백업 폴더를 만들 수 없습니다");
+        File temp = new File(target.getPath() + ".part");
         try {
-            String raw = new String(Files.readAllBytes(files[0].toPath()), StandardCharsets.UTF_8);
-            JSONObject root = new JSONObject(raw);
-            if (root.has("settings")) {
-                restorePrefs(c.getSharedPreferences("v14_settings", Context.MODE_PRIVATE), root.getJSONObject("settings"));
+            Files.write(temp.toPath(), data);
+            try {
+                Files.move(temp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.move(temp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }
-            if (root.has("prompts")) {
-                restorePrefs(c.getSharedPreferences("prompt_studio", Context.MODE_PRIVATE), root.getJSONObject("prompts"));
-            }
-            if (root.has("characters")) {
-                characters.importAllJson(root.getJSONObject("characters").toString());
-            }
-            return true;
-        } catch (Exception e) {
-            DiagnosticsCenter.log("BACKUP_ERR", "백업 복원 실패: " + e.getMessage());
-            return false;
+        } finally {
+            if (temp.isFile()) temp.delete();
         }
     }
 
@@ -158,3 +178,4 @@ public final class StorageCenter {
                 + "사용 가능: " + freeMb + " MB" + warn;
     }
 }
+

@@ -30,6 +30,17 @@ public class StorageAndStudioTest {
     }
 
     @Test
+    public void backupWritesAtomicallyAndRemovesPartialFile() throws Exception {
+        File dir = Files.createTempDirectory("lc-backup-atomic").toFile();
+        File target = new File(dir, "nested/backup.json");
+        byte[] bytes = "{\"schema\":15}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        StorageCenter.writeAtomically(target, bytes);
+        assertTrue(target.isFile());
+        assertTrue(java.util.Arrays.equals(bytes, Files.readAllBytes(target.toPath())));
+        assertFalse(new File(target.getPath() + ".part").exists());
+    }
+
+    @Test
     public void galleryFolderNamesAreSafeAndBounded() {
         String normalized = GalleryRepository.normalizeFolder("  scenes\\episode/01\n  ");
         assertEquals("scenes_episode_01", normalized);
