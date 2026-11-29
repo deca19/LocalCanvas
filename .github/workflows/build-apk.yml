@@ -60,6 +60,8 @@ jobs:
       - name: 5. Install Android SDK NDK CMake and Vulkan tools
         run: |
           set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          export PATH="$SDK_ROOT/ndk/27.2.12479018/shader-tools/linux-x86_64:$PATH"
           apt_missing=0
           for tool in ninja glslc unzip readelf file; do
             command -v "$tool" >/dev/null 2>&1 || apt_missing=1
@@ -68,7 +70,6 @@ jobs:
             timeout 10m sudo apt-get update
             timeout 10m sudo apt-get install -y ninja-build glslc libvulkan-dev unzip binutils file
           fi
-          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           SDKMANAGER=$(find "$SDK_ROOT" -type f -name sdkmanager | head -n 1)
           test -n "$SDKMANAGER"
           sdk_missing=0
@@ -83,6 +84,8 @@ jobs:
           else
             echo "Android SDK components restored from cache; skipping sdkmanager"
           fi
+          export PATH="$SDK_ROOT/ndk/27.2.12479018/shader-tools/linux-x86_64:$PATH"
+          command -v glslc >/dev/null 2>&1 || test -x "$SDK_ROOT/ndk/27.2.12479018/shader-tools/linux-x86_64/glslc"
 
       - name: 6. Fetch pinned stable-diffusion.cpp engine
         run: |
