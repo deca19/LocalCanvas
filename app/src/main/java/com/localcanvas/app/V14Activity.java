@@ -56,6 +56,7 @@ public final class V14Activity extends Activity {
     private static final int REQ_PICK_CONTROLNET_REFERENCE = 89;
     private static final int REQ_EXPORT_MODEL = 90;
     private static final int REQ_PICK_MULTI_CONTROLNET_REFERENCE = 91;
+    private static final int REQ_IMPORT_PROJECT_ARCHIVE = 92;
 
     private static final String[] SAMPLERS = {
             "euler", "euler_a", "heun", "dpm2", "dpm++2s_a", "dpm++2m", "dpm++2mv2", "ddim_trailing", "lcm"
@@ -1664,6 +1665,14 @@ public final class V14Activity extends Activity {
         LinearLayout top = ui.col();
         top.addView(name);
         top.addView(create);
+        Button importProject = ui.button("프로젝트 ZIP 복원");
+        importProject.setOnClickListener(v -> {
+            Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            pick.setType("application/zip");
+            pick.addCategory(Intent.CATEGORY_OPENABLE);
+            startActivityForResult(pick, REQ_IMPORT_PROJECT_ARCHIVE);
+        });
+        top.addView(importProject);
         ui.card(content, top);
 
         for (File proj : projects.list()) {
@@ -2964,6 +2973,31 @@ public final class V14Activity extends Activity {
                     runOnUiThread(this::showModelStore);
                 } catch (Exception e) {
                     runOnUiThread(() -> Toast.makeText(this, "LoRA 가져오기 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            });
+        } else if (req == REQ_IMPORT_PROJECT_ARCHIVE) {
+            TaskRuntime.fileExecutor().submit(() -> {
+                File staged = new File(getCacheDir(), "project_import_" + System.currentTimeMillis() + ".zip");
+                File part = new File(staged.getPath() + ".part");
+                try {
+                    try (java.io.InputStream in = getContentResolver().openInputStream(uri);
+                     java.io.OutputStream out = new java.io.BufferedOutputStream(new java.io.FileOutputStream(part))) {
+                        if (in == null) throw new IOException("ZIP 파일을 열 수 없습니다");
+                        byte[] buffer = new byte[64 * 1024]; int read;
+                        while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+                    }
+                    java.nio.file.Files.move(part.toPath(), staged.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    try {
+                        File imported = projects.importProjectArchive(staged);
+                        runOnUiThread(() -> { Toast.makeText(this, "프로젝트 복원 완료: " + imported.getName(), Toast.LENGTH_LONG).show(); showProjectEditor(); });
+                    } finally {
+                        staged.delete();
+                        part.delete();
+                    }
+                } catch (Exception e) {
+                    staged.delete();
+                    part.delete();
+                    runOnUiThread(() -> Toast.makeText(this, "프로젝트 복원 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
                 }
             });
         } else if (req == REQ_PICK_MULTI_CONTROLNET_REFERENCE) {

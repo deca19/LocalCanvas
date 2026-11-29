@@ -348,7 +348,16 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Local APK SHA-256: `7E4F7347A2BFE67AE68E42CF10B98361AB651FBB2D50A8FF9DCE7C92D2EBF875`.
 
+## Latest continuation — secure webtoon project archive restore
+
+- Added a project ZIP restore action that stages the user-selected document before import and cleans both staged and partial files on success or failure.
+- Restore rejects absolute paths, backslash traversal, canonical-path escapes, more than 10,000 entries, more than 1 GiB of uncompressed data, and archives without `storyboard.json`.
+- Valid archives are extracted into a temporary project directory and atomically moved into the app project root under a collision-safe name; existing projects are never overwritten.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
+- Latest local APK SHA-256: `890C1000B441052CEEA9AE7F4F7F4E22ACAC59783351D420CD9A35F2DEB0A3BC`.
+
 ## Latest continuation — complete webtoon project archive
+
 
 - Added a project-level ZIP backup action in the webtoon editor.
 - The archive contains the storyboard JSON plus all project-local scene images and attachments; it is written to a `.part` file and atomically renamed after completion.

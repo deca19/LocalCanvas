@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CancellationException;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 /**
@@ -171,6 +172,76 @@ public final class ProjectManager {
             if (temp.isFile()) temp.delete();
         }
         return out;
+    }
+
+    /** Imports a project ZIP into a new project directory after traversal/size validation. */
+    public File importProjectArchive(File archive) throws IOException {
+        if (archive == null || !archive.isFile()) throw new IOException("프로젝트 ZIP 파일이 없습니다");
+        File rootDir = root.getCanonicalFile();
+        if (!rootDir.exists() && !rootDir.mkdirs()) throw new IOException("프로젝트 폴더를 만들 수 없습니다");
+        String base = archive.getName().replaceFirst("(?i)\\.zip$", "").replaceAll("[^A-Za-z0-9._-]", "_");
+        if (base.isEmpty()) base = "imported_project";
+        if (base.length() > 48) base = base.substring(0, 48);
+        File destination = new File(rootDir, base);
+        int suffix = 1;
+        while (destination.exists()) destination = new File(rootDir, base + "_" + suffix++);
+        File temp = new File(rootDir, ".import_" + UUID.randomUUID());
+        if (!temp.mkdirs()) throw new IOException("임시 프로젝트 폴더를 만들 수 없습니다");
+        long totalBytes = 0;
+        int entries = 0;
+        try (ZipInputStream zip = new ZipInputStream(new BufferedInputStream(new FileInputStream(archive)))) {
+            ZipEntry entry;
+            byte[] buffer = new byte[64 * 1024];
+            while ((entry = zip.getNextEntry()) != null) {
+                if (++entries > 10000) throw new IOException("ZIP 항목 수가 너무 많습니다");
+                String name = entry.getName();
+                if (name == null || name.isEmpty() || name.startsWith("/") || name.startsWith("\\")
+                        || name.contains("\\") || name.contains("../") || name.equals("..") || name.startsWith("../")) {
+                    throw new IOException("허용되지 않은 ZIP 경로입니다");
+                }
+                File target = new File(temp, name);
+                String tempPath = temp.getCanonicalPath() + File.separator;
+                if (!target.getCanonicalPath().startsWith(tempPath)) throw new IOException("ZIP 경로가 프로젝트 밖을 가리킵니다");
+                if (entry.isDirectory()) {
+                    if (!target.exists() && !target.mkdirs()) throw new IOException("ZIP 폴더를 만들 수 없습니다");
+                } else {
+                    File parent = target.getParentFile();
+                    if (parent != null && !parent.exists() && !parent.mkdirs()) throw new IOException("ZIP 폴더를 만들 수 없습니다");
+                    try (BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(target))) {
+                        int read;
+                        while ((read = zip.read(buffer)) != -1) {
+                            totalBytes += read;
+                            if (totalBytes > 1024L * 1024L * 1024L) throw new IOException("압축 해제 크기가 1GB를 초과합니다");
+                            out.write(buffer, 0, read);
+                        }
+                    }
+                }
+                zip.closeEntry();
+            }
+        } catch (IOException e) {
+            deleteRecursively(temp);
+            throw e;
+        }
+        if (!new File(temp, "storyboard.json").isFile()) {
+            deleteRecursively(temp);
+            throw new IOException("storyboard.json이 없는 프로젝트 ZIP입니다");
+        }
+        try {
+            Files.move(temp.toPath(), destination.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+            Files.move(temp.toPath(), destination.toPath());
+        } catch (IOException e) {
+            deleteRecursively(temp);
+            throw e;
+        }
+        return destination;
+    }
+
+    private static void deleteRecursively(File file) {
+        if (file == null || !file.exists()) return;
+        File[] children = file.listFiles();
+        if (children != null) for (File child : children) deleteRecursively(child);
+        file.delete();
     }
 
     private static void zipDirectory(File current, File base, ZipOutputStream zip) throws IOException {
