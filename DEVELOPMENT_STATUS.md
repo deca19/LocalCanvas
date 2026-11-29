@@ -3,8 +3,8 @@
 ## Current baseline
 
 - Branch: `fix/v16.1-core`
-- Latest local source commit: `dc00d7173f624c0c1581cff64b5bbdc20d44cd8c`
-- Latest remote source commit: `854737bb3ca29ba31a26d2c0b2dd55933a860a35`
+- Latest local source commit: `c7e0f118f1954d30e3e253cb160350121432ee57`
+- Latest remote source commit: `ccb7ae56c9b15d1309a9323e02ac05fe615a8437`
 - Engine baseline: stable-diffusion.cpp `dee497f4df67786a24a30b46176ebc188f247192`
 - Working environment: project-local Android SDK, NDK `27.2.12479018`, CMake `3.22.1`, Gradle `8.9`
 
@@ -13,10 +13,10 @@
 - LoRA dataset picker accepts images plus optional same-basename `.txt` sidecar captions.
 - Sidecars are read as UTF-8, normalized, matched case-insensitively by basename, and never passed to the bitmap decoder.
 - Local commands passed: `:app:testDebugUnitTest`, `:app:lintDebug`, `:app:assembleDebug` with `--no-daemon --max-workers=1`.
-- Unit-test result: 66 tests passed, 0 failures, 0 errors.
+- Unit-test result: 68 tests passed, 0 failures, 0 errors.
 - APK: `app/build/outputs/apk/debug/app-debug.apk`.
-- APK SHA-256: `E665E4F19B0794E179C446FF160C4E67008238689D4AADC3CD441545DC732807`.
-- Remote branch update: commit `854737bb3ca29ba31a26d2c0b2dd55933a860a35`.
+- APK SHA-256: `CE3F7D8B9A86284CB38640982ED03C4C2008517C15BA44F83943847AC51E72C6`.
+- Remote branch update: commit `ccb7ae56c9b15d1309a9323e02ac05fe615a8437`.
 - This does not implement AI autocaptioning or native LoRA training; those remain explicitly partial.
 
 ## Completed in this session

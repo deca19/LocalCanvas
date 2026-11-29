@@ -2,11 +2,11 @@
 
 ## 2026-11-30 latest local verification
 
-- Source commit: `dc00d7173f624c0c1581cff64b5bbdc20d44cd8c`.
-- `:app:testDebugUnitTest`: PASS, 66 tests, 0 failures, 0 errors.
+- Source commit: `c7e0f118f1954d30e3e253cb160350121432ee57`.
+- `:app:testDebugUnitTest`: PASS, 68 tests, 0 failures, 0 errors.
 - `:app:lintDebug`: PASS.
 - `:app:assembleDebug`: PASS, including ARM64 CMake/native build.
-- APK SHA-256: `E665E4F19B0794E179C446FF160C4E67008238689D4AADC3CD441545DC732807`.
+- APK SHA-256: `CE3F7D8B9A86284CB38640982ED03C4C2008517C15BA44F83943847AC51E72C6`.
 - LoRA dataset image plus same-basename UTF-8 `.txt` sidecar caption pairing: Java-compiled and packaged; no physical document-provider test was claimed.
 - GitHub Actions run `46320472374` for remote commit `854737bb3ca29ba31a26d2c0b2dd55933a860a35`: still `in_progress` at report time.
 - Real model inference, physical Vulkan/CPU fallback, thermal, battery, and Adreno checks remain excluded.
