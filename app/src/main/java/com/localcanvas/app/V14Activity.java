@@ -1060,6 +1060,16 @@ public final class V14Activity extends Activity {
                     Button editCaptions = ui.button("캡션 편집");
                     editCaptions.setOnClickListener(v -> showLoraCaptionEditor(project));
                     projectCard.addView(editCaptions);
+                    Button exportDataset = ui.button("학습 데이터셋 매니페스트 내보내기");
+                    exportDataset.setOnClickListener(v -> {
+                        try {
+                            File manifest = project.exportDatasetManifest(projectDir);
+                            Toast.makeText(this, "데이터셋 매니페스트 저장됨: " + manifest.getName(), Toast.LENGTH_SHORT).show();
+                        } catch (Exception e) {
+                            Toast.makeText(this, "데이터셋 내보내기 실패: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        }
+                    });
+                    projectCard.addView(exportDataset);
                     ui.card(content, projectCard);
                 } catch (Exception ignored) {}
             }
