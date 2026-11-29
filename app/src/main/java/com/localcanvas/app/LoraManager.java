@@ -118,6 +118,26 @@ public final class LoraManager {
         return out;
     }
 
+    /**
+     * Checks the conservative architecture contract before a LoRA reaches JNI.
+     * Unknown architectures are rejected instead of being presented as safely
+     * compatible; callers can explicitly change the stored metadata after
+     * verifying a custom model.
+     */
+    public static boolean isCompatible(String loraArchitecture, String modelArchitecture) {
+        String lora = normalizeArchitecture(loraArchitecture);
+        String model = normalizeArchitecture(modelArchitecture);
+        if (lora.isEmpty() || model.isEmpty()) return false;
+        if (lora.contains("sd1") || lora.contains("1.5")) return model.contains("sd1") || model.contains("1.5");
+        if (lora.contains("sdxl")) return model.contains("sdxl");
+        if (lora.contains("flux")) return model.contains("flux") || model.contains("dit");
+        return false;
+    }
+
+    private static String normalizeArchitecture(String value) {
+        return value == null ? "" : value.toLowerCase(Locale.US).replaceAll("[^a-z0-9.]+", "");
+    }
+
     public File importLora(Uri uri, String id, String name, String category, String arch, String triggers) throws IOException {
         ModelManager.validId(id);
         String fileName = id.endsWith(".safetensors") ? id : id + ".safetensors";
@@ -318,3 +338,4 @@ public final class LoraManager {
         try { return new JSONObject(raw); } catch (Exception e) { return new JSONObject(); }
     }
 }
+

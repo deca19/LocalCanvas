@@ -231,6 +231,13 @@
 - Unsupported sampler or scheduler names are rejected before jobs are added; the existing 32-job cap applies to the full Cartesian product.
 - Added unit coverage for sampler/scheduler expansion and invalid-choice rejection.
 - Targeted `GenerationComparisonPlanTest` passed; full APK verification follows this checkpoint.
+
+## V19.0 continuation checkpoint — LoRA architecture compatibility gate
+
+- Active LoRA entries are now checked against the selected checkpoint architecture before a job is enqueued.
+- SD 1.5, SDXL, and FLUX/DiT compatibility is normalized from the stored model metadata; unknown or mismatched architectures are rejected with an explicit message.
+- Added unit coverage for matching, mismatched, and unknown architecture combinations.
+- This gate does not claim that a compatible LoRA has been runtime-tested on a physical device; native/model inference remains separately tracked.
 ## Latest continuation — multi-reference IP-Adapter
 
 Implemented and locally verified a multi-reference IP-Adapter path. The Android picker can import up to 16 images, the queue stores each reference as a temporary PNG, and JNI passes named Bitmap inputs to a DGL graph that independently encodes and applies each reference. This is an actual engine graph path, not a prompt merge.
