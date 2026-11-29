@@ -32,6 +32,14 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: 3a. Restore Android SDK cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk
+            ~/.android
+          key: localcanvas-android-sdk-${{ runner.os }}-api35-ndk27-cmake322
+
       - name: 4. Verify checked-out V16.1 source
         run: |
           test -f settings.gradle
@@ -51,12 +59,16 @@ jobs:
 
       - name: 5. Install Android SDK NDK CMake and Vulkan tools
         run: |
+          set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y ninja-build glslc libvulkan-dev unzip binutils file
-          SDKMANAGER=$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}" -type f -name sdkmanager | head -n 1)
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          SDKMANAGER=$(find "$SDK_ROOT" -type f -name sdkmanager | head -n 1)
           test -n "$SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+          timeout 5m bash -c "yes | '$SDKMANAGER' --sdk_root='$SDK_ROOT' --licenses" >/dev/null 2>&1 || true
+          timeout 20m "$SDKMANAGER" --sdk_root="$SDK_ROOT" \
+            "platform-tools" "platforms;android-35" "build-tools;35.0.0" \
+            "ndk;27.2.12479018" "cmake;3.22.1"
 
       - name: 6. Fetch pinned stable-diffusion.cpp engine
         run: |
