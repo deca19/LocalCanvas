@@ -48,4 +48,23 @@ public class DglIpAdapterGraphTest {
         assertTrue(graph.contains("negative = ip_adapter::apply(negative"));
         model.delete(); encoder.delete(); adapter.delete(); root.delete();
     }
+
+    @Test public void multiControlGraphUsesIndependentHintsAndModels() throws Exception {
+        File root = new File(System.getProperty("java.io.tmpdir"), "lc-dgl-control-multi-" + System.nanoTime());
+        assertTrue(root.mkdirs());
+        File model = new File(root, "model.safetensors");
+        File c0 = new File(root, "canny.safetensors");
+        File c1 = new File(root, "depth.safetensors");
+        assertTrue(model.createNewFile()); assertTrue(c0.createNewFile()); assertTrue(c1.createNewFile());
+        String graph = DglIpAdapterGraph.buildWithControls(model, new File[]{c0, c1},
+                new String[]{"canny", "depth"}, 512, 512, 20, 7, 42, "scene", "bad",
+                new float[]{.8f, .5f}, "euler", "discrete");
+        assertTrue(graph.contains("fn main(control_image0, control_image1)"));
+        assertTrue(graph.contains("controlnet::load(\""));
+        assertTrue(graph.contains("control_image0"));
+        assertTrue(graph.contains("control_image1"));
+        assertTrue(graph.contains("type = \"canny\""));
+        assertTrue(graph.contains("type = \"depth\""));
+        model.delete(); c0.delete(); c1.delete(); root.delete();
+    }
 }
