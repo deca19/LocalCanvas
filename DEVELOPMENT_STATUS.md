@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 portable DGL RNG APK checkpoint
+
+- Source: `e764b84d29c0e766fb8cc93a7af3df52be1c2860`.
+- Actions [46368927844](https://github.com/deca19/LocalCanvas/actions/runs/46368927844) passed Java/resources, JUnit, Lint, ARM64 native compilation, JNI/Vulkan checks, and APK packaging.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug`.
+- APK SHA-256: `810E63B8353A5C3337527A24907D705349508728EEA79D528FB5F1FB5727434C`.
+- APK contains the ARM64 native engine, ONNX Runtime, and TensorFlow Lite libraries. This remains compile/package verification, not physical-device inference.
+
 ## 2026-11-30 DGL host execution and portable RNG checkpoint
 
 - DGL host workflow [46368190849](https://github.com/deca19/LocalCanvas/actions/runs/46368190849) passed on Ubuntu with stable-diffusion.cpp `dee497f`.

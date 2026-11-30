@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 portable DGL RNG APK checkpoint
+
+- Source `e764b84d29c0e766fb8cc93a7af3df52be1c2860` built successfully in Actions `46368927844`.
+- APK SHA-256: `810E63B8353A5C3337527A24907D705349508728EEA79D528FB5F1FB5727434C`.
+- The change removes CUDA-only RNG selection from Android DGL graphs; actual model inference remains unverified.
+
 ## 2026-11-30 DGL host execution checkpoint
 
 - Ubuntu Actions `46368190849` successfully built the pinned stable-diffusion.cpp CPU library and ran `sd_dgl_check` plus `sd_dgl_run` tensor verification.

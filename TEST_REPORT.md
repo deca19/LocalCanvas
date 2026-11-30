@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-11-30 portable DGL RNG APK verification
+
+- Actions [46368927844](https://github.com/deca19/LocalCanvas/actions/runs/46368927844): PASS.
+- Source head: `e764b84d29c0e766fb8cc93a7af3df52be1c2860`.
+- ARM64 APK SHA-256: `810E63B8353A5C3337527A24907D705349508728EEA79D528FB5F1FB5727434C`.
+- APK inspection found `liblocalcanvas_native.so`, `libonnxruntime.so`, `libonnxruntime4j_jni.so`, and `libtensorflowlite_jni.so` under `lib/arm64-v8a/`.
+
 ## 2026-11-30 DGL host smoke verification
 
 - Actions [46368190849](https://github.com/deca19/LocalCanvas/actions/runs/46368190849): PASS.
