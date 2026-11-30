@@ -218,3 +218,11 @@
 - The pinned stable-diffusion.cpp source exposes DGL `controlnet::apply` and control-image kind syntax, but does not expose an Android C API for Depth/OpenPose preprocessing.
 - The app now bundles ONNX Runtime Android and TensorFlow Lite Android, with catalog-managed MiDaS ONNX and lightweight OpenPose TFLite preprocessors. Missing or invalid preprocessor files still cause an explicit failure; luminance and edge filters are not presented as AI depth/pose output.
 - Depth is limited to MiDaS v2.1 Small CPU inference, and OpenPose is limited to a single 18-keypoint body model. Android device runtime and broader pose coverage remain unverified or incomplete.
+## 2026-11-30 character sheet queue checkpoint
+
+- Character Studio now exposes `시트 생성`, which queues four independent prompts: front, side, back, and expression sheet.
+- The workflow uses the existing generation queue, model integrity checks, LoRA/ControlNet/IP-Adapter settings, and gallery completion path.
+- This is four independent generation jobs, not an engine-level multi-region generation claim.
+- Local verification: 80 unit tests, 0 failures/errors, Java compilation, Lint, ARM64 native build, and APK packaging passed.
+- Local APK SHA-256: `DB35382D4CC7432FCD32CA7489241DF3F0D5360C2C51ECC506560A292D90F623`.
+

@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-11-30 character sheet queue checkpoint
+
+- Added `CharacterSheetPlan` and a Character Studio `시트 생성` action for four independent queued views.
+- Command: `gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`.
+- Result: 80 tests passed, 0 failures/errors; Java compilation, Lint, ARM64 native build, and APK packaging passed.
+- Local APK SHA-256: `DB35382D4CC7432FCD32CA7489241DF3F0D5360C2C51ECC506560A292D90F623`.
+- Remote Actions run `46365928609` is queued for this source checkpoint.
+
 ## 2026-11-30 LoRA JNI boundary validation
 
 - Native generation now rejects missing paired LoRA arrays, mismatched path/weight counts, non-finite weights, and weights outside `-2..2` instead of silently truncating or forwarding invalid values.
