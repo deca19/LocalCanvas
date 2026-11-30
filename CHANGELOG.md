@@ -156,5 +156,6 @@
 - Corrupt, hash-mismatched, downloading, or dependency-incomplete files are rejected before JNI.
 - Verification: 73 unit tests, Lint, ARM64 native build, and APK packaging passed.
 - APK SHA-256: `F40B900DCB492FCA89CC50A22B80A18E42E34FAF6DA043E27A2AF650CE7CF589`.
+- Actions `46352773162` was cancelled during SDK-cache restoration; local verification remains authoritative.
 
 

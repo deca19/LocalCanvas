@@ -146,5 +146,6 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - Model selection now performs `ModelManager.inspect()` asynchronously before queue submission.
 - APK SHA-256: `F40B900DCB492FCA89CC50A22B80A18E42E34FAF6DA043E27A2AF650CE7CF589`.
 - Physical-device runtime and real-model inference: NOT VERIFIED by design.
+- Actions `46352773162` was cancelled during SDK-cache restoration; no CI artifact is claimed.
 
 

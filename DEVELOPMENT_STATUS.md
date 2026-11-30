@@ -482,5 +482,6 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Files that are present but corrupt, hash-mismatched, downloading, or missing dependencies are rejected before queue submission with a visible status message.
 - Local verification: full unit tests, Lint, ARM64 CMake/native build, and APK packaging passed.
 - Local APK SHA-256: `F40B900DCB492FCA89CC50A22B80A18E42E34FAF6DA043E27A2AF650CE7CF589`.
+- Actions `46352773162` was cancelled after the GitHub runner remained in SDK-cache restoration; the local verification above is authoritative for this checkpoint.
 
 
