@@ -489,7 +489,9 @@ public final class GenerationQueue {
                     } finally {
                         recycleBitmaps(refs);
                     }
-                } else if (w.job.ipAdapter != null && w.job.imageEncoder != null && ipaBmp != null) {
+                } else if (shouldUseDglSingleIpAdapter(w.job.imageEncoder != null, ipaBmp != null,
+                        w.job.loraPaths != null && w.job.loraPaths.length > 0,
+                        w.job.hiresEnabled, initBmp != null)) {
                     if ((w.job.loraPaths != null && w.job.loraPaths.length > 0)
                             || w.job.hiresEnabled || initBmp != null) {
                         throw new IOException("현재 IP-Adapter DGL 그래프는 LoRA·Hires.fix·Img2Img 조합을 지원하지 않습니다");
@@ -599,6 +601,21 @@ public final class GenerationQueue {
             }
         }
         return base;
+    }
+
+    /**
+     * DGL is used for the reference-aware path only when its graph contract
+     * covers the whole job. The native C API accepts LoRA and IP-Adapter
+     * options on the same generation object, so a single-reference job with
+     * LoRA falls through to nativeGenerateEx instead of being rejected by the
+     * DGL-only restriction.
+     */
+    static boolean shouldUseDglSingleIpAdapter(boolean hasImageEncoder,
+                                               boolean hasReferenceBitmap,
+                                               boolean hasLora,
+                                               boolean hiresEnabled,
+                                               boolean hasInitImage) {
+        return hasImageEncoder && hasReferenceBitmap && !hasLora && !hiresEnabled && !hasInitImage;
     }
 
     /**

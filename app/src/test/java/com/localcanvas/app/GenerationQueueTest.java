@@ -15,6 +15,13 @@ import static org.junit.Assert.assertArrayEquals;
 
 public class GenerationQueueTest {
     @Test
+    public void singleIpAdapterWithLoraUsesNativeContractInsteadOfDglRestriction() {
+        assertTrue(GenerationQueue.shouldUseDglSingleIpAdapter(true, true, false, false, false));
+        assertFalse(GenerationQueue.shouldUseDglSingleIpAdapter(true, true, true, false, false));
+        assertFalse(GenerationQueue.shouldUseDglSingleIpAdapter(true, true, false, true, false));
+        assertFalse(GenerationQueue.shouldUseDglSingleIpAdapter(true, true, false, false, true));
+    }
+    @Test
     public void queuedJobsAreConsumedOneAtATimeAndBothFinish() throws Exception {
         GenerationQueue q = new GenerationQueue();
         CountDownLatch done = new CountDownLatch(2);

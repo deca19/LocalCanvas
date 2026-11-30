@@ -758,6 +758,13 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - APK SHA-256: `329ea17433ff6c60dc9df36b2e41b2350472b96c44730796b9f5bb64f3aaac2d`.
 - Real model-file execution and physical-device Vulkan/CPU fallback remain unverified by design.
 
+## Latest continuation — native IP-Adapter plus LoRA routing
+
+- Single-reference IP-Adapter jobs with active LoRA no longer enter the DGL-only branch that rejects LoRA; they fall through to the native `nativeGenerateEx` contract, which sets both `ip_adapter_image` and `loras` on the same generation options object.
+- Hires.fix and Img2Img remain excluded from that DGL bypass because their native combination still requires separate model/runtime verification.
+- Added `GenerationQueueTest` coverage for the routing decision; targeted queue tests passed.
+- This verifies routing and option contracts only; real IP-Adapter+LoRA model inference remains unverified.
+
 ## Latest continuation — MiDaS input-shape compatibility
 
 - Depth preprocessing now reads the ONNX input tensor shape from the loaded model and creates NCHW RGB input at the declared square size; dynamic dimensions use the safe 256px default.
