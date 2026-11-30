@@ -361,3 +361,9 @@
 - `DepthPreprocessor` reads static ONNX input dimensions when available and supports dynamic NCHW dimensions with a bounded 256px fallback.
 - 상태: `IMPLEMENTED / TARGETED TEST VERIFIED`; 실제 모델 실행과 Android 런타임은 별도 미검증이다.
 
+## 2026-11-30 MiDaS input-shape CI checkpoint
+
+- Actions `46421808349` verified ONNX input-shape handling in the ARM64 APK build.
+- 202 tests passed; Lint, JNI symbols, Vulkan linkage, ELF architecture, and APK integrity passed.
+- APK SHA-256: `1e3f2a2a5a6e85b4e56aa5bc81e6ff90d90af6c70dd1ff03ab40968ca3cd0e1d`.
+

@@ -765,3 +765,11 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Targeted verification: `DepthPreprocessorTest` passed (20 tests, 0 failures).
 - This verifies input-shape handling only; actual model-file execution and Android-device runtime remain unverified.
 
+## Latest CI verification — MiDaS input-shape APK
+
+- Remote commit: `6dd5d5e09dbb6a18c8bb47bfcd28cdde807cf805`.
+- Actions `46421808349` passed: 202 tests, 0 failures, 0 errors, 0 skipped; Lint, ARM64 ELF, JNI symbols, Vulkan linkage, and APK ZIP integrity all passed.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug` (artifact ID `15379772656`).
+- APK SHA-256: `1e3f2a2a5a6e85b4e56aa5bc81e6ff90d90af6c70dd1ff03ab40968ca3cd0e1d`.
+- Real model-file execution and physical-device Vulkan/CPU fallback remain unverified by design.
+
