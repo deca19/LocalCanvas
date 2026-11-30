@@ -77,6 +77,13 @@
 - Local verification: 73 tests, Lint, ARM64 native build, and APK packaging passed.
 - Real model loading and physical-device inference remain unverified.
 
+## 2026-11-30 pre-generation model integrity checkpoint
+
+- Generation setup performs asynchronous `ModelManager.inspect()` checks for selected model dependencies before creating a queue job.
+- Status: `IMPLEMENTED / BUILD VERIFIED` — `V14Activity.java`.
+- Corrupt, hash-mismatched, downloading, or dependency-incomplete assets are blocked before JNI.
+- Local APK SHA-256: `F40B900DCB492FCA89CC50A22B80A18E42E34FAF6DA043E27A2AF650CE7CF589`.
+
 | 영역 | 세부 기능 | 상태 | 근거 파일 | 비고 |
 |---|---|---|---|---|
 | 1. 엔진 | stable-diffusion.cpp C API, Vulkan/CPU 폴백, Txt2Img, 취소, 언로드 | `COMPILE VERIFIED` | `localcanvas_jni.cpp`, `NativeEngine.java`, `ENGINE_API_COMPATIBILITY.md` | CI Vulkan 검사 PASS; 실기기 추론 `BLOCKED` |

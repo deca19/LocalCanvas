@@ -153,6 +153,13 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - GitHub Actions: the latest external runner remained stuck in the build step and was cancelled; no successful CI artifact is claimed for this checkpoint.
 - Not tested by design: physical-device Vulkan/CPU-fallback runtime, Adreno 840 compatibility, thermal/battery behavior, and real-model inference quality.
 
+## 2026-11-30 pre-generation model integrity checks
+
+- Command: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`
+- Result: `BUILD SUCCESSFUL`; 73 tests, 0 failures, 0 errors; Lint passed; ARM64 CMake/native build and APK packaging passed.
+- New code path: model integrity inspection is performed off the UI thread before queue submission.
+- APK SHA-256: `F40B900DCB492FCA89CC50A22B80A18E42E34FAF6DA043E27A2AF650CE7CF589`.
+
 ## 2026-11-30 queue input validation
 
 - Command: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`

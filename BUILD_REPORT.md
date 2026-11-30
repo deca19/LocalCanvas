@@ -140,4 +140,11 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - New validation: all file-backed generation inputs are checked before JNI; missing edit assets and mismatched multi-ControlNet arrays fail explicitly.
 - Physical-device runtime and real-model inference: NOT VERIFIED by design.
 
+## Pre-generation model integrity build — 2026-11-30
+
+- Result: PASS; full unit tests, Lint, ARM64 CMake/native build, and APK packaging passed.
+- Model selection now performs `ModelManager.inspect()` asynchronously before queue submission.
+- APK SHA-256: `F40B900DCB492FCA89CC50A22B80A18E42E34FAF6DA043E27A2AF650CE7CF589`.
+- Physical-device runtime and real-model inference: NOT VERIFIED by design.
+
 

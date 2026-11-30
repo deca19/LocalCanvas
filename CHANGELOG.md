@@ -150,4 +150,11 @@
 - Verification: 73 unit tests, Lint, ARM64 native build, and APK packaging passed.
 - APK SHA-256: `8B39A9351DD14359D1B48CB402A8947078775AE9226CC81D8D8AADA690ACAAF1`.
 
+# 2026-11-30 — pre-generation model integrity checks
+
+- Added asynchronous `ModelManager.inspect()` checks for the selected checkpoint and auxiliary generation assets before queue submission.
+- Corrupt, hash-mismatched, downloading, or dependency-incomplete files are rejected before JNI.
+- Verification: 73 unit tests, Lint, ARM64 native build, and APK packaging passed.
+- APK SHA-256: `F40B900DCB492FCA89CC50A22B80A18E42E34FAF6DA043E27A2AF650CE7CF589`.
+
 

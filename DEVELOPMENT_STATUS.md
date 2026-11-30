@@ -476,4 +476,11 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Local APK SHA-256: `8B39A9351DD14359D1B48CB402A8947078775AE9226CC81D8D8AADA690ACAAF1`.
 - Physical-device Vulkan/CPU fallback, thermal, battery, Adreno runtime, and real-model inference remain intentionally unverified.
 
+## Latest continuation — pre-generation model integrity checks
+
+- Generation preparation now runs `ModelManager.inspect()` off the UI thread for the selected checkpoint, VAE, ControlNet, IP-Adapter, image encoder, and multi-ControlNet assets.
+- Files that are present but corrupt, hash-mismatched, downloading, or missing dependencies are rejected before queue submission with a visible status message.
+- Local verification: full unit tests, Lint, ARM64 CMake/native build, and APK packaging passed.
+- Local APK SHA-256: `F40B900DCB492FCA89CC50A22B80A18E42E34FAF6DA043E27A2AF650CE7CF589`.
+
 

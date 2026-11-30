@@ -2686,16 +2686,23 @@ public final class V14Activity extends Activity {
             }
             final File finalIpModel = ipModel != null ? ipModel.file : null;
             final File finalEncoderFile = encoderModel != null ? encoderModel.file : null;
+            final ModelManager.Model finalIpModelRecord = ipModel;
+            final ModelManager.Model finalEncoderModelRecord = encoderModel;
+            final ModelManager.Model finalVaeModelRecord = vaeModel;
             final File finalIpReference = ipAdapterEnabled ? ipAdapterReferenceFile : null;
             final java.util.ArrayList<File> finalIpReferences = new java.util.ArrayList<>(
                     ipAdapterEnabled ? ipAdapterReferenceFiles : java.util.Collections.emptyList());
             final String[] finalIpReferenceRoles = referenceRolesForFiles(
                     finalIpReferences.toArray(new File[0]));
             File controlNetFile = null;
+            ModelManager.Model selectedControlModel = null;
             if (ctrlBmp != null && ctrlType != null && !"none".equalsIgnoreCase(ctrlType)) {
                 ModelManager.Model selectedControl = ControlNetModelSelector.find(
                         models.listByType(ModelManager.AssetType.CONTROLNET), ctrlType);
-                if (selectedControl != null) controlNetFile = selectedControl.file;
+                if (selectedControl != null) {
+                    selectedControlModel = selectedControl;
+                    controlNetFile = selectedControl.file;
+                }
                 if (controlNetFile == null) {
                     final String requestedControl = ctrlType;
                     runOnUiThread(() -> Toast.makeText(this,
@@ -2706,8 +2713,11 @@ public final class V14Activity extends Activity {
                 }
             }
             final File finalControlNetFile = controlNetFile;
+            final ModelManager.Model finalControlModel = selectedControlModel;
             final MultiControlRequest requestedMultiControl = multiControl;
             final File finalSingleControlSource = generationControlNetReferenceFile;
+            final ModelManager.Model[] selectedMultiControlModels = new ModelManager.Model[requestedMultiControl == null
+                    || requestedMultiControl.types == null ? 0 : requestedMultiControl.types.length];
             if (requestedMultiControl != null) {
                 if (requestedMultiControl.sources == null || requestedMultiControl.sources.length < 2
                         || requestedMultiControl.types == null || requestedMultiControl.types.length != requestedMultiControl.sources.length) {
@@ -2722,6 +2732,7 @@ public final class V14Activity extends Activity {
                         Toast.makeText(this, "ControlNet " + requestedMultiControl.types[i] + " 모델을 먼저 설치하세요.", Toast.LENGTH_LONG).show();
                         return;
                     }
+                    selectedMultiControlModels[i] = selected;
                     selectedModels[i] = selected.file;
                 }
                 requestedMultiControl.models = selectedModels;
@@ -2732,6 +2743,12 @@ public final class V14Activity extends Activity {
             if (genStatusView != null) genStatusView.setText("대기열 추가 준비 중...");
 
             TaskRuntime.fileExecutor().submit(() -> {
+                String integrityError = inspectGenerationAssets(model, finalVaeModelRecord, finalControlModel,
+                        finalIpModelRecord, finalEncoderModelRecord, selectedMultiControlModels);
+                if (integrityError != null) {
+                    failGenerationPreparation(integrityError);
+                    return;
+                }
                 File initFile = saveTempBitmap(initBmp, "tmp_init_" + jobUid + ".png");
                 File maskFile = saveTempBitmap(maskBmp, "tmp_mask_" + jobUid + ".png");
                 File ctrlFile = saveTempBitmap(ctrlBmp, "tmp_ctrl_" + jobUid + ".png");
@@ -2799,6 +2816,44 @@ public final class V14Activity extends Activity {
     private void enqueueBitmapEdit(Bitmap init, Bitmap mask, Bitmap ctrl, String ctrlType, float denoise) {
         editSourceBitmap = init;
         enqueueGeneration(init, mask, ctrl, ctrlType, denoise, 0.8f);
+    }
+
+    /** Performs potentially expensive model hashing off the UI thread before queue submission. */
+    private String inspectGenerationAssets(ModelManager.Model checkpoint, ModelManager.Model vae,
+                                           ModelManager.Model controlNet, ModelManager.Model ipAdapter,
+                                           ModelManager.Model imageEncoder,
+                                           ModelManager.Model[] multiControlNets) {
+        ModelManager.Model[] assets = {checkpoint, vae, controlNet, ipAdapter, imageEncoder};
+        String[] labels = {"기본 모델", "VAE", "ControlNet", "IP-Adapter", "이미지 인코더"};
+        for (int i = 0; i < assets.length; i++) {
+            String error = inspectGenerationAsset(assets[i], labels[i]);
+            if (error != null) return error;
+        }
+        if (multiControlNets != null) {
+            for (int i = 0; i < multiControlNets.length; i++) {
+                String error = inspectGenerationAsset(multiControlNets[i], "다중 ControlNet " + i);
+                if (error != null) return error;
+            }
+        }
+        return null;
+    }
+
+    private String inspectGenerationAsset(ModelManager.Model asset, String label) {
+        if (asset == null) return null;
+        ModelManager.ModelStatus status = models.inspect(asset);
+        if (status != ModelManager.ModelStatus.READY) {
+            return label + " 검증 실패: " + ModelManager.statusLabel(status);
+        }
+        return null;
+    }
+
+    private void failGenerationPreparation(String message) {
+        runOnUiThread(() -> {
+            if (genStatusView != null) genStatusView.setText("준비 실패: " + message);
+            if (generateBtn != null) generateBtn.setEnabled(true);
+            if (cancelBtn != null) cancelBtn.setVisibility(View.GONE);
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+        });
     }
 
     private File saveTempBitmap(Bitmap b, String name) {
