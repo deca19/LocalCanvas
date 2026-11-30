@@ -260,7 +260,8 @@ final class DglIpAdapterGraph {
         require(encoder, "vision encoder");
         require(adapter, "IP-Adapter");
         if (width < 64 || height < 64 || width % 8 != 0 || height % 8 != 0 || steps < 1 || steps > 200
-                || !Float.isFinite(cfg) || cfg < 1f || cfg > 30f || strength < 0f || strength > 2f
+                || !Float.isFinite(cfg) || cfg < 1f || cfg > 30f
+                || !Float.isFinite(strength) || strength < 0f || strength > 2f
                 || method == null || method.trim().isEmpty() || scheduler == null || scheduler.trim().isEmpty()) {
             throw new IllegalArgumentException("Invalid IP-Adapter generation settings");
         }

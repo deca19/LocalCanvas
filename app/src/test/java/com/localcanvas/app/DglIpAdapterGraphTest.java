@@ -37,6 +37,22 @@ public class DglIpAdapterGraphTest {
         model.delete(); encoder.delete(); adapter.delete(); root.delete();
     }
 
+    @Test(expected = IllegalArgumentException.class)
+    public void rejectsNonFiniteSingleReferenceStrength() throws Exception {
+        File root = new File(System.getProperty("java.io.tmpdir"), "lc-dgl-nan-" + System.nanoTime());
+        assertTrue(root.mkdirs());
+        File model = new File(root, "model.safetensors");
+        File encoder = new File(root, "encoder.safetensors");
+        File adapter = new File(root, "adapter.safetensors");
+        assertTrue(model.createNewFile()); assertTrue(encoder.createNewFile()); assertTrue(adapter.createNewFile());
+        try {
+            DglIpAdapterGraph.build(model, encoder, adapter, "p", "n", 512, 512, 20, 7f, 42L,
+                    Float.NaN, "euler", "discrete");
+        } finally {
+            model.delete(); encoder.delete(); adapter.delete(); root.delete();
+        }
+    }
+
     @Test public void multiReferenceGraphUsesIndependentNamedInputs() throws Exception {
         File root = new File(System.getProperty("java.io.tmpdir"), "lc-dgl-multi-" + System.nanoTime());
         assertTrue(root.mkdirs());
