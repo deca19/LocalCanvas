@@ -107,7 +107,6 @@ jobs:
             timeout 12m git -C native/stable-diffusion.cpp submodule update --init --recursive --depth=1
           fi
           test "$(git -C native/stable-diffusion.cpp rev-parse HEAD)" = "dee497f4df67786a24a30b46176ebc188f247192"
-          grep -q 'find_package(SPIRV-Headers CONFIG REQUIRED)' native/stable-diffusion.cpp/ggml/src/ggml-vulkan/CMakeLists.txt
 
       - name: 6. Install fixed SPIR-V and Vulkan headers
         run: |
