@@ -1294,10 +1294,16 @@ public final class V14Activity extends Activity {
                 Toast.makeText(this, "설치된 ESRGAN 업스케일러 모델이 없습니다. 모델 탭에서 가져오세요.", Toast.LENGTH_LONG).show();
                 return;
             }
-            final File modelFile = installed.file;
+            final ModelManager.Model selectedUpscaler = installed;
+            final File modelFile = selectedUpscaler.file;
             TaskRuntime.fileExecutor().submit(() -> {
                 try {
+                    ModelManager.ModelStatus status = models.inspect(selectedUpscaler);
+                    if (status != ModelManager.ModelStatus.READY) {
+                        throw new IOException("업스케일러 모델 검증 실패: " + ModelManager.statusLabel(status));
+                    }
                     Bitmap up = NativeEngine.nativeUpscale(modelFile.getAbsolutePath(), editSourceBitmap, 128, 4, prefs.getBoolean("use_vulkan", true));
+                    if (up == null) throw new IOException("네이티브 업스케일 결과가 없습니다");
                     File out = new File(galleryRepo.directory(), "AI_Upscale_" + System.currentTimeMillis() + ".png");
                     ImageEditProcessor.savePngWithMetadata(up, out, "LocalCanvas", "upscale=esrgan");
                     runOnUiThread(() -> { editCompareBitmap = up; Toast.makeText(this, "AI 업스케일 완료: " + out.getName(), Toast.LENGTH_SHORT).show(); });
