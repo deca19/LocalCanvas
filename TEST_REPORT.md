@@ -1,5 +1,14 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-11-30 corrected remote APK checkpoint
+
+- The first character-sheet remote attempt failed because a non-ASCII Java blob was transferred with corrupted text encoding. The source blob was replaced with raw UTF-8 bytes before rerunning CI.
+- Corrected source head: `a79fcea40745ad71e07ce43ba6c8e0647cdc2ea0`.
+- Actions: [46366612514](https://github.com/deca19/LocalCanvas/actions/runs/46366612514) — success.
+- ARM64 APK artifact: `localcanvas-v16.1-native-arm64-debug`.
+- APK SHA-256: `820C274719138BADC8EE84711A41FF226452238524507289B9177B261E116EB6`.
+- APK contains `lib/arm64-v8a/liblocalcanvas_native.so`, ONNX Runtime, and TensorFlow Lite ARM64 libraries. This proves packaging and CI checks only; physical-device inference remains unverified.
+
 ## 2026-11-30 character sheet queue checkpoint
 
 - Added `CharacterSheetPlan` and a Character Studio `시트 생성` action for four independent queued views.
