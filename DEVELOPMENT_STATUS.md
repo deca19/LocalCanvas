@@ -19,8 +19,8 @@
 ## Current baseline
 
 - Branch: `fix/v16.1-core`
-- Latest local source commit: `eba1a1a` (`docs: record preprocessor format fix`)
-- Latest remote source commit: `09e184f0fc547046a2213ca18e50e9afb06af80d`
+- Latest local source commit: `3476872` (`feat: import depth and pose preprocessors`)
+- Latest remote source commit: `51daaac3bea6090339521d91db8cdaf74a9d6bff`
 - Engine baseline: stable-diffusion.cpp `dee497f4df67786a24a30b46176ebc188f247192`
 - Working environment: project-local Android SDK, NDK `27.2.12479018`, CMake `3.22.1`, Gradle `8.9`
 
