@@ -798,3 +798,12 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - The regression test confirms active LoRA prevents a single-reference IP-Adapter job from entering the DGL-only rejection path; the native ABI remains responsible for the one-ControlNet combination.
 - Real downloaded-model inference and physical-device Vulkan/CPU fallback remain unverified by design.
 
+## Latest CI verification — model-store hash propagation
+
+- Remote source: `dc14e953e0c5a377f7fdf5a507fd94f6a25ac1c3`.
+- Actions [46429162181](https://github.com/deca19/LocalCanvas/actions/runs/46429162181) passed: 210 tests, 0 failures, 0 errors, 0 skipped; Lint, ARM64 ELF, JNI symbols, Vulkan linkage, APK ZIP integrity, and artifact upload passed.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug` (artifact ID `15384583303`).
+- APK SHA-256: `09d6561a4ad126e8b9057a1b8f6f7e488ee9565c8bda1ab86aae3b17910c5891`.
+- Model-store search results now retain valid catalog SHA-256 values through normal and LoRA downloads; malformed hashes are discarded.
+- Real downloaded-model inference and physical-device Vulkan/CPU fallback remain unverified by design.
+

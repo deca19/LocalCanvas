@@ -211,3 +211,10 @@
 - Actions `46426876470` verified 206 tests, Lint, ARM64/JNI/Vulkan checks, APK integrity, and artifact upload.
 - APK SHA-256: `84bb09b6462bd31dacae2c8bc476558e1333a885b574d2e8e098be1796415982`.
 
+# 2026-11-30 — model-store download integrity
+
+- Preserved valid SHA-256 values from Hugging Face LFS metadata and Civitai file hashes.
+- Passed those hashes into standard model and LoRA downloads for post-download verification.
+- Added malformed-hash rejection tests.
+- Actions `46429162181`: 210 tests passed; APK SHA-256 `09d6561a4ad126e8b9057a1b8f6f7e488ee9565c8bda1ab86aae3b17910c5891`.
+

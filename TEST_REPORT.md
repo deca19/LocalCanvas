@@ -502,3 +502,10 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - Lint, ARM64 ELF architecture, JNI symbols, Vulkan linkage, APK ZIP integrity, and artifact upload: PASS.
 - Real downloaded-model inference and physical-device runtime: NOT VERIFIED by design.
 
+## 2026-11-30 GitHub Actions verification — model-store hashes
+
+- Run: [46429162181](https://github.com/deca19/LocalCanvas/actions/runs/46429162181)
+- Result: PASS; 210 tests, 0 failures, 0 errors, 0 skipped.
+- Model-store hash propagation tests, Java compilation, C++/JNI build, Lint, ARM64 ELF, JNI symbols, Vulkan linkage, APK integrity, and artifact upload: PASS.
+- Real downloaded-model inference and physical-device runtime: NOT VERIFIED by design.
+

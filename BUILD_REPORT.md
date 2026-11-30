@@ -235,3 +235,13 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - APK SHA-256: `84bb09b6462bd31dacae2c8bc476558e1333a885b574d2e8e098be1796415982`.
 - Not performed: physical-device Vulkan/CPU fallback, thermal, battery, Adreno runtime validation, and real downloaded-model inference.
 
+## 2026-11-30 — model-store hash propagation APK
+
+- Actions [46429162181](https://github.com/deca19/LocalCanvas/actions/runs/46429162181): SUCCESS.
+- Tests: 210 passed, 0 failures, 0 errors, 0 skipped; Lint PASS.
+- ARM64 native build, JNI symbols, Vulkan linkage, APK ZIP integrity, and artifact upload: PASS.
+- Commit: `dc14e953e0c5a377f7fdf5a507fd94f6a25ac1c3`.
+- Artifact: `localcanvas-v16.1-native-arm64-debug` (`15384583303`).
+- APK SHA-256: `09d6561a4ad126e8b9057a1b8f6f7e488ee9565c8bda1ab86aae3b17910c5891`.
+- Not performed: physical-device Vulkan/CPU fallback, thermal, battery, Adreno runtime validation, and real downloaded-model inference.
+
