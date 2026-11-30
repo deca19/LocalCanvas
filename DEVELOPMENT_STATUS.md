@@ -758,3 +758,10 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - APK SHA-256: `329ea17433ff6c60dc9df36b2e41b2350472b96c44730796b9f5bb64f3aaac2d`.
 - Real model-file execution and physical-device Vulkan/CPU fallback remain unverified by design.
 
+## Latest continuation — MiDaS input-shape compatibility
+
+- Depth preprocessing now reads the ONNX input tensor shape from the loaded model and creates NCHW RGB input at the declared square size; dynamic dimensions use the safe 256px default.
+- Unsupported layouts, non-RGB channels, non-square sizes, and oversized inputs fail explicitly.
+- Targeted verification: `DepthPreprocessorTest` passed (20 tests, 0 failures).
+- This verifies input-shape handling only; actual model-file execution and Android-device runtime remain unverified.
+

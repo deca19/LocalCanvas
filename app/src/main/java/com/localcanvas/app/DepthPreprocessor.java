@@ -22,33 +22,55 @@ public final class DepthPreprocessor {
         if (source == null || model == null || !model.isFile()) {
             throw new IllegalArgumentException("Depth 입력 또는 ONNX 모델이 없습니다");
         }
-        Bitmap scaled = Bitmap.createScaledBitmap(source, INPUT, INPUT, true);
-        float[] input = new float[3 * INPUT * INPUT];
-        int[] pixels = new int[INPUT * INPUT];
-        scaled.getPixels(pixels, 0, INPUT, 0, 0, INPUT, INPUT);
-        for (int y = 0; y < INPUT; y++) {
-            for (int x = 0; x < INPUT; x++) {
-                int p = pixels[y * INPUT + x];
-                int i = y * INPUT + x;
-                input[i] = ((Color.red(p) / 255f) - MEAN[0]) / STD[0];
-                input[INPUT * INPUT + i] = ((Color.green(p) / 255f) - MEAN[1]) / STD[1];
-                input[2 * INPUT * INPUT + i] = ((Color.blue(p) / 255f) - MEAN[2]) / STD[2];
-            }
-        }
-        if (scaled != source) scaled.recycle();
         try {
             OrtEnvironment env = OrtEnvironment.getEnvironment();
             try (OrtSession.SessionOptions options = new OrtSession.SessionOptions();
-                 OrtSession session = env.createSession(model.getAbsolutePath(), options);
-                 OnnxTensor tensor = OnnxTensor.createTensor(env, FloatBuffer.wrap(input), new long[]{1, 3, INPUT, INPUT});
-                 OrtSession.Result result = session.run(Collections.singletonMap(session.getInputNames().iterator().next(), tensor))) {
-                if (result.size() == 0 || result.get(0) == null) throw new IllegalStateException("MiDaS 출력이 없습니다");
-                float[] depth = flatten(result.get(0).getValue());
-                return toBitmap(depth, source.getWidth(), source.getHeight());
+                 OrtSession session = env.createSession(model.getAbsolutePath(), options)) {
+                String inputName = session.getInputNames().iterator().next();
+                int inputSide = inputSideFor(((ai.onnxruntime.TensorInfo)
+                        session.getInputInfo().get(inputName).getInfo()).getShape());
+                float[] input = encodeInput(source, inputSide);
+                OnnxTensor tensor = OnnxTensor.createTensor(env, FloatBuffer.wrap(input),
+                        new long[]{1, 3, inputSide, inputSide});
+                try (OnnxTensor inputTensor = tensor;
+                     OrtSession.Result result = session.run(Collections.singletonMap(inputName, inputTensor))) {
+                    if (result.size() == 0 || result.get(0) == null) throw new IllegalStateException("MiDaS 출력이 없습니다");
+                    float[] depth = flatten(result.get(0).getValue());
+                    return toBitmap(depth, source.getWidth(), source.getHeight());
+                }
             }
         } catch (OrtException e) {
             throw new IllegalStateException("MiDaS ONNX 추론 실패: " + e.getMessage(), e);
         }
+    }
+
+    private static float[] encodeInput(Bitmap source, int side) {
+        Bitmap scaled = Bitmap.createScaledBitmap(source, side, side, true);
+        float[] input = new float[3 * side * side];
+        int[] pixels = new int[side * side];
+        scaled.getPixels(pixels, 0, side, 0, 0, side, side);
+        for (int y = 0; y < side; y++) {
+            for (int x = 0; x < side; x++) {
+                int p = pixels[y * side + x];
+                int i = y * side + x;
+                input[i] = ((Color.red(p) / 255f) - MEAN[0]) / STD[0];
+                input[side * side + i] = ((Color.green(p) / 255f) - MEAN[1]) / STD[1];
+                input[2 * side * side + i] = ((Color.blue(p) / 255f) - MEAN[2]) / STD[2];
+            }
+        }
+        if (scaled != source) scaled.recycle();
+        return input;
+    }
+
+    static int inputSideFor(long[] shape) {
+        if (shape == null || shape.length != 4 || shape[0] != 1 || shape[1] != 3) {
+            throw new IllegalStateException("MiDaS 입력은 NCHW RGB 텐서여야 합니다");
+        }
+        if (shape[2] <= 0 || shape[3] <= 0) return INPUT;
+        if (shape[2] != shape[3] || shape[2] > 1024) {
+            throw new IllegalStateException("지원하지 않는 MiDaS 입력 크기입니다");
+        }
+        return (int) shape[2];
     }
 
     private static float[] flatten(Object value) {

@@ -356,3 +356,8 @@
 - 198 tests passed; Lint, JNI symbols, Vulkan linkage, ELF architecture, and APK integrity passed.
 - APK SHA-256: `329ea17433ff6c60dc9df36b2e41b2350472b96c44730796b9f5bb64f3aaac2d`.
 
+## 2026-11-30 MiDaS input-shape compatibility
+
+- `DepthPreprocessor` reads static ONNX input dimensions when available and supports dynamic NCHW dimensions with a bounded 256px fallback.
+- 상태: `IMPLEMENTED / TARGETED TEST VERIFIED`; 실제 모델 실행과 Android 런타임은 별도 미검증이다.
+
