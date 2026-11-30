@@ -12,7 +12,7 @@
 
 ## 2026-11-30 Depth preprocessing runtime checkpoint
 
-- Added `onnxruntime-android:1.20.0` and `DepthPreprocessor`, which performs real MiDaS v2.1 Small ONNX inference with NCHW normalization and returns a resized depth map for ControlNet.
+- Added `onnxruntime-android:1.20.0` and `DepthPreprocessor`, which performs real MiDaS v2.1 Small ONNX CPU inference with NCHW normalization and returns a resized depth map for ControlNet.
 - Added ONNX ModelProto graph validation and a verified `midas-depth-small` preprocessor catalog entry.
 - Depth status is now `IMPLEMENTED / COMPILE VERIFIED / DEVICE RUNTIME PENDING`; the app blocks the feature when the preprocessor is absent or fails integrity inspection.
 - OpenPose remains separate and unsupported until a compatible Android pose runtime and post-processing path are added.

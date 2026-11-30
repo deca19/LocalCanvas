@@ -10,7 +10,7 @@ import java.lang.reflect.Array;
 import java.nio.FloatBuffer;
 import java.util.Collections;
 
-/** MiDaS v2.1 small ONNX depth preprocessor. CPU/NNAPI selection is delegated to ORT. */
+/** MiDaS v2.1 small ONNX depth preprocessor. The current contract uses ORT CPU. */
 public final class DepthPreprocessor {
     private static final int INPUT = 256;
     private static final float[] MEAN = {0.485f, 0.456f, 0.406f};
