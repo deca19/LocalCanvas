@@ -401,6 +401,13 @@
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Latest local APK SHA-256: `FA52E9405A91E409C1E866C59472EFCB5865D361327EFD4D29670AB062C0AD44`.
 
+# 2026-11-30 DGL model-family guard
+
+- New IP-Adapter and multi-ControlNet DGL jobs are allowed only for SD 1.x checkpoint metadata; SDXL/FLUX is rejected because the current graph uses SD1 contracts.
+- Full JVM suite passed with 80 tests and 0 failures/errors.
+- Actions `46376763880` produced an ARM64 APK with SHA-256 `03749779D6A21DBB29626CF69F33203C231860EF0DE7D9B642A2AADD3C248670`.
+- This is a compatibility guard, not a claim that SDXL IP-Adapter or real-model DGL inference is complete.
+
 # 2026-11-30 generation-queue numeric validation
 
 - Restored or newly queued jobs now validate numeric generation settings before any native call, including model dimensions, Steps, CFG, denoise strength, LoRA weights, ControlNet strengths, and IP-Adapter strengths.

@@ -1,5 +1,14 @@
 # LocalCanvas V16.1 Test Report
 
+# 2026-11-30 DGL model-family guard APK
+
+- IP-Adapter and multi-ControlNet DGL entry points now require an SD 1.x checkpoint family; SDXL/FLUX models are rejected before queue submission instead of being sent to an SD1 graph.
+- Added model-family regression coverage.
+- Full `:app:testDebugUnitTest` passed: 80 tests, 0 failures, 0 errors.
+- GitHub Actions `46376763880` passed Java/resources/C++/JNI compilation, Lint, ARM64/Vulkan checks, and APK packaging.
+- APK: `.ci-artifacts-46376763880-apk/app-debug.apk`
+- APK SHA-256: `03749779D6A21DBB29626CF69F33203C231860EF0DE7D9B642A2AADD3C248670`.
+
 # 2026-11-30 generation-queue numeric validation APK
 
 - `GenerationQueue.validateInputFiles` now rejects invalid dimensions/Steps/CFG, denoise strength, ControlNet/IP-Adapter strengths, LoRA weights, and mismatched LoRA arrays before JNI.
