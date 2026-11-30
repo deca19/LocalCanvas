@@ -333,3 +333,9 @@
 - Local verification: 80 unit tests, 0 failures/errors, Java compilation, Lint, ARM64 native build, and APK packaging passed.
 - Local APK SHA-256: `DB35382D4CC7432FCD32CA7489241DF3F0D5360C2C51ECC506560A292D90F623`.
 
+## 2026-11-30 OpenPose output compatibility
+
+- `PosePreprocessor` now decodes both common NHWC and NCHW float32 heatmap layouts and rejects unsupported tensor shapes explicitly.
+- Added `PosePreprocessorLayoutTest` coverage for both layouts and invalid keypoint channels.
+- 상태: `IMPLEMENTED / TARGETED TEST VERIFIED`; 실제 TFLite 모델 다운로드·Android 런타임 추론은 별도 미검증이다.
+

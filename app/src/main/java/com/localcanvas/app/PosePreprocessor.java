@@ -6,6 +6,8 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.FloatBuffer;
+import org.tensorflow.lite.DataType;
 import org.tensorflow.lite.Interpreter;
 
 /** Lightweight OpenPose 18-keypoint TFLite heatmap decoder for Android CPU. */
@@ -35,24 +37,80 @@ public final class PosePreprocessor {
             input.putFloat((Color.blue(p) - 128f) / 256f);
         }
         input.rewind();
-        float[][][][] heatmaps = new float[1][GRID][GRID][KEYPOINTS + 1];
         try (Interpreter interpreter = new Interpreter(model, new Interpreter.Options())) {
-            interpreter.run(input, heatmaps);
-        }
-        if (scaled != source) scaled.recycle();
-        float[][] points = new float[KEYPOINTS][3];
-        for (int k = 0; k < KEYPOINTS; k++) {
-            float best = -Float.MAX_VALUE;
-            int bestX = 0, bestY = 0;
-            for (int y = 0; y < GRID; y++) for (int x = 0; x < GRID; x++) {
-                float score = heatmaps[0][y][x][k];
-                if (score > best) { best = score; bestX = x; bestY = y; }
+            if (interpreter.getOutputTensorCount() < 1) {
+                throw new IllegalStateException("OpenPose 출력 텐서가 없습니다");
             }
-            points[k][0] = (bestX + 0.5f) / GRID;
-            points[k][1] = (bestY + 0.5f) / GRID;
-            points[k][2] = best;
+            if (interpreter.getOutputTensor(0).dataType() != DataType.FLOAT32) {
+                throw new IllegalStateException("OpenPose 출력은 FLOAT32 텐서여야 합니다");
+            }
+            int[] shape = interpreter.getOutputTensor(0).shape();
+            Layout layout = Layout.from(shape);
+            ByteBuffer output = ByteBuffer.allocateDirect(layout.elements * 4)
+                    .order(ByteOrder.nativeOrder());
+            interpreter.run(input, output);
+            output.rewind();
+            FloatBuffer values = output.asFloatBuffer();
+            float[][] points = new float[KEYPOINTS][3];
+            for (int k = 0; k < KEYPOINTS; k++) {
+                float best = -Float.MAX_VALUE;
+                int bestX = 0, bestY = 0;
+                for (int y = 0; y < layout.height; y++) for (int x = 0; x < layout.width; x++) {
+                    float score = values.get(layout.index(k, y, x));
+                    if (score > best) { best = score; bestX = x; bestY = y; }
+                }
+                points[k][0] = (bestX + 0.5f) / layout.width;
+                points[k][1] = (bestY + 0.5f) / layout.height;
+                points[k][2] = best;
+            }
+            return drawPose(points, source.getWidth(), source.getHeight());
         }
-        return drawPose(points, source.getWidth(), source.getHeight());
+        finally {
+            if (scaled != source) scaled.recycle();
+        }
+    }
+
+    /** Supports the two common OpenPose heatmap layouts: NHWC and NCHW. */
+    static final class Layout {
+        final int height, width, channels, elements;
+        final boolean channelsFirst;
+
+        private Layout(int h, int w, int c, boolean first) {
+            height = h; width = w; channels = c; channelsFirst = first;
+            elements = h * w * c;
+        }
+
+        static Layout from(int[] shape) {
+            if (shape == null || shape.length != 4 || shape[0] != 1) {
+                throw new IllegalStateException("지원하지 않는 OpenPose 출력 형식입니다");
+            }
+            // A dimension in the keypoint-channel position below 18 is not a
+            // valid OpenPose tensor; reject it before interpreting the other
+            // spatial dimension as channels by accident.
+            if ((shape[1] > 1 && shape[1] < KEYPOINTS)
+                    || (shape[3] > 1 && shape[3] < KEYPOINTS)) {
+                throw new IllegalStateException("OpenPose 출력 채널 수가 18보다 작습니다");
+            }
+            // The common 32x32 layouts are distinguishable by the repeated
+            // spatial axes: [1,H,W,C] repeats shape[1]/shape[2], while
+            // [1,C,H,W] repeats shape[2]/shape[3].
+            if (shape[3] >= KEYPOINTS && shape[1] == shape[2]) {
+                return new Layout(shape[1], shape[2], shape[3], false);
+            }
+            if (shape[1] >= KEYPOINTS && shape[2] == shape[3]) {
+                return new Layout(shape[2], shape[3], shape[1], true);
+            }
+            if (shape[3] >= KEYPOINTS && shape[1] > 1 && shape[2] > 1) {
+                return new Layout(shape[1], shape[2], shape[3], false);
+            }
+            throw new IllegalStateException("OpenPose 출력 채널 수가 18보다 작습니다");
+        }
+
+        int index(int keypoint, int y, int x) {
+            return channelsFirst
+                    ? (keypoint * height + y) * width + x
+                    : (y * width + x) * channels + keypoint;
+        }
     }
 
     private static Bitmap drawPose(float[][] points, int width, int height) {
