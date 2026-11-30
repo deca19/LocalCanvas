@@ -401,6 +401,13 @@
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Latest local APK SHA-256: `FA52E9405A91E409C1E866C59472EFCB5865D361327EFD4D29670AB062C0AD44`.
 
+# 2026-11-30 IP-Adapter input-boundary fix
+
+- Single-reference IP-Adapter DGL graph generation now rejects non-finite (`NaN`/infinite) strength values before graph creation.
+- Added a regression test; the full JVM suite remains 80 tests with 0 failures/errors.
+- Actions `46373627328` passed and produced an ARM64 APK with SHA-256 `A40F9A392F384FA9FFED4744A7177B58C6111FE1E2D6B4497CBE94DA56F2FAA0`.
+- This is an input-validation fix only; real model inference and physical-device Vulkan tests remain unclaimed.
+
 # 2026-11-30 current workspace regression verification
 
 - `:app:testDebugUnitTest --no-daemon --max-workers=1` completed successfully.

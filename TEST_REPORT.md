@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Test Report
 
+# 2026-11-30 IP-Adapter non-finite strength guard
+
+- `DglIpAdapterGraph.build(...)` now rejects `NaN` and infinite single-reference strengths before a DGL request is emitted.
+- Added `DglIpAdapterGraphTest.rejectsNonFiniteSingleReferenceStrength`.
+- Targeted graph tests and the full `:app:testDebugUnitTest` suite passed: 80 tests, 0 failures, 0 errors.
+- GitHub Actions `46373627328` passed Java/resources/C++/JNI compilation, Lint, ARM64/Vulkan checks, and APK packaging.
+- APK SHA-256: `A40F9A392F384FA9FFED4744A7177B58C6111FE1E2D6B4497CBE94DA56F2FAA0`.
+
 # 2026-11-30 current workspace regression verification
 
 - Command: `gradlew.bat :app:testDebugUnitTest --no-daemon --max-workers=1`.
