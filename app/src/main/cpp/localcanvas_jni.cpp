@@ -2,6 +2,7 @@
 #include <android/bitmap.h>
 #include <android/log.h>
 #include <atomic>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <mutex>
@@ -551,19 +552,32 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
         return nullptr;
     }
 
+    if ((jLoraPaths == nullptr) != (jLoraWeights == nullptr)) {
+        throwJava(env, "java/lang/IllegalArgumentException", "LoRA paths and weights must be provided together");
+        return nullptr;
+    }
     std::vector<std::string> loraPaths;
     std::vector<float> loraWeights;
     if (jLoraPaths && jLoraWeights) {
         jsize lpLen = env->GetArrayLength(jLoraPaths);
         jsize lwLen = env->GetArrayLength(jLoraWeights);
-        jsize nLoras = lpLen < lwLen ? lpLen : lwLen;
+        if (lpLen != lwLen) {
+            throwJava(env, "java/lang/IllegalArgumentException", "LoRA path and weight counts do not match");
+            return nullptr;
+        }
+        jsize nLoras = lpLen;
         jfloat* wPtr = env->GetFloatArrayElements(jLoraWeights, nullptr);
         for (jsize i = 0; i < nLoras; i++) {
             auto js = (jstring)env->GetObjectArrayElement(jLoraPaths, i);
             std::string p = jstrToStd(env, js);
-            if (!p.empty() && wPtr) {
+            if (!p.empty() && wPtr && std::isfinite(wPtr[i]) && wPtr[i] >= -2.0f && wPtr[i] <= 2.0f) {
                 loraPaths.push_back(p);
                 loraWeights.push_back(wPtr[i]);
+            } else if (!p.empty()) {
+                if (js) env->DeleteLocalRef(js);
+                if (wPtr) env->ReleaseFloatArrayElements(jLoraWeights, wPtr, JNI_ABORT);
+                throwJava(env, "java/lang/IllegalArgumentException", "LoRA weight must be finite and within -2..2");
+                return nullptr;
             }
             if (js) env->DeleteLocalRef(js);
         }
@@ -905,4 +919,3 @@ Java_com_localcanvas_app_NativeEngine_nativePreprocessCanny(
     return nullptr;
 #endif
 }
-

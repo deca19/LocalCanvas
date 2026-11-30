@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-11-30 LoRA JNI boundary validation
+
+- Native generation now rejects missing paired LoRA arrays, mismatched path/weight counts, non-finite weights, and weights outside `-2..2` instead of silently truncating or forwarding invalid values.
+- `:app:testDebugUnitTest`: PASS, 77 tests, 0 failures.
+- ARM64 CMake/native build and `:app:assembleDebug`: PASS.
+- APK SHA-256: `2E91C239E2813A3ABB763A5767952811826502672B4A7EB35E3A287C5181A983`.
+
 ## 2026-11-30 Remote CI runner stall
 
 - Latest APK run `46360892711` and DGL run `46360559736` were observed in progress for an extended period without advancing past Android SDK installation and DGL CMake build, respectively.
