@@ -576,6 +576,9 @@ public final class GenerationQueue {
                 || !Float.isFinite(job.ipAdapterStrength) || job.ipAdapterStrength < 0f || job.ipAdapterStrength > 2f) {
             throw new IOException("생성 강도 설정이 유효하지 않습니다");
         }
+        if ((job.loraPaths == null) != (job.loraWeights == null)) {
+            throw new IOException("LoRA 경로와 강도는 함께 제공되어야 합니다");
+        }
         if (job.loraPaths != null && job.loraWeights != null
                 && job.loraPaths.length != job.loraWeights.length) {
             throw new IOException("LoRA 경로와 강도 수가 다릅니다");

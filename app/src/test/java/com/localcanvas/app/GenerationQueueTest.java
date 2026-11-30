@@ -244,6 +244,23 @@ public class GenerationQueueTest {
         }
     }
 
+    @Test
+    public void rejectsRestoredLoraPathAndWeightNullMismatch() throws Exception {
+        File dir = Files.createTempDirectory("lc-lora-null-mismatch").toFile();
+        GenerationQueue.Job job = new GenerationQueue.Job(
+                "null-mismatch", nonEmptyFile(dir, "base.model"), null, null, null, null,
+                null, new float[]{0.8f}, "prompt", "", 512, 512, 20, 7f, 1L,
+                1, 1, 1, "euler", "auto", true, true, false, true, false, false,
+                false, 1.5f, 10, 0.5f, "latent", null, null, 0.6f,
+                null, "none", 0.8f, null, 0.8f, System.currentTimeMillis());
+        try {
+            GenerationQueue.validateInputFiles(job);
+            throw new AssertionError("null-mismatched LoRA arrays were accepted");
+        } catch (java.io.IOException expected) {
+            assertTrue(expected.getMessage().contains("함께 제공"));
+        }
+    }
+
     private static File nonEmptyFile(File dir, String name) throws Exception {
         File file = new File(dir, name);
         Files.write(file.toPath(), new byte[]{1});
