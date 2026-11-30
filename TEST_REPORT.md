@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-11-30 DGL host smoke verification
+
+- Actions [46368190849](https://github.com/deca19/LocalCanvas/actions/runs/46368190849): PASS.
+- Ubuntu CPU host built stable-diffusion.cpp `dee497f` and ran `sd_dgl_check` plus two `sd_dgl_run` tensor passes.
+- Log result: `DGL host tensor smoke PASS`.
+- This is an API/tensor smoke test without diffusion model weights; it does not prove IP-Adapter or ControlNet image generation.
+
 ## 2026-11-30 corrected remote APK checkpoint
 
 - The first character-sheet remote attempt failed because a non-ASCII Java blob was transferred with corrupted text encoding. The source blob was replaced with raw UTF-8 bytes before rerunning CI.

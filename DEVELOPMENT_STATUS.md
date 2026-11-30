@@ -1,5 +1,12 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 DGL host execution and portable RNG checkpoint
+
+- DGL host workflow [46368190849](https://github.com/deca19/LocalCanvas/actions/runs/46368190849) passed on Ubuntu with stable-diffusion.cpp `dee497f`.
+- `sd_dgl_check` rejected an invalid graph and accepted a valid graph; `sd_dgl_run` executed the tensor smoke program twice and returned the expected values.
+- Android DGL graph builders no longer hard-code the CUDA RNG algorithm. They now use the portable CPU RNG stream, which is valid for Vulkan/CPU Android builds without a CUDA backend.
+- This verifies DGL API/tensor execution and graph generation only; it is not a real SD/IP-Adapter/ControlNet model inference result.
+
 ## 2026-11-30 corrected remote APK checkpoint
 
 - Corrected remote source head: `a79fcea40745ad71e07ce43ba6c8e0647cdc2ea0`.

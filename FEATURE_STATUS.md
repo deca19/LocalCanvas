@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 DGL host execution checkpoint
+
+- Ubuntu Actions `46368190849` successfully built the pinned stable-diffusion.cpp CPU library and ran `sd_dgl_check` plus `sd_dgl_run` tensor verification.
+- DGL input/output API behavior is now host-verified. Real model execution and device inference remain separate pending items.
+- DGL image graph RNG selection was changed from CUDA-only to portable CPU RNG; related graph regression tests pass.
+
 ## 2026-11-30 corrected remote APK and gap audit
 
 - Corrected source head `a79fcea40745ad71e07ce43ba6c8e0647cdc2ea0` produced a successful Actions build `46366612514`.
