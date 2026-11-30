@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Test Report
 
+# 2026-11-30 LoRA array-state guard APK
+
+- `GenerationQueueTest`에 LoRA 경로/강도 null 불일치 복원 상태 거부 회귀 테스트를 추가했다.
+- GitHub Actions `46390112088`이 Java/resources/C++/JNI 컴파일, 단위 테스트, Lint, ARM64/Vulkan 검사, APK 패키징을 통과했다.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug`.
+- APK SHA-256: `0122EEE9AF50958DFC9055B00F382F2F6A4C1A8A2CCB059BF75D03F503965F63`.
+- 실제 기기 추론과 실제 LoRA 모델 결과는 검증하지 않았다.
+
 # 2026-11-30 LoRA persistence regression APK
 
 - Added round-trip assertions for model architecture and LoRA architecture metadata.

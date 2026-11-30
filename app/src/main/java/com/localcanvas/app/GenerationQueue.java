@@ -617,6 +617,10 @@ public final class GenerationQueue {
         }
         validateMatchingFiles(job.controlNetFiles, "ControlNet 모델");
         validateMatchingFiles(job.controlImageFiles, "ControlNet 입력");
+        if (job.controlNetFiles == null && job.controlImageFiles == null
+                && (job.controlTypes != null || job.controlStrengths != null)) {
+            throw new IOException("ControlNet 모델·입력 없이 유형 또는 강도 배열만 제공되었습니다");
+        }
         if (job.controlNetFiles != null || job.controlImageFiles != null) {
             int models = job.controlNetFiles == null ? 0 : job.controlNetFiles.length;
             int images = job.controlImageFiles == null ? 0 : job.controlImageFiles.length;
@@ -636,6 +640,9 @@ public final class GenerationQueue {
             }
         }
         validateMatchingFiles(job.ipAdapterImageFiles, "IP-Adapter 참조 이미지");
+        if ((job.ipAdapterImageFiles == null) != (job.ipAdapterReferenceStrengths == null)) {
+            throw new IOException("IP-Adapter 참조 이미지와 강도는 함께 제공되어야 합니다");
+        }
         if (job.ipAdapterImageFiles != null && job.ipAdapterReferenceStrengths != null
                 && job.ipAdapterReferenceStrengths.length != job.ipAdapterImageFiles.length) {
             throw new IOException("IP-Adapter 참조 강도 수가 이미지 수와 다릅니다");

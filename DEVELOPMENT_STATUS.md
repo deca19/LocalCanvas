@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 LoRA array-state guard APK
+
+- Source: `3886e4f9eec4220e08568dc75a831c18cf18e5ed`.
+- Queue validation now rejects restored jobs where LoRA paths and LoRA weights are present in mismatched null states, preventing malformed metadata from crossing the JNI boundary.
+- GitHub Actions [46390112088](https://github.com/deca19/LocalCanvas/actions/runs/46390112088) passed Java/resources/C++/JNI compilation, unit tests, Lint, ARM64/Vulkan checks, and APK packaging.
+- APK SHA-256: `0122EEE9AF50958DFC9055B00F382F2F6A4C1A8A2CCB059BF75D03F503965F63`.
+- The APK contains `liblocalcanvas_native.so`, `libonnxruntime.so`, and `libtensorflowlite_jni.so` for ARM64. This verifies malformed-state rejection and packaging; real LoRA inference remains unverified.
+
 ## 2026-11-30 LoRA persistence regression test APK
 
 - Source: `082abf48231917e471f0b7b79ae932bc824d6109`.

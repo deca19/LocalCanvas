@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 LoRA array-state guard APK
+
+- 소스 `3886e4f9eec4220e08568dc75a831c18cf18e5ed`에서 복원된 작업의 LoRA 경로 배열과 강도 배열이 한쪽만 null인 손상 상태를 JNI 호출 전에 거부한다.
+- Actions `46390112088` 성공, APK SHA-256: `0122EEE9AF50958DFC9055B00F382F2F6A4C1A8A2CCB059BF75D03F503965F63`.
+- 상태: `PARTIAL / BUILD VERIFIED`. ARM64 네이티브 라이브러리 패키징은 확인했지만 실제 LoRA 모델 추론은 검증하지 않았다.
+
 ## 2026-11-30 LoRA 메타데이터 회귀 테스트 APK
 
 - 소스 `082abf48231917e471f0b7b79ae932bc824d6109`에서 모델·LoRA 아키텍처 저장/복원 회귀 테스트를 추가했다.

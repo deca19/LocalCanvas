@@ -212,6 +212,35 @@ public class GenerationQueueTest {
     }
 
     @Test
+    public void rejectsRestoredIpAdapterReferenceArrayNullMismatch() throws Exception {
+        File dir = Files.createTempDirectory("lc-ip-array-null-mismatch").toFile();
+        GenerationQueue.Job job = new GenerationQueue.Job(nonEmptyFile(dir, "base.model"),
+                "prompt", "", 512, 512, 20, 7f, 1L, 1, "euler", "auto");
+        job.ipAdapterImageFiles = new File[]{nonEmptyFile(dir, "reference.png")};
+        job.ipAdapterReferenceStrengths = null;
+        try {
+            GenerationQueue.validateInputFiles(job);
+            throw new AssertionError("IP-Adapter image/strength null mismatch was accepted");
+        } catch (java.io.IOException expected) {
+            assertTrue(expected.getMessage().contains("IP-Adapter"));
+        }
+    }
+
+    @Test
+    public void rejectsRestoredControlMetadataWithoutBindings() throws Exception {
+        File dir = Files.createTempDirectory("lc-control-metadata-only").toFile();
+        GenerationQueue.Job job = new GenerationQueue.Job(nonEmptyFile(dir, "base.model"),
+                "prompt", "", 512, 512, 20, 7f, 1L, 1, "euler", "auto");
+        job.controlTypes = new String[]{"canny"};
+        try {
+            GenerationQueue.validateInputFiles(job);
+            throw new AssertionError("orphaned ControlNet metadata was accepted");
+        } catch (java.io.IOException expected) {
+            assertTrue(expected.getMessage().contains("ControlNet"));
+        }
+    }
+
+    @Test
     public void persistsModelArchitectureForRestoredDglCompatibilityChecks() throws Exception {
         File dir = Files.createTempDirectory("lc-architecture").toFile();
         GenerationQueue.Job job = new GenerationQueue.Job(nonEmptyFile(dir, "base.model"),
