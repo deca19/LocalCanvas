@@ -1,5 +1,11 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-11-30 Remote CI runner stall
+
+- Latest APK run `46360892711` and DGL run `46360559736` were observed in progress for an extended period without advancing past Android SDK installation and DGL CMake build, respectively.
+- Cancellation requests were submitted to avoid duplicate runner load; no remote APK success or DGL success is claimed from these runs.
+- The workflow now bounds engine fetch, SDK-manager discovery, DGL configure/build/smoke execution, and job duration. Local verification remains authoritative for the code change.
+
 ## 2026-11-30 Depth ControlNet catalog refresh
 
 - Verified the Depth ControlNet URL with HTTP HEAD: `200 OK`.
