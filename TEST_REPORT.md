@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Test Report
 
+# 2026-11-30 LoRA persistence regression APK
+
+- Added round-trip assertions for model architecture and LoRA architecture metadata.
+- Local `:app:testDebugUnitTest --tests com.localcanvas.app.GenerationQueueTest` passed with 20 tests.
+- GitHub Actions `46388007371` passed compilation, Lint, ARM64/Vulkan checks, and APK packaging.
+- APK SHA-256: `FFE422EAFDCF8D5D883BD26DE0EF2B7FA48077A8809FCA6863147A51F50AFE38`.
+- This is metadata and build verification; physical-device or real model inference is not claimed.
+
 # 2026-11-30 restored LoRA compatibility APK
 
 - LoRA architecture metadata persists with queued jobs and is checked after restore before the native boundary.

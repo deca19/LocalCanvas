@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 LoRA 메타데이터 회귀 테스트 APK
+
+- 소스 `082abf48231917e471f0b7b79ae932bc824d6109`에서 모델·LoRA 아키텍처 저장/복원 회귀 테스트를 추가했다.
+- Actions `46388007371` 성공, APK SHA-256: `FFE422EAFDCF8D5D883BD26DE0EF2B7FA48077A8809FCA6863147A51F50AFE38`.
+- 상태: `PARTIAL / BUILD VERIFIED`. 실제 LoRA 추론 및 모바일 학습은 여전히 미검증/미구현이다.
+
 ## 2026-11-30 LoRA 복원 큐 호환성 체크포인트
 
 - 소스 `9c094d3cd49c8fdc99dd43e186e07f16d9515b58`에서 큐 작업에 LoRA 아키텍처를 저장하고 복원 후 호환성을 검사한다.

@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 LoRA persistence regression test APK
+
+- Source: `082abf48231917e471f0b7b79ae932bc824d6109`.
+- Added round-trip coverage for the selected model architecture and each persisted LoRA architecture.
+- GitHub Actions [46388007371](https://github.com/deca19/LocalCanvas/actions/runs/46388007371) passed Java/resources/C++/JNI compilation, 20 unit tests, Lint, ARM64/Vulkan checks, and APK packaging.
+- APK SHA-256: `FFE422EAFDCF8D5D883BD26DE0EF2B7FA48077A8809FCA6863147A51F50AFE38`.
+- This verifies restart-safe metadata and packaging only; actual LoRA model inference remains unverified.
+
 ## 2026-11-30 LoRA restored-queue compatibility checkpoint
 
 - Source: `9c094d3cd49c8fdc99dd43e186e07f16d9515b58`.
