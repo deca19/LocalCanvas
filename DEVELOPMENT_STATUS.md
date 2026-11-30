@@ -401,6 +401,12 @@
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Latest local APK SHA-256: `FA52E9405A91E409C1E866C59472EFCB5865D361327EFD4D29670AB062C0AD44`.
 
+# 2026-11-30 current workspace regression verification
+
+- `:app:testDebugUnitTest --no-daemon --max-workers=1` completed successfully.
+- 80 unit tests passed with 0 failures and 0 errors.
+- No physical-device or real-model runtime claim is changed by this JVM-only check.
+
 ## V19.0 continuation checkpoint — comparison sampler axes
 
 - Parameter comparison generation now accepts validated comma-separated sampler and scheduler lists in addition to Steps, CFG, and Seed.

@@ -1,5 +1,11 @@
 # LocalCanvas V16.1 Test Report
 
+# 2026-11-30 current workspace regression verification
+
+- Command: `gradlew.bat :app:testDebugUnitTest --no-daemon --max-workers=1`.
+- Result: `BUILD SUCCESSFUL`; 80 tests passed, 0 failures, 0 errors.
+- This is a JVM/unit-test verification only. It does not promote real IP-Adapter, ControlNet, Depth/OpenPose, or physical-device Vulkan inference to verified status.
+
 ## 2026-11-30 IP-Adapter ControlNet sampler fix verification
 
 - Actions [46371744376](https://github.com/deca19/LocalCanvas/actions/runs/46371744376): PASS.
