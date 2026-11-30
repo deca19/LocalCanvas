@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 LoRA pre-JNI structure validation checkpoint
+
+- Source: `0d419ab47dd2630e8ff57adb95ae9d4dc0904041`.
+- Active LoRA files are now structurally checked off the UI thread immediately before queue submission; invalid SafeTensors/GGUF files are rejected before JNI.
+- Actions [46383644166](https://github.com/deca19/LocalCanvas/actions/runs/46383644166) passed Java/resources/C++/JNI compilation, unit tests, Lint, ARM64/Vulkan checks, and APK packaging.
+- APK SHA-256: `85AD30F7BC5BC656525F4C733DF17F8B2F4D8B9A57AB9DA6DE1D3D138A8D15AC`.
+- This verifies file validation and build wiring; actual LoRA model inference remains unverified.
+
 ## 2026-11-30 AI upscaler integrity checkpoint
 
 - Source: `e69c54bd4ff890649f88e1ba10175a9936093d54`.

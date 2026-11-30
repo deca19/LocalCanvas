@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Test Report
 
+# 2026-11-30 LoRA pre-JNI structure validation APK
+
+- Active LoRA files are structurally validated off the UI thread immediately before queue submission.
+- GitHub Actions `46383644166` passed Java/resources/C++/JNI compilation, unit tests, Lint, ARM64/Vulkan checks, and APK packaging.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug`.
+- APK SHA-256: `85AD30F7BC5BC656525F4C733DF17F8B2F4D8B9A57AB9DA6DE1D3D138A8D15AC`.
+- Real LoRA model loading and image-generation behavior remain unverified.
+
 # 2026-11-30 AI upscaler integrity APK
 
 - The editor validates the selected ESRGAN model immediately before `nativeUpscale` and rejects a null native result.

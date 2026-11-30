@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 LoRA pre-JNI structure validation checkpoint
+
+- Active LoRA files now pass `DownloadValidator.isSupportedModel()` immediately before queue submission, off the UI thread.
+- Actions `46383644166` succeeded; APK SHA-256: `85AD30F7BC5BC656525F4C733DF17F8B2F4D8B9A57AB9DA6DE1D3D138A8D15AC`.
+- Status remains `PARTIAL / BUILD VERIFIED`: actual LoRA inference, mobile training, and `.safetensors` creation remain pending.
+
 ## 2026-11-30 AI upscaler integrity checkpoint
 
 - Native ESRGAN upscaling now checks the selected installed asset with `ModelManager.inspect()` immediately before execution and rejects null results.
