@@ -1,5 +1,12 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 DGL CPU RNG execution checkpoint
+
+- Actions [46370246110](https://github.com/deca19/LocalCanvas/actions/runs/46370246110) passed on Ubuntu.
+- The host smoke test now validates `make_rng("cpu", seed = 7)` and `tensor::randn_like` in addition to valid/invalid graph parsing and tensor arithmetic.
+- Log result: `DGL host tensor smoke PASS`.
+- This proves the portable RNG/API path; it does not prove diffusion model, IP-Adapter, ControlNet, or physical-device inference.
+
 ## 2026-11-30 portable DGL RNG APK checkpoint
 
 - Source: `e764b84d29c0e766fb8cc93a7af3df52be1c2860`.

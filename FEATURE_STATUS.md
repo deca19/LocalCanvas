@@ -1,5 +1,10 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 DGL CPU RNG execution checkpoint
+
+- Host workflow `46370246110` passed the CPU RNG and `tensor::randn_like` execution check.
+- The Android DGL graph RNG path is now backed by an engine-verified portable algorithm rather than a CUDA-only selector.
+
 ## 2026-11-30 portable DGL RNG APK checkpoint
 
 - Source `e764b84d29c0e766fb8cc93a7af3df52be1c2860` built successfully in Actions `46368927844`.

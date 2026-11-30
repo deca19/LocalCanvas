@@ -1,5 +1,11 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-11-30 DGL CPU RNG execution verification
+
+- Actions [46370246110](https://github.com/deca19/LocalCanvas/actions/runs/46370246110): PASS.
+- The smoke test executed a CPU-seeded `tensor::randn_like` graph and checked output type, byte size, and finite values.
+- Log result: `DGL host tensor smoke PASS`.
+
 ## 2026-11-30 portable DGL RNG APK verification
 
 - Actions [46368927844](https://github.com/deca19/LocalCanvas/actions/runs/46368927844): PASS.
