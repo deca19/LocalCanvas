@@ -213,9 +213,31 @@ public class GenerationQueueTest {
         GenerationQueue.Job job = new GenerationQueue.Job(nonEmptyFile(dir, "base.model"),
                 "prompt", "", 512, 512, 20, 7f, 1L, 1, "euler", "auto");
         job.modelArchitecture = "SDXL";
+        job.loraArchitectures = new String[0];
         org.json.JSONObject json = job.toPersistenceJson();
         GenerationQueue.Job restored = GenerationQueue.Job.fromPersistenceJson(json);
         assertEquals("SDXL", restored.modelArchitecture);
+        assertEquals(0, restored.loraArchitectures.length);
+    }
+
+    @Test
+    public void rejectsRestoredIncompatibleLoraBeforeNativeBoundary() throws Exception {
+        File dir = Files.createTempDirectory("lc-lora-architecture").toFile();
+        GenerationQueue.Job job = new GenerationQueue.Job(
+                "restored-lora", nonEmptyFile(dir, "base.model"), null, null, null, null,
+                new String[]{new File(dir, "sd15.safetensors").getAbsolutePath()}, new float[]{0.8f},
+                "prompt", "", 512, 512, 20, 7f, 1L,
+                1, 1, 1, "euler", "auto", true, true, false, true, false, false,
+                false, 1.5f, 10, 0.5f, "latent", null, null, 0.6f,
+                null, "none", 0.8f, null, 0.8f, System.currentTimeMillis());
+        job.modelArchitecture = "SDXL";
+        job.loraArchitectures = new String[]{"SD 1.5"};
+        try {
+            GenerationQueue.validateInputFiles(job);
+            throw new AssertionError("incompatible restored LoRA was accepted");
+        } catch (java.io.IOException expected) {
+            assertTrue(expected.getMessage().contains("호환되지 않습니다"));
+        }
     }
 
     private static File nonEmptyFile(File dir, String name) throws Exception {

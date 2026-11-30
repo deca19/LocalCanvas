@@ -52,6 +52,8 @@ public final class GenerationQueue {
         public final File imageEncoder;
         public final String[] loraPaths;
         public final float[] loraWeights;
+        /** Optional catalog architectures retained for restart-safe compatibility checks. */
+        public String[] loraArchitectures;
         public final String prompt, negative, sampler, scheduler;
         public final int width, height, steps, threads, batchCount, clipSkip;
         public final float cfg;
@@ -175,6 +177,7 @@ public final class GenerationQueue {
             o.put("webtoonSceneId", webtoonSceneId == null ? "" : webtoonSceneId);
             o.put("loraPaths", strings(loraPaths));
             o.put("loraWeights", floats(loraWeights));
+            o.put("loraArchitectures", strings(loraArchitectures));
             o.put("ipAdapterImages", files(ipAdapterImageFiles));
             o.put("ipAdapterReferenceStrengths", floats(ipAdapterReferenceStrengths));
             o.put("ipAdapterReferenceRoles", strings(ipAdapterReferenceRoles));
@@ -227,6 +230,10 @@ public final class GenerationQueue {
             if (o.has("controlStrengths")) job.controlStrengths = readFloats(o.optJSONArray("controlStrengths"));
             job.sourceIpAdapterImageFiles = readFiles(o.optJSONArray("sourceIpAdapterImages"), job.sourceIpAdapterImageFiles);
             job.sourceControlImageFiles = readFiles(o.optJSONArray("sourceControlImages"), job.sourceControlImageFiles);
+            job.loraArchitectures = readStrings(o.optJSONArray("loraArchitectures"));
+            if (job.loraArchitectures.length != job.loraPaths.length) {
+                job.loraArchitectures = null;
+            }
             job.webtoonProjectPath = o.optString("webtoonProjectPath", "");
             job.webtoonSceneId = o.optString("webtoonSceneId", "");
             String architecture = o.optString("modelArchitecture", "");
@@ -577,6 +584,18 @@ public final class GenerationQueue {
             for (float weight : job.loraWeights) {
                 if (!Float.isFinite(weight) || weight < -2f || weight > 2f) {
                     throw new IOException("LoRA 강도 설정이 유효하지 않습니다");
+                }
+            }
+        }
+        if (job.loraArchitectures != null) {
+            if (job.loraPaths == null || job.loraArchitectures.length != job.loraPaths.length) {
+                throw new IOException("LoRA 아키텍처 정보와 경로 수가 다릅니다");
+            }
+            if (job.modelArchitecture != null) {
+                for (int i = 0; i < job.loraArchitectures.length; i++) {
+                    if (!LoraManager.isCompatible(job.loraArchitectures[i], job.modelArchitecture)) {
+                        throw new IOException("LoRA " + i + "가 선택한 기본 모델 아키텍처와 호환되지 않습니다");
+                    }
                 }
             }
         }
