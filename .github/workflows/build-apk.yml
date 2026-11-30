@@ -60,8 +60,19 @@ jobs:
             command -v "$tool" >/dev/null 2>&1 || apt_missing=1
           done
           if [ "$apt_missing" -eq 1 ]; then
-            timeout 10m sudo apt-get update
-            timeout 10m sudo apt-get install -y ninja-build glslc libvulkan-dev unzip binutils file
+            apt_ok=0
+            for attempt in 1 2 3; do
+              echo "Installing Vulkan/build tools (attempt $attempt/3)"
+              if timeout 10m sudo apt-get update && \
+                 timeout 10m sudo apt-get install -y --fix-missing ninja-build glslc libvulkan-dev unzip binutils file; then
+                apt_ok=1
+                break
+              fi
+              if [ "$attempt" -lt 3 ]; then
+                sleep $((attempt * 10))
+              fi
+            done
+            test "$apt_ok" -eq 1
           fi
           # Hosted Android images keep cmdline-tools in a stable location.
           # Avoid recursively scanning the whole SDK: after apt installation
