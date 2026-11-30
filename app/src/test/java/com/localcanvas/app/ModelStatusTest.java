@@ -30,7 +30,8 @@ public class ModelStatusTest {
                 {"controlnet-sd15-lineart", "de4f699573813c5ad07091fe1ad4097ddc957c22e313187caa885c82e3b6a85b"},
                 {"controlnet-sd15-openpose", "b25b1125e870275550b2a7de289056cb3c236c01c293bd5ba883657b1c006e3e"},
                 {"controlnet-sd15-softedge", "8d85c42195534f6cb2c8c194630446d5fee754b0cfd1aef46c900bd6c38974b3"},
-                {"controlnet-sd15-scribble", "46be9cc44d61ed0a0bed0b34746541c1b274e7194f2262dca7671048562bdfa1"}
+                {"controlnet-sd15-scribble", "46be9cc44d61ed0a0bed0b34746541c1b274e7194f2262dca7671048562bdfa1"},
+                {"controlnet-sd15-depth", "dc7050b6b43d09158d076a3fefd0c8334aa94dabec009260850ad0bda31bdd69"}
         };
         for (String[] item : expected) {
             ModelManager.Model model = manager.find(item[0]);

@@ -2,6 +2,14 @@
 
 ## 2026-11-30 latest CI checkpoint
 
+## 2026-11-30 Depth ControlNet catalog checkpoint
+
+- Added the verified SD1.5 Depth ControlNet checkpoint to the one-touch model catalog.
+- URL: `https://huggingface.co/lllyasviel/control_v11f1p_sd15_depth/resolve/main/diffusion_pytorch_model.fp16.safetensors`.
+- Verified by HTTP HEAD `200 OK`, `722,598,642` bytes, and ETag/LFS SHA-256 `dc7050b6b43d09158d076a3fefd0c8334aa94dabec009260850ad0bda31bdd69`.
+- Status remains `PARTIAL`: the checkpoint is installable, but the required MiDaS/ONNX/NNAPI preprocessing runtime is not bundled; Depth generation is still rejected unless a real compatible preprocessor is added.
+- Regression coverage: `ModelStatusTest.catalogIncludesVerifiedSd15ControlNetFiles`.
+
 - 최신 커밋 `45014a8f0ecba25c52a78058844d8112beb6e430`의 GitHub Actions `46327975852`가 성공했다.
 - CI에서 Java/리소스/C++/JNI, 테스트, Lint, ARM64 ELF, Vulkan 링크, APK 업로드 검증이 완료됐다.
 - CI APK SHA-256: `C00B4402EEA515896D5F227740127D5ADF4DFD6ABF1243A49117E29C4E2021C8`.

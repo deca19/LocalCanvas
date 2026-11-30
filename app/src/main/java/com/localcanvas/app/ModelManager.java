@@ -121,6 +121,9 @@ public final class ModelManager {
             ,new Spec("controlnet-sd15-scribble", "ControlNet v1.1 Scribble", "SD 1.x", "OpenRAIL", 722598642L,
                     "https://huggingface.co/lllyasviel/control_v11p_sd15_scribble/resolve/main/diffusion_pytorch_model.fp16.safetensors",
                     "46be9cc44d61ed0a0bed0b34746541c1b274e7194f2262dca7671048562bdfa1", AssetType.CONTROLNET)
+            ,new Spec("controlnet-sd15-depth", "ControlNet v1.1 Depth", "SD 1.x · preprocessor required", "OpenRAIL", 722598642L,
+                    "https://huggingface.co/lllyasviel/control_v11f1p_sd15_depth/resolve/main/diffusion_pytorch_model.fp16.safetensors",
+                    "dc7050b6b43d09158d076a3fefd0c8334aa94dabec009260850ad0bda31bdd69", AssetType.CONTROLNET)
     );
 
     private final Context context;

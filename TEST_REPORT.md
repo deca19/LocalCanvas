@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-11-30 Depth ControlNet catalog refresh
+
+- Verified the Depth ControlNet URL with HTTP HEAD: `200 OK`.
+- Verified expected size: `722,598,642` bytes.
+- Verified catalog hash: `dc7050b6b43d09158d076a3fefd0c8334aa94dabec009260850ad0bda31bdd69`.
+- `:app:testDebugUnitTest`: PASS after adding the catalog regression assertion.
+- This verifies catalog/download metadata only; it does not claim Depth preprocessing or runtime image generation.
+
 ## 2026-11-30 model catalog verification refresh
 
 - Six catalog URLs returned HTTP `200 OK` through HEAD requests.
