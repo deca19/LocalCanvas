@@ -131,4 +131,13 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - Vulkan linkage found: `NEEDED libvulkan.so`.
 - GitHub Actions `46310546921` was cancelled after the runner remained in the same Gradle step for more than nine hours; no CI APK artifact or CI SHA was claimed for this run.
 
+## Queue input validation build — 2026-11-30
+
+- Command: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`
+- Result: PASS; 73 tests, Lint PASS, ARM64 CMake/native build and APK packaging PASS.
+- APK: `app/build/outputs/apk/debug/app-debug.apk`
+- APK SHA-256: `8B39A9351DD14359D1B48CB402A8947078775AE9226CC81D8D8AADA690ACAAF1`
+- New validation: all file-backed generation inputs are checked before JNI; missing edit assets and mismatched multi-ControlNet arrays fail explicitly.
+- Physical-device runtime and real-model inference: NOT VERIFIED by design.
+
 

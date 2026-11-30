@@ -468,4 +468,12 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Artifact: `localcanvas-v16.1-native-arm64-debug`.
 - Physical-device Vulkan, CPU fallback, thermal, battery, and Adreno runtime tests remain intentionally excluded.
 
+## Latest continuation — queue input validation
+
+- GenerationQueue now validates every file-backed input before the native boundary: checkpoint, VAE, ControlNet model and hint, IP-Adapter/encoder/reference, LoRA, Img2Img source, and Inpaint mask.
+- Missing edit inputs are rejected instead of silently falling back to txt2img; mismatched multi-ControlNet arrays and per-reference IP-Adapter weights are rejected with actionable errors.
+- Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; 73 tests, Lint PASS, ARM64 CMake/native build and APK packaging PASS.
+- Local APK SHA-256: `8B39A9351DD14359D1B48CB402A8947078775AE9226CC81D8D8AADA690ACAAF1`.
+- Physical-device Vulkan/CPU fallback, thermal, battery, Adreno runtime, and real-model inference remain intentionally unverified.
+
 

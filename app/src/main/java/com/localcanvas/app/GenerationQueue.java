@@ -356,6 +356,7 @@ public final class GenerationQueue {
             Bitmap ipaBmp = decodeOptionalBitmap(w.job.ipAdapterImageFile);
 
             try {
+                validateInputFiles(w.job);
                 if (w.job.model == null || !w.job.model.isFile()) {
                     throw new IOException("모델 파일이 없습니다");
                 }
@@ -509,6 +510,63 @@ public final class GenerationQueue {
             }
         }
         return base;
+    }
+
+    /**
+     * Verifies every file-backed input before decoding or entering JNI.  A queue
+     * entry can outlive a model download/import or its temporary edit files, so
+     * checking only the base checkpoint is not sufficient: passing a stale path
+     * into native code turns a recoverable queue error into an opaque engine
+     * failure (and, for a missing edit image, could silently become txt2img).
+     */
+    static void validateInputFiles(Job job) throws IOException {
+        if (job == null) throw new IOException("생성 작업이 없습니다");
+        requireReadableFile(job.model, "기본 모델");
+        requireReadableFile(job.vae, "VAE");
+        requireReadableFile(job.controlNet, "ControlNet 모델");
+        requireReadableFile(job.ipAdapter, "IP-Adapter 모델");
+        requireReadableFile(job.imageEncoder, "이미지 인코더");
+        if (job.loraPaths != null) {
+            for (int i = 0; i < job.loraPaths.length; i++) {
+                if (job.loraPaths[i] == null || job.loraPaths[i].trim().isEmpty()) {
+                    throw new IOException("LoRA 경로가 비어 있습니다: " + i);
+                }
+                requireReadableFile(new File(job.loraPaths[i]), "LoRA " + i);
+            }
+        }
+        validateMatchingFiles(job.controlNetFiles, "ControlNet 모델");
+        validateMatchingFiles(job.controlImageFiles, "ControlNet 입력");
+        if (job.controlNetFiles != null || job.controlImageFiles != null) {
+            int models = job.controlNetFiles == null ? 0 : job.controlNetFiles.length;
+            int images = job.controlImageFiles == null ? 0 : job.controlImageFiles.length;
+            if (models != images) throw new IOException("ControlNet 모델과 입력 이미지 수가 다릅니다");
+            if (job.controlTypes != null && job.controlTypes.length != models) {
+                throw new IOException("ControlNet 종류 수가 모델 수와 다릅니다");
+            }
+            if (job.controlStrengths != null && job.controlStrengths.length != models) {
+                throw new IOException("ControlNet 강도 수가 모델 수와 다릅니다");
+            }
+        }
+        validateMatchingFiles(job.ipAdapterImageFiles, "IP-Adapter 참조 이미지");
+        if (job.ipAdapterImageFiles != null && job.ipAdapterReferenceStrengths != null
+                && job.ipAdapterReferenceStrengths.length != job.ipAdapterImageFiles.length) {
+            throw new IOException("IP-Adapter 참조 강도 수가 이미지 수와 다릅니다");
+        }
+        requireReadableFile(job.initImageFile, "Img2Img 원본");
+        requireReadableFile(job.maskImageFile, "Inpaint 마스크");
+        requireReadableFile(job.controlImageFile, "ControlNet 입력 이미지");
+        requireReadableFile(job.ipAdapterImageFile, "IP-Adapter 참조 이미지");
+    }
+
+    private static void validateMatchingFiles(File[] files, String label) throws IOException {
+        if (files == null) return;
+        for (int i = 0; i < files.length; i++) requireReadableFile(files[i], label + " " + i);
+    }
+
+    private static void requireReadableFile(File file, String label) throws IOException {
+        if (file != null && (!file.isFile() || file.length() <= 0L || !file.canRead())) {
+            throw new IOException(label + " 파일을 읽을 수 없습니다");
+        }
     }
 
     private static void cleanupTempFile(File f) {

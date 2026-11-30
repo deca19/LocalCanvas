@@ -69,6 +69,14 @@
 - APK SHA-256: `F41B5453D5A4D015AD13EDEB21DDC5E7C683C6693A5A2111EA19B40248351E34`.
 - CI note: latest external Actions runners were cancelled before a successful build result; local verification is authoritative for this checkpoint.
 
+## 2026-11-30 queue input validation checkpoint
+
+- GenerationQueue now validates all file-backed generation inputs before JNI, including edit source/mask, LoRA, VAE, ControlNet, IP-Adapter, encoder, and multi-input array cardinality.
+- This prevents stale temporary files from being passed to native code and prevents a missing Img2Img source from being treated as a txt2img request.
+- Status: `IMPLEMENTED / BUILD VERIFIED` — `GenerationQueue.java`, `GenerationQueueTest.java`.
+- Local verification: 73 tests, Lint, ARM64 native build, and APK packaging passed.
+- Real model loading and physical-device inference remain unverified.
+
 | 영역 | 세부 기능 | 상태 | 근거 파일 | 비고 |
 |---|---|---|---|---|
 | 1. 엔진 | stable-diffusion.cpp C API, Vulkan/CPU 폴백, Txt2Img, 취소, 언로드 | `COMPILE VERIFIED` | `localcanvas_jni.cpp`, `NativeEngine.java`, `ENGINE_API_COMPATIBILITY.md` | CI Vulkan 검사 PASS; 실기기 추론 `BLOCKED` |

@@ -145,5 +145,58 @@ public class GenerationQueueTest {
         restored.cancelPending();
         restored.shutdown();
     }
+
+    @Test
+    public void rejectsStaleEditAndAuxiliaryFilesBeforeNativeBoundary() throws Exception {
+        File dir = Files.createTempDirectory("lc-input-validation").toFile();
+        File model = nonEmptyFile(dir, "base.model");
+        File vae = nonEmptyFile(dir, "vae.vae");
+        File lora = nonEmptyFile(dir, "style.safetensors");
+        File controlModel = nonEmptyFile(dir, "canny.cn");
+        File controlImage = nonEmptyFile(dir, "canny.png");
+        File init = nonEmptyFile(dir, "init.png");
+        File mask = nonEmptyFile(dir, "mask.png");
+        GenerationQueue.Job job = new GenerationQueue.Job(
+                "validated", model, vae, controlModel, null, null,
+                new String[]{lora.getAbsolutePath()}, new float[]{0.7f},
+                "prompt", "negative", 512, 512, 20, 7f, 1L,
+                1, 1, 2, "euler", "auto", true, true, false, true, false, false,
+                false, 1.5f, 10, 0.5f, "latent", init, mask, 0.6f,
+                controlImage, "canny", 0.8f, null, 0.8f, 1L);
+        job.controlNetFiles = new File[]{controlModel};
+        job.controlImageFiles = new File[]{controlImage};
+        job.controlTypes = new String[]{"canny"};
+        job.controlStrengths = new float[]{0.8f};
+        GenerationQueue.validateInputFiles(job);
+
+        init.delete();
+        try {
+            GenerationQueue.validateInputFiles(job);
+            throw new AssertionError("stale edit input was accepted");
+        } catch (java.io.IOException expected) {
+            assertTrue(expected.getMessage().contains("Img2Img 원본"));
+        }
+    }
+
+    @Test
+    public void rejectsMismatchedControlNetArraysBeforeNativeBoundary() throws Exception {
+        File dir = Files.createTempDirectory("lc-control-validation").toFile();
+        File model = nonEmptyFile(dir, "base.model");
+        GenerationQueue.Job job = new GenerationQueue.Job(model, "prompt", "", 512, 512, 20, 7f, 1L, 2, "euler", "auto");
+        job.controlNetFiles = new File[]{nonEmptyFile(dir, "canny.cn"), nonEmptyFile(dir, "lineart.cn")};
+        job.controlImageFiles = new File[]{nonEmptyFile(dir, "hint.png")};
+        try {
+            GenerationQueue.validateInputFiles(job);
+            throw new AssertionError("mismatched ControlNet arrays were accepted");
+        } catch (java.io.IOException expected) {
+            assertTrue(expected.getMessage().contains("수"));
+        }
+    }
+
+    private static File nonEmptyFile(File dir, String name) throws Exception {
+        File file = new File(dir, name);
+        Files.write(file.toPath(), new byte[]{1});
+        return file;
+    }
 }
 

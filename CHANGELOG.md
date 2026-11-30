@@ -143,4 +143,11 @@
 - GitHub Actions run `46327975852` successfully built and uploaded the latest ARM64 debug APK.
 - CI APK SHA-256: `C00B4402EEA515896D5F227740127D5ADF4DFD6ABF1243A49117E29C4E2021C8`.
 
+# 2026-11-30 — generation input validation
+
+- Added pre-JNI validation for checkpoint, VAE, LoRA, ControlNet, IP-Adapter, encoder, edit source, mask, and reference files.
+- Missing Img2Img/Inpaint inputs and mismatched multi-ControlNet arrays now fail explicitly instead of reaching native code with stale paths.
+- Verification: 73 unit tests, Lint, ARM64 native build, and APK packaging passed.
+- APK SHA-256: `8B39A9351DD14359D1B48CB402A8947078775AE9226CC81D8D8AADA690ACAAF1`.
+
 
