@@ -286,3 +286,13 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - Verified: Java/resources, C++/JNI, unit tests, Lint, ARM64 ELF, Vulkan linkage, APK packaging, and artifact upload.
 - Artifact: `localcanvas-v16.1-native-arm64-debug`
 - APK SHA-256: `C00B4402EEA515896D5F227740127D5ADF4DFD6ABF1243A49117E29C4E2021C8`
+## 2026-11-30 current combined-conditioning checkpoint
+
+- Added and source-tested the IP-Adapter + multi-ControlNet DGL route with independently named reference and control image tensors.
+- Added JNI boundary validation for 1–16 reference images and 2–8 ControlNet images.
+- Local command: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`.
+- Result: 78 tests passed, 0 failures; Lint passed; ARM64 CMake/native build and APK packaging passed.
+- Local APK SHA-256: `96459F884FF808AAF9EB2F13FE6EF5A968EEE87C154B7D4BEAF296BFB1B40E27`.
+- GitHub Actions manual run `46364261329` is queued for remote verification; no remote artifact or remote SHA is claimed yet.
+- Real-model DGL execution and physical-device inference remain unverified by design.
+
