@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 ControlNet/IP-Adapter restore-state guard APK
+
+- Source: `f4f6eebdd086b0817bd9258d685234cad7f4d656`.
+- Added pre-JNI rejection for orphaned ControlNet metadata and mismatched IP-Adapter reference-image/strength arrays, with regression coverage.
+- GitHub Actions [46391772372](https://github.com/deca19/LocalCanvas/actions/runs/46391772372) passed Java/resources/C++/JNI compilation, unit tests, Lint, ARM64/Vulkan checks, and APK packaging.
+- APK SHA-256: `B53D3416E333BBD2F093F1EB9CD4EF27F7DC3D8F0D2774BB13CFF2B18802CA11`.
+- The APK contains `liblocalcanvas_native.so`, `libonnxruntime.so`, and `libtensorflowlite_jni.so` for ARM64. This verifies validation and packaging; real model inference remains unverified.
+
 ## 2026-11-30 LoRA array-state guard APK
 
 - Source: `3886e4f9eec4220e08568dc75a831c18cf18e5ed`.

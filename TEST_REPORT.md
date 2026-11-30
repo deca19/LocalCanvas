@@ -1,5 +1,14 @@
 # LocalCanvas V16.1 Test Report
 
+# 2026-11-30 ControlNet/IP-Adapter restore-state guard APK
+
+- `GenerationQueueTest`에 고아 ControlNet 메타데이터 및 IP-Adapter 배열 불일치 거부 테스트를 추가했다.
+- 로컬 `:app:testDebugUnitTest`와 `:app:lintDebug`가 성공했다.
+- GitHub Actions `46391772372`가 Java/resources/C++/JNI 컴파일, 단위 테스트, Lint, ARM64/Vulkan 검사, APK 패키징을 통과했다.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug`.
+- APK SHA-256: `B53D3416E333BBD2F093F1EB9CD4EF27F7DC3D8F0D2774BB13CFF2B18802CA11`.
+- 실기기 추론과 실제 LoRA/ControlNet 모델 결과는 검증하지 않았다.
+
 # 2026-11-30 LoRA array-state guard APK
 
 - `GenerationQueueTest`에 LoRA 경로/강도 null 불일치 복원 상태 거부 회귀 테스트를 추가했다.

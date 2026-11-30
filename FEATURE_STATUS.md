@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 ControlNet/IP-Adapter 복원 상태 guard APK
+
+- 소스 `f4f6eebdd086b0817bd9258d685234cad7f4d656`에서 고아 ControlNet 메타데이터와 IP-Adapter 참조 이미지/강도 배열 불일치를 JNI 이전에 거부한다.
+- Actions `46391772372` 성공, APK SHA-256: `B53D3416E333BBD2F093F1EB9CD4EF27F7DC3D8F0D2774BB13CFF2B18802CA11`.
+- 상태: `PARTIAL / BUILD VERIFIED`. ARM64 패키징과 검증 로직은 확인했지만 실제 모델 추론은 검증하지 않았다.
+
 ## 2026-11-30 LoRA array-state guard APK
 
 - 소스 `3886e4f9eec4220e08568dc75a831c18cf18e5ed`에서 복원된 작업의 LoRA 경로 배열과 강도 배열이 한쪽만 null인 손상 상태를 JNI 호출 전에 거부한다.
