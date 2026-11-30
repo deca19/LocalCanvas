@@ -1203,7 +1203,15 @@ public final class V14Activity extends Activity {
             }
             TaskRuntime.fileExecutor().submit(() -> {
                 try {
-                    Bitmap preview = ImageEditProcessor.controlPreview(editSourceBitmap, editControlType);
+                    File depthModel = null;
+                    if ("depth".equalsIgnoreCase(editControlType)) {
+                        ModelManager.Model preprocessor = models.find("midas-depth-small");
+                        if (preprocessor == null || models.inspect(preprocessor) != ModelManager.ModelStatus.READY) {
+                            throw new UnsupportedOperationException("Depth 전처리 모델을 먼저 설치하고 무결성 검사를 통과시켜야 합니다");
+                        }
+                        depthModel = preprocessor.file;
+                    }
+                    Bitmap preview = ImageEditProcessor.controlPreview(editSourceBitmap, editControlType, depthModel);
                     editControlPreviewBitmap = preview;
                     runOnUiThread(() -> { editCompareBitmap = preview; maskView.setBackgroundBitmap(preview); });
                 } catch (Exception e) {

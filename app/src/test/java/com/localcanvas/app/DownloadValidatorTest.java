@@ -70,6 +70,30 @@ public class DownloadValidatorTest {
     }
 
     @Test
+    public void acceptsOnnxModelProtoWithGraphField() throws Exception {
+        File f = File.createTempFile("depth", ".onnx");
+        try (FileOutputStream o = new FileOutputStream(f)) {
+            // ModelProto.graph is field 7, wire type 2. The remaining bytes
+            // make the fixture large enough to exercise the file-size guard.
+            o.write(new byte[]{0x3A, 0x01, 0x00});
+            o.write(new byte[16]);
+        }
+        assertTrue(DownloadValidator.isSupportedModel(f));
+        assertTrue(f.delete());
+    }
+
+    @Test
+    public void rejectsOnnxPayloadWithoutGraphField() throws Exception {
+        File f = File.createTempFile("not-depth", ".onnx");
+        try (FileOutputStream o = new FileOutputStream(f)) {
+            o.write(new byte[]{0x08, 0x01});
+            o.write(new byte[16]);
+        }
+        assertFalse(DownloadValidator.isSupportedModel(f));
+        assertTrue(f.delete());
+    }
+
+    @Test
     public void rejectsEightByteFakeGguf() throws Exception {
         File f = File.createTempFile("model", ".bin");
         try (FileOutputStream o = new FileOutputStream(f)) {
@@ -184,3 +208,4 @@ public class DownloadValidatorTest {
         for (int i = 0; i < 8; i++) o.write((int) (v >> (8 * i)) & 255);
     }
 }
+

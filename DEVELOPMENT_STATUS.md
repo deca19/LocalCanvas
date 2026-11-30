@@ -12,6 +12,7 @@
 
 - LoRA dataset picker accepts images plus optional same-basename `.txt` sidecar captions.
 - Added the verified SD1.5 Depth ControlNet checkpoint to the model catalog (HTTP 200, 722,598,642 bytes, SHA-256 `dc7050b6b43d09158d076a3fefd0c8334aa94dabec009260850ad0bda31bdd69`). The Depth preprocessor runtime is still not bundled, so installing this checkpoint alone does not enable Depth generation.
+- Added ONNX Runtime Android and a real MiDaS v2.1 Small ONNX depth-preprocessor path. The catalog now manages the 66,389,153-byte preprocessor model with verified SHA-256 `a97c4f93e8066900cb3874048071c8bc2442ff28c844e4aee2b48bc8ecf2861d`; Depth UI execution requires this model to pass integrity inspection. This is compile/package verified, not physical-device runtime verified.
 - Sidecars are read as UTF-8, normalized, matched case-insensitively by basename, and never passed to the bitmap decoder.
 - Local commands passed: `:app:testDebugUnitTest`, `:app:lintDebug`, `:app:assembleDebug` with `--no-daemon --max-workers=1`.
 - Unit-test result: 68 tests passed, 0 failures, 0 errors.

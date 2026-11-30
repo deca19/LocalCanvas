@@ -13,12 +13,16 @@ public class ModelStatusTest {
         ModelManager.Model sd15 = manager.find("sd15");
         ModelManager.Model ipa = manager.find("ip-adapter-sd15");
         ModelManager.Model vision = manager.find("clip-vision-h");
+        ModelManager.Model depth = manager.find("midas-depth-small");
         assertEquals(4265146304L, sd15.expectedBytes);
         assertEquals("6ce0161689b3853acaa03779ec93eafe75a02f4ced659bee03f50797806fa2fa", sd15.sha256);
         assertEquals(44642768L, ipa.expectedBytes);
         assertEquals("289b45f16d043d0bf542e45831f971dcdaabe18b656f11e86d9dfba7e9ee3369", ipa.sha256);
         assertEquals(2528373448L, vision.expectedBytes);
         assertEquals("6ca9667da1ca9e0b0f75e46bb030f7e011f44f86cbfb8d5a36590fcd7507b030", vision.sha256);
+        assertEquals(66389153L, depth.expectedBytes);
+        assertEquals("a97c4f93e8066900cb3874048071c8bc2442ff28c844e4aee2b48bc8ecf2861d", depth.sha256);
+        assertEquals(ModelManager.AssetType.PREPROCESSOR, depth.type);
         root.delete();
     }
 

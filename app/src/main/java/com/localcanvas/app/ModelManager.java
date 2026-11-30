@@ -46,6 +46,7 @@ public final class ModelManager {
         CHECKPOINT("models", ".model"),
         VAE("vaes", ".vae"),
         CONTROLNET("controlnets", ".cn"),
+        PREPROCESSOR("preprocessors", ".onnx"),
         UPSCALER("upscalers", ".upscaler"),
         IP_ADAPTER("ip-adapters", ".ipa"),
         IMAGE_ENCODER("image-encoders", ".encoder");
@@ -124,6 +125,9 @@ public final class ModelManager {
             ,new Spec("controlnet-sd15-depth", "ControlNet v1.1 Depth", "SD 1.x · preprocessor required", "OpenRAIL", 722598642L,
                     "https://huggingface.co/lllyasviel/control_v11f1p_sd15_depth/resolve/main/diffusion_pytorch_model.fp16.safetensors",
                     "dc7050b6b43d09158d076a3fefd0c8334aa94dabec009260850ad0bda31bdd69", AssetType.CONTROLNET)
+            ,new Spec("midas-depth-small", "MiDaS v2.1 Small Depth Preprocessor", "ONNX · 256px", "MIT", 66389153L,
+                    "https://huggingface.co/Heliosoph/midas-small-onnx/resolve/main/midas_v21_small_256.onnx",
+                    "a97c4f93e8066900cb3874048071c8bc2442ff28c844e4aee2b48bc8ecf2861d", AssetType.PREPROCESSOR)
     );
 
     private final Context context;

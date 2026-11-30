@@ -135,6 +135,11 @@ public final class ImageEditProcessor {
      * pose map.
      */
     public static Bitmap controlPreview(Bitmap src, String type) {
+        return controlPreview(src, type, null);
+    }
+
+    /** Uses the installed MiDaS ONNX model for real depth preprocessing. */
+    public static Bitmap controlPreview(Bitmap src, String type, File preprocessorModel) {
         String mode = type == null ? "none" : type.toLowerCase(java.util.Locale.US);
         if ("none".equals(mode) || "tile".equals(mode)) return src;
         if ("canny".equals(mode) || "lineart".equals(mode)) {
@@ -144,7 +149,10 @@ public final class ImageEditProcessor {
             return sobelEdge(src);
         }
         if ("depth".equals(mode)) {
-            throw new UnsupportedOperationException("Depth 전처리 모델이 설치되지 않았습니다. luminance proxy는 사용하지 않습니다");
+            if (preprocessorModel == null || !preprocessorModel.isFile()) {
+                throw new UnsupportedOperationException("Depth 전처리 모델이 설치되지 않았습니다");
+            }
+            return DepthPreprocessor.infer(src, preprocessorModel);
         }
         if ("openpose".equals(mode)) {
             throw new UnsupportedOperationException("OpenPose 전처리 모델이 설치되지 않았습니다");
@@ -393,3 +401,4 @@ public final class ImageEditProcessor {
         return map;
     }
 }
+

@@ -11,7 +11,7 @@ public final class ControlNetPreprocessorRegistry {
         Spec(String m, String id, String r, String mem) { mode = m; modelId = id; runtime = r; memoryClass = mem; }
     }
     private static final List<Spec> SPECS = Collections.unmodifiableList(Arrays.asList(
-            new Spec("depth", "midas-depth-small", "ONNX Runtime / NNAPI", "~180 MB peak at 512px"),
+            new Spec("depth", "midas-depth-small", "ONNX Runtime CPU / NNAPI", "~180 MB peak at 512px"),
             new Spec("openpose", "openpose-body-pth", "PyTorch/PTH weights; Android runtime not bundled", "~260 MB peak at 512px")
     ));
     private ControlNetPreprocessorRegistry() {}
@@ -26,5 +26,6 @@ public final class ControlNetPreprocessorRegistry {
         return s == null ? "전처리 모델이 필요합니다" : mode + " 전처리에는 " + s.modelId + " 모델이 필요합니다 (" + s.runtime + "). luminance proxy는 사용하지 않습니다.";
     }
 }
+
 
 

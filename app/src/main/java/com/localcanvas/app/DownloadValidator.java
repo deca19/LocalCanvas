@@ -59,6 +59,9 @@ public final class DownloadValidator {
     public static boolean isSupportedModel(File file) throws IOException {
         if (file == null || !file.isFile() || file.length() < 16) return false;
         try (RandomAccessFile in = new RandomAccessFile(file, "r")) {
+            if (file.getName().toLowerCase(java.util.Locale.US).endsWith(".onnx")) {
+                return validOnnx(in, file.length());
+            }
             byte[] magic = new byte[4];
             in.readFully(magic);
             if (new String(magic, StandardCharsets.US_ASCII).equals("GGUF")) {
@@ -68,6 +71,52 @@ public final class DownloadValidator {
         } catch (EOFException e) {
             return false;
         }
+    }
+
+    /**
+     * Performs a bounded protobuf walk for ONNX ModelProto files. This does not
+     * validate every tensor initializer, but it rejects empty/random payloads
+     * while allowing the official ONNX graph to be checked by its SHA-256.
+     */
+    private static boolean validOnnx(RandomAccessFile in, long fileLength) throws IOException {
+        boolean graph = false;
+        long fields = 0;
+        while (in.getFilePointer() < fileLength && fields < 100000) {
+            long key = readVarint(in, fileLength);
+            if (key <= 0) return false;
+            int wire = (int) (key & 7L);
+            int field = (int) (key >>> 3);
+            if (field <= 0) return false;
+            fields++;
+            if (wire == 0) {
+                readVarint(in, fileLength);
+            } else if (wire == 1) {
+                skipBytesChecked(in, 8, fileLength);
+            } else if (wire == 2) {
+                long length = readVarint(in, fileLength);
+                if (length < 0 || length > fileLength - in.getFilePointer()) return false;
+                if (field == 7 && length > 0) graph = true; // ModelProto.graph
+                in.seek(in.getFilePointer() + length);
+            } else if (wire == 5) {
+                skipBytesChecked(in, 4, fileLength);
+            } else {
+                return false;
+            }
+            if (graph) return true;
+        }
+        return false;
+    }
+
+    private static long readVarint(RandomAccessFile in, long fileLength) throws IOException {
+        long value = 0;
+        for (int shift = 0; shift < 64; shift += 7) {
+            if (in.getFilePointer() >= fileLength) throw new EOFException();
+            int b = in.readUnsignedByte();
+            if (shift == 63 && (b & 0xFE) != 0) throw new IOException("ONNX varint overflow");
+            value |= (long) (b & 0x7F) << shift;
+            if ((b & 0x80) == 0) return value;
+        }
+        throw new IOException("ONNX varint too long");
     }
 
     private static boolean validGguf(RandomAccessFile in, long fileLength) throws IOException {
@@ -401,3 +450,4 @@ public final class DownloadValidator {
         }
     }
 }
+

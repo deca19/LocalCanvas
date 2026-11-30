@@ -8,6 +8,16 @@
 - `:app:testDebugUnitTest`: PASS after adding the catalog regression assertion.
 - This verifies catalog/download metadata only; it does not claim Depth preprocessing or runtime image generation.
 
+## 2026-11-30 Depth ONNX preprocessing refresh
+
+- Added `com.microsoft.onnxruntime:onnxruntime-android:1.20.0`.
+- `:app:testDebugUnitTest`: PASS, 75 tests, 0 failures, 0 errors.
+- `:app:lintDebug`: PASS.
+- `:app:assembleDebug`: PASS with ARM64 native build and ONNX Runtime libraries.
+- APK contains `lib/arm64-v8a/liblocalcanvas_native.so`, `libonnxruntime.so`, and `libonnxruntime4j_jni.so`.
+- APK SHA-256: `D0FF53FDE62333BF90AB8DB17279CA5ED0C462F1662D42EFB30BCAD9B587AECA`.
+- MiDaS model catalog metadata is verified; Android/Adreno runtime execution remains unverified by request.
+
 ## 2026-11-30 model catalog verification refresh
 
 - Six catalog URLs returned HTTP `200 OK` through HEAD requests.
