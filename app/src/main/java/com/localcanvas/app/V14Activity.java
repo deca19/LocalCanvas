@@ -1569,6 +1569,16 @@ public final class V14Activity extends Activity {
                         }
                     }));
                     projectCard.addView(exportPackage);
+                    Button exportTrainerConfig = ui.button("외부 학습 설정 JSON 내보내기");
+                    exportTrainerConfig.setOnClickListener(v -> {
+                        try {
+                            File config = project.exportTrainerConfig(projectDir);
+                            Toast.makeText(this, "외부 학습 설정 저장됨: " + config.getName(), Toast.LENGTH_SHORT).show();
+                        } catch (Exception e) {
+                            Toast.makeText(this, "설정 내보내기 실패: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        }
+                    });
+                    projectCard.addView(exportTrainerConfig);
                     ui.card(content, projectCard);
                 } catch (Exception ignored) {}
             }

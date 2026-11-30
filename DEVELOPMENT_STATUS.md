@@ -1,5 +1,12 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 — External LoRA trainer preflight
+
+- `LoraTrainingProject` now exports validated `trainer_config.json` and includes it in self-contained dataset ZIPs.
+- The config explicitly identifies external training requirements and prevents the UI or reports from implying that Android performed LoRA optimization.
+- Targeted unit test, lint, Java compilation, ARM64 CMake build, and debug APK packaging passed locally.
+- Local APK SHA-256: `0075624C97177891337BAFF8DA9D77985F56500EE3BABB44B7D6CEC22391C867`.
+
 ## 2026-11-30 대기열 UI metadata checkpoint
 
 - 대기열 화면에 각 작업의 예약 시각과 낮음·보통·높음 우선순위를 표시한다.

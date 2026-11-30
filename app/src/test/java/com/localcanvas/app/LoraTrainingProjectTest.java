@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertEquals;
 import java.util.zip.ZipFile;
+import java.io.InputStream;
 
 public class LoraTrainingProjectTest {
     @Test
@@ -80,8 +81,32 @@ public class LoraTrainingProjectTest {
         try (ZipFile archive = new ZipFile(zip)) {
             assertTrue(archive.getEntry("project.json") != null);
             assertTrue(archive.getEntry("metadata.jsonl") != null);
+            assertTrue(archive.getEntry("trainer_config.json") != null);
+            InputStream in = archive.getInputStream(archive.getEntry("trainer_config.json"));
+            String config = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(config.contains("\"requiresExternalTrainer\": true"));
+            assertTrue(config.contains("\"trainingPerformedByApp\": false"));
+            assertTrue(config.contains("\"datasetManifest\": \"metadata.jsonl\""));
             assertEquals(3, archive.stream().filter(e -> e.getName().startsWith("images/")).count());
         }
+    }
+
+    @Test
+    public void exportsTrainerConfigOnlyAfterValidation() throws Exception {
+        File root = Files.createTempDirectory("lc-lora-config").toFile();
+        LoraTrainingProject p = new LoraTrainingProject("config", "config");
+        p.triggerWords = "hero";
+        for (int i = 0; i < 3; i++) {
+            File image = new File(root, "hero" + i + ".png");
+            Files.write(image.toPath(), new byte[]{1, 2, 3});
+            p.addImage(image, "hero");
+        }
+        File config = p.exportTrainerConfig(new File(root, "export"));
+        String text = new String(Files.readAllBytes(config.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(text.contains("localcanvas-external-lora-preflight"));
+        assertTrue(text.contains("\"rank\": 16"));
+        assertTrue(text.contains("\"steps\": 1200"));
+        assertTrue(text.contains("\"requiresExternalTrainer\": true"));
     }
 
     @Test

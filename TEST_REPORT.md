@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-11-30 — LoRA external trainer configuration APK
+
+- Command: `:app:testDebugUnitTest --tests com.localcanvas.app.LoraTrainingProjectTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`
+- Result: `PASS` — LoRA manifest, sidecar caption, trainer config, ZIP package, Java compilation, Lint, ARM64 native CMake, and APK packaging.
+- APK: `app/build/outputs/apk/debug/app-debug.apk`
+- SHA-256: `0075624C97177891337BAFF8DA9D77985F56500EE3BABB44B7D6CEC22391C867`
+- Not claimed: external trainer execution, native LoRA optimization, `.safetensors` creation, or physical-device inference.
+
 # 2026-11-30 대기열 UI metadata
 
 - 대기열 예약 시각·우선순위 표시 변경을 포함한 Actions `46406278024`가 Java/resources/C++/JNI, 단위 테스트, Lint, ARM64/Vulkan, APK 검증을 통과했다.

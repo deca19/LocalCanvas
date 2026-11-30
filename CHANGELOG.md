@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — External LoRA trainer preflight
+
+- Added validated `trainer_config.json` export for LoRA projects.
+- Included the external trainer configuration in self-contained LoRA dataset ZIP packages.
+- Explicitly mark the package as requiring an external trainer; Android-side LoRA training and checkpoint creation remain unimplemented.
+
 ## 2026-11-30 — 생성 우선순위
 
 - 생성 화면에 낮음·보통·높음 우선순위를 추가했다.

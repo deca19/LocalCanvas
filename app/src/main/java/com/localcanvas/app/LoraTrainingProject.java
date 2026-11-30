@@ -157,6 +157,55 @@ public final class LoraTrainingProject {
     }
 
     /**
+     * Returns a neutral configuration understood by external LoRA trainers.
+     * The Android app only prepares and validates the dataset; it does not
+     * execute training or create a LoRA checkpoint.
+     */
+    public JSONObject trainerConfigJson() {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("schemaVersion", 1);
+            o.put("format", "localcanvas-external-lora-preflight");
+            o.put("projectId", id);
+            o.put("projectName", name);
+            o.put("baseArchitecture", architecture);
+            o.put("triggerWords", triggerWords);
+            o.put("networkModule", "lora");
+            o.put("rank", rank);
+            o.put("steps", steps);
+            o.put("learningRate", learningRate);
+            o.put("datasetManifest", "metadata.jsonl");
+            o.put("imagesDirectory", "images");
+            o.put("outputPrefix", id + "_lora");
+            o.put("requiresExternalTrainer", true);
+            o.put("trainingPerformedByApp", false);
+            o.put("note", "이 파일은 외부 LoRA 트레이너용 설정입니다. LocalCanvas Android 앱은 LoRA 학습을 수행하지 않습니다.");
+        } catch (org.json.JSONException e) {
+            throw new IllegalStateException("외부 학습 설정 생성 실패", e);
+        }
+        return o;
+    }
+
+    /** Exports trainerConfig.json after validating the dataset. */
+    public File exportTrainerConfig(File directory) throws IOException {
+        List<String> errors = validate();
+        if (!errors.isEmpty()) throw new IOException("학습 데이터 검증 실패: " + String.join(", ", errors));
+        if (directory == null) throw new IOException("설정 저장 폴더가 없습니다");
+        if (!directory.exists() && !directory.mkdirs()) throw new IOException("설정 저장 폴더를 만들 수 없습니다");
+        File temp = new File(directory, "trainer_config.json.tmp");
+        File target = new File(directory, "trainer_config.json");
+        try {
+            Files.write(temp.toPath(), trainerConfigJson().toString(2).getBytes(StandardCharsets.UTF_8));
+            Files.move(temp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            return target;
+        } catch (org.json.JSONException e) {
+            throw new IOException("외부 학습 설정 저장 실패", e);
+        } finally {
+            if (temp.isFile()) temp.delete();
+        }
+    }
+
+    /**
      * Exports a self-contained dataset package for an external LoRA trainer.
      * This copies source images and metadata only; it never claims to train or
      * synthesize a LoRA checkpoint inside the Android app.
@@ -171,6 +220,7 @@ public final class LoraTrainingProject {
         Set<String> names = new HashSet<>();
         try (ZipOutputStream zip = new ZipOutputStream(new java.io.BufferedOutputStream(new java.io.FileOutputStream(temp)))) {
             putText(zip, "project.json", toJson().toString(2));
+            putText(zip, "trainer_config.json", trainerConfigJson().toString(2));
             StringBuilder manifest = new StringBuilder();
             byte[] buffer = new byte[64 * 1024];
             for (int i = 0; i < imagePaths.size(); i++) {

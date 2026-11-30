@@ -1,5 +1,12 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 LoRA 외부 학습 설정 checkpoint (latest)
+
+- LoRA Studio 학습 프로젝트가 검증된 데이터셋에 대해 `trainer_config.json`을 원자적으로 내보낸다.
+- ZIP 패키지에도 `trainer_config.json`을 포함해 Rank, Steps, Learning Rate, 매니페스트·이미지 경로를 외부 트레이너가 읽을 수 있게 했다.
+- `requiresExternalTrainer=true`, `trainingPerformedByApp=false`를 명시한다. 앱 내부 LoRA 학습이나 `.safetensors` 생성으로 표시하지 않는다.
+- 상태: `PARTIAL / BUILD VERIFIED`. 외부 트레이너 실행, 자동 캡셔닝, 네이티브 모바일 학습은 미구현이다.
+
 ## 2026-11-30 생성 우선순위
 
 - `IMPLEMENTED / LOCAL BUILD VERIFIED` — 생성 작업에 낮음·보통·높음 우선순위를 지정하고, 실행 가능한 작업 중 높은 우선순위를 먼저 처리한다.

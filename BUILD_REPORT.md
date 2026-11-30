@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-11-30 — LoRA external trainer configuration
+
+- Local incremental build passed with the LoRA trainer-config export and ZIP integration.
+- `testDebugUnitTest`, `lintDebug`, Java compilation, ARM64 CMake, and `assembleDebug`: `PASS`.
+- APK SHA-256: `0075624C97177891337BAFF8DA9D77985F56500EE3BABB44B7D6CEC22391C867`.
+- Physical Vulkan inference remains intentionally unverified.
+
 ## 2026-11-30 queue metadata UI APK
 
 - Source: remote commit `d6a44d89c97fa8ce62ecb310b3f5c24bb42e59a1`.
