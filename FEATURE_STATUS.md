@@ -1,5 +1,12 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 IP-Adapter + multi-ControlNet composition checkpoint
+
+- Added an actual combined DGL/JNI input path for independently named IP-Adapter reference images and multiple ControlNet hint images.
+- The queue no longer rejects this combination solely because both features are enabled; it still rejects unsupported LoRA, Hires.fix, and Img2Img combinations.
+- Added graph source regression coverage. Local verification: 78 tests, Lint, ARM64 native build, and APK packaging passed.
+- This is source/ABI verification only; real-model DGL execution and physical-device inference remain unverified.
+
 ## 2026-11-30 preprocessor import checkpoint
 
 - Model Store now exposes a dedicated `Depth/Pose 전처리` local-import action.

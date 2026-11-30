@@ -365,23 +365,49 @@ public final class GenerationQueue {
                 File[] controlModels = validReferenceFiles(w.job.controlNetFiles);
                 File[] controlFiles = validReferenceFiles(w.job.controlImageFiles);
                 if (controlModels.length > 1) {
-                    if (w.job.ipAdapter != null || (w.job.loraPaths != null && w.job.loraPaths.length > 0)
+                    if (w.job.ipAdapter != null && w.job.imageEncoder != null && referenceFiles.length > 0) {
+                        if ((w.job.loraPaths != null && w.job.loraPaths.length > 0)
+                                || w.job.hiresEnabled || initBmp != null || controlFiles.length != controlModels.length
+                                || w.job.controlTypes == null || w.job.controlTypes.length != controlModels.length
+                                || w.job.controlStrengths == null || w.job.controlStrengths.length != controlModels.length) {
+                            throw new IOException("IP-Adapter + 다중 ControlNet DGL 경로는 LoRA·Hires.fix·Img2Img 조합을 지원하지 않습니다");
+                        }
+                        Bitmap[] refs = decodeBitmaps(referenceFiles);
+                        Bitmap[] controls = decodeBitmaps(controlFiles);
+                        try {
+                            String graph = DglIpAdapterGraph.buildWithReferencesAndControls(w.job.model,
+                                    w.job.imageEncoder, w.job.ipAdapter, refs.length, controlModels,
+                                    w.job.controlTypes, w.job.width, w.job.height, w.job.steps, w.job.cfg,
+                                    w.job.seed, w.job.prompt, w.job.negative,
+                                    normalizedReferenceStrengths(w.job, refs.length), w.job.controlStrengths,
+                                    w.job.sampler, w.job.scheduler);
+                            Bitmap dglImage = NativeEngine.nativeDglRunWithReferencesAndControls(graph, refs,
+                                    controls, commonRoot(w.job));
+                            if (dglImage == null) throw new IOException("IP-Adapter + 다중 ControlNet DGL 생성 실패: " + NativeEngine.nativeLastError());
+                            images = new Bitmap[]{dglImage};
+                        } finally {
+                            recycleBitmaps(refs);
+                            recycleBitmaps(controls);
+                        }
+                    } else if ((w.job.ipAdapter != null && (referenceFiles.length > 0 || ipaBmp != null))
+                            || (w.job.loraPaths != null && w.job.loraPaths.length > 0)
                             || w.job.hiresEnabled || initBmp != null || controlFiles.length != controlModels.length
                             || w.job.controlTypes == null || w.job.controlTypes.length != controlModels.length
                             || w.job.controlStrengths == null || w.job.controlStrengths.length != controlModels.length) {
                         throw new IOException("다중 ControlNet DGL 경로는 IP-Adapter·LoRA·Hires.fix·Img2Img 조합을 지원하지 않습니다");
-                    }
-                    Bitmap[] controls = decodeBitmaps(controlFiles);
-                    try {
-                        String graph = DglIpAdapterGraph.buildWithControls(w.job.model, controlModels,
-                                w.job.controlTypes, w.job.width, w.job.height, w.job.steps, w.job.cfg,
-                                w.job.seed, w.job.prompt, w.job.negative, w.job.controlStrengths,
-                                w.job.sampler, w.job.scheduler);
-                        Bitmap dglImage = NativeEngine.nativeDglRunWithControls(graph, controls, commonRoot(w.job));
-                        if (dglImage == null) throw new IOException("다중 ControlNet DGL 생성 실패: " + NativeEngine.nativeLastError());
-                        images = new Bitmap[]{dglImage};
-                    } finally {
-                        recycleBitmaps(controls);
+                    } else {
+                        Bitmap[] controls = decodeBitmaps(controlFiles);
+                        try {
+                            String graph = DglIpAdapterGraph.buildWithControls(w.job.model, controlModels,
+                                    w.job.controlTypes, w.job.width, w.job.height, w.job.steps, w.job.cfg,
+                                    w.job.seed, w.job.prompt, w.job.negative, w.job.controlStrengths,
+                                    w.job.sampler, w.job.scheduler);
+                            Bitmap dglImage = NativeEngine.nativeDglRunWithControls(graph, controls, commonRoot(w.job));
+                            if (dglImage == null) throw new IOException("다중 ControlNet DGL 생성 실패: " + NativeEngine.nativeLastError());
+                            images = new Bitmap[]{dglImage};
+                        } finally {
+                            recycleBitmaps(controls);
+                        }
                     }
                 } else if (w.job.ipAdapter != null && w.job.imageEncoder != null && referenceFiles.length > 1) {
                     if ((w.job.loraPaths != null && w.job.loraPaths.length > 0)
@@ -854,4 +880,3 @@ public final class GenerationQueue {
     private static void safeCompleted(Listener l, Bitmap b, int i) { try { l.completed(b, i); } catch (Throwable ignored) {} }
     private static void safeFailed(Listener l, String m, int i) { try { l.failed(m, i); } catch (Throwable ignored) {} }
 }
-

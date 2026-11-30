@@ -81,4 +81,28 @@ public class DglIpAdapterGraphTest {
         assertTrue(graph.contains("type = \"depth\""));
         model.delete(); c0.delete(); c1.delete(); root.delete();
     }
+
+    @Test public void referenceAndMultiControlGraphKeepsAllInputsIndependent() throws Exception {
+        File root = new File(System.getProperty("java.io.tmpdir"), "lc-dgl-combined-" + System.nanoTime());
+        assertTrue(root.mkdirs());
+        File model = new File(root, "model.safetensors");
+        File encoder = new File(root, "encoder.safetensors");
+        File adapter = new File(root, "adapter.safetensors");
+        File c0 = new File(root, "canny.safetensors");
+        File c1 = new File(root, "depth.safetensors");
+        assertTrue(model.createNewFile()); assertTrue(encoder.createNewFile());
+        assertTrue(adapter.createNewFile()); assertTrue(c0.createNewFile()); assertTrue(c1.createNewFile());
+        String graph = DglIpAdapterGraph.buildWithReferencesAndControls(model, encoder, adapter, 2,
+                new File[]{c0, c1}, new String[]{"canny", "depth"}, 512, 512, 20, 7, 42,
+                "scene", "bad", new float[]{.4f, .8f}, new float[]{.7f, .5f}, "euler", "discrete");
+        assertTrue(graph.contains("fn main(image0, image1, control_image0, control_image1)"));
+        assertTrue(graph.contains("encode_vision(vision, image0"));
+        assertTrue(graph.contains("encode_vision(vision, image1"));
+        assertTrue(graph.contains("controlnet::load(\""));
+        assertTrue(graph.contains("type = \"canny\""));
+        assertTrue(graph.contains("type = \"depth\""));
+        assertTrue(graph.contains("strength = 0.4"));
+        assertTrue(graph.contains("strength = 0.8"));
+        model.delete(); encoder.delete(); adapter.delete(); c0.delete(); c1.delete(); root.delete();
+    }
 }

@@ -37,6 +37,11 @@ public final class NativeEngine {
     /** Executes a graph with multiple named ControlNet hint tensors. */
     public static native Bitmap nativeDglRunWithControls(String source, Bitmap[] controlBitmaps,
                                                           String allowedRoot);
+    /** Executes one graph with independently named IP-Adapter and ControlNet inputs. */
+    public static native Bitmap nativeDglRunWithReferencesAndControls(String source,
+                                                                       Bitmap[] referenceBitmaps,
+                                                                       Bitmap[] controlBitmaps,
+                                                                       String allowedRoot);
     public static native void nativeDglCancel();
     public static native void nativeDglRelease();
     public static native String nativeLastError();
@@ -71,4 +76,3 @@ public final class NativeEngine {
     public static native Bitmap nativePreprocessCanny(
             Bitmap inputBitmap, float highThreshold, float lowThreshold, float weak, float strong);
 }
-

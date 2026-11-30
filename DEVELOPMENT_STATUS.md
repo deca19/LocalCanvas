@@ -1,5 +1,14 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 IP-Adapter + multi-ControlNet composition checkpoint
+
+- Added a combined DGL graph with independently named `image0..image15` reference tensors and `control_image0..control_image7` ControlNet tensors.
+- Added JNI `nativeDglRunWithReferencesAndControls` with cardinality and null-input validation.
+- GenerationQueue now routes IP-Adapter + multi-ControlNet jobs to this graph when unsupported LoRA/Hires.fix/Img2Img combinations are absent.
+- Local verification passed: 78 unit tests, Lint, ARM64 CMake/native build, and APK packaging.
+- Latest local APK SHA-256: `96459F884FF808AAF9EB2F13FE6EF5A968EEE87C154B7D4BEAF296BFB1B40E27`.
+- Runtime execution with installed real models remains unverified by design.
+
 ## 2026-11-30 preprocessor import checkpoint
 
 - Added a dedicated local import action for Depth/Pose preprocessors.

@@ -432,6 +432,45 @@ Java_com_localcanvas_app_NativeEngine_nativeDglRunWithControls(
 #endif
 }
 
+extern "C" JNIEXPORT jobject JNICALL
+Java_com_localcanvas_app_NativeEngine_nativeDglRunWithReferencesAndControls(
+        JNIEnv* env, jclass, jstring jSource, jobjectArray jReferences,
+        jobjectArray jControls, jstring jAllowedRoot) {
+#if LOCALCANVAS_HAS_SDCPP
+    if (!jReferences || !jControls) { setError("DGL_REFERENCES_AND_CONTROLS_REQUIRED"); return nullptr; }
+    jsize references = env->GetArrayLength(jReferences);
+    jsize controls = env->GetArrayLength(jControls);
+    if (references < 1 || references > 16) { setError("DGL_REFERENCE_COUNT_INVALID"); return nullptr; }
+    if (controls < 2 || controls > 8) { setError("DGL_CONTROL_COUNT_INVALID"); return nullptr; }
+    std::vector<std::pair<std::string, jobject>> inputs;
+    inputs.reserve(static_cast<size_t>(references + controls));
+    for (jsize i = 0; i < references; ++i) {
+        jobject bitmap = env->GetObjectArrayElement(jReferences, i);
+        if (!bitmap) {
+            for (const auto& entry : inputs) env->DeleteLocalRef(entry.second);
+            setError("DGL_REFERENCE_BITMAP_REQUIRED");
+            return nullptr;
+        }
+        inputs.emplace_back("image" + std::to_string(i), bitmap);
+    }
+    for (jsize i = 0; i < controls; ++i) {
+        jobject bitmap = env->GetObjectArrayElement(jControls, i);
+        if (!bitmap) {
+            for (const auto& entry : inputs) env->DeleteLocalRef(entry.second);
+            setError("DGL_CONTROL_BITMAP_REQUIRED");
+            return nullptr;
+        }
+        inputs.emplace_back("control_image" + std::to_string(i), bitmap);
+    }
+    jobject result = runDglGraph(env, jstrToStd(env, jSource), inputs, jstrToStd(env, jAllowedRoot));
+    for (const auto& entry : inputs) env->DeleteLocalRef(entry.second);
+    return result;
+#else
+    (void)env; (void)jSource; (void)jReferences; (void)jControls; (void)jAllowedRoot;
+    return nullptr;
+#endif
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_com_localcanvas_app_NativeEngine_nativeDglCancel(JNIEnv*, jclass) {
 #if LOCALCANVAS_HAS_SDCPP
