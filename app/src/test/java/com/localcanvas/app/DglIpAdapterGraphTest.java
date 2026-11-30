@@ -29,6 +29,10 @@ public class DglIpAdapterGraphTest {
         assertTrue(combined.contains("controlnet::load(control_path, family = \"sd1\")"));
         assertTrue(combined.contains("controlnet::apply(positive"));
         assertTrue(combined.contains("ip_adapter::apply"));
+        assertTrue(combined.contains("scheduler = \"discrete\""));
+        assertTrue(combined.contains("method = \"euler\""));
+        assertTrue(!combined.contains("scheduler = scheduler"));
+        assertTrue(!combined.contains("method = method"));
         control.delete();
         model.delete(); encoder.delete(); adapter.delete(); root.delete();
     }

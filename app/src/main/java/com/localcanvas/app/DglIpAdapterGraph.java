@@ -353,10 +353,10 @@ final class DglIpAdapterGraph {
                 " neg = predictor(unet, controlled_negative, prediction = \"eps\")\n" +
                 " base = tensor::zeros(latent_shape(vae, width = width, height = height))\n" +
                 " guided = cfg(pos, neg, scale = cfg_scale)\n" +
-                " sigmas = make_sigmas(guided, latent = base, scheduler = scheduler, steps = steps)\n" +
+                " sigmas = make_sigmas(guided, latent = base, scheduler = \"" + q(scheduler) + "\", steps = steps)\n" +
                 " rng = make_rng(\"cpu\", seed = seed)\n" +
                 " start = add_noise(guided, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])\n" +
-                " latent = sample(start, sigmas, predict = guided, method = method, rng = rng)\n" +
+                " latent = sample(start, sigmas, predict = guided, method = \"" + q(method) + "\", rng = rng)\n" +
                 " image = vae_decode(vae, unet_to_vae_latents(vae, latent))\n" +
                 " return { image = image }\n}\n";
     }
