@@ -83,14 +83,15 @@ jobs:
       - name: 5. Fetch pinned stable-diffusion.cpp engine
         run: |
           set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
           ENGINE_COMMIT=dee497f4df67786a24a30b46176ebc188f247192
           # Avoid transferring the entire engine history on every run. The
           # pinned commit and its submodules are all that the Android build
           # needs; blob filtering keeps the runner's checkout bounded.
-          git clone --filter=blob:none --no-checkout https://github.com/leejet/stable-diffusion.cpp.git native/stable-diffusion.cpp
-          git -C native/stable-diffusion.cpp fetch --depth=1 origin "$ENGINE_COMMIT"
+          timeout 12m git clone --filter=blob:none --no-checkout --no-tags https://github.com/leejet/stable-diffusion.cpp.git native/stable-diffusion.cpp
+          timeout 12m git -C native/stable-diffusion.cpp fetch --depth=1 --no-tags origin "$ENGINE_COMMIT"
           git -C native/stable-diffusion.cpp checkout --detach "$ENGINE_COMMIT"
-          git -C native/stable-diffusion.cpp submodule update --init --recursive --depth=1
+          timeout 12m git -C native/stable-diffusion.cpp submodule update --init --recursive --depth=1
           test "$(git -C native/stable-diffusion.cpp rev-parse HEAD)" = "dee497f4df67786a24a30b46176ebc188f247192"
           grep -q 'find_package(SPIRV-Headers CONFIG REQUIRED)' native/stable-diffusion.cpp/ggml/src/ggml-vulkan/CMakeLists.txt
 
@@ -185,4 +186,3 @@ jobs:
           name: localcanvas-v16.1-native-arm64-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-
