@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 실제 토크나이저 API 감사
+
+- 고정 stable-diffusion.cpp 소스의 토크나이저는 `conditioner.hpp` 내부 구현이며 Android JNI용 공개 토큰 카운트 C API는 확인되지 않았다.
+- 앱은 현재 UI에 `추정 태그 토큰`으로 표시하며 모델 토큰 수라고 가장하지 않는다.
+- 상태: `UNSUPPORTED / HONEST LIMITATION`; 공개 엔진 API가 추가되면 모델별 실제 토크나이저 연결 대상으로 남긴다.
+
 ## 2026-11-30 LoRA architecture selection
 
 - LoRA Studio now persists the selected base architecture (for example SD 1.5 or SDXL) into the training project and external trainer configuration.

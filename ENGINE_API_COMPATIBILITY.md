@@ -17,4 +17,4 @@
 | AI 업스케일러 (ESRGAN) | `sd_upscaler_opt_create`, `sd_upscaler_create`, `sd_upscale_opt_create`, `sd_upscale`, `sd_upscaler_free` | `IMPLEMENTED` (`nativeUpscale`) | ESRGAN 모델 파일 필요 |
 | 진행률 / 취소 / 결과 | `sd_set_generation_progress_callback`, `sd_cancel_generation`, `sd_result_get_image_count`, `sd_result_get_image`, `sd_result_get_generation_info`, `sd_result_free` | `IMPLEMENTED` | - |
 | LoRA 네이티브 구조체 | `sd_opt_set_loras` (`sd_lora_t`) | `IMPLEMENTED` | 고정 커밋 공식 헤더의 `is_high_noise`, `multiplier`, `path` 필드로 생성 옵션에 실제 전달. 실기기 결과 비교는 별도 검증 필요 |
-
+| 실제 토크나이저 토큰 수 | 공개 C API 심볼 없음 (`conditioner.hpp` 내부 tokenizer만 확인) | `UNSUPPORTED / 명시적 추정치 표시` | Java의 태그 단어 수를 모델 토큰 수로 표시하지 않음. 모델 컨텍스트를 직접 로드하는 비공개 내부 접근은 추가하지 않으며, 공개 API가 제공될 때 연결 |
