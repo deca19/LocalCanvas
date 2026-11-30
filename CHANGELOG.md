@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — Model integrity status APK
+
+- Model-store cards now show whether the catalog SHA-256 is available for download verification.
+- Actions build and ARM64 APK artifact verification passed in run `46435897631`.
+
 ## 2026-11-30 — Local regression verification
 
 - Revalidated the current source with 105 unit tests, Lint, ARM64 native CMake, and debug APK packaging.

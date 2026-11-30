@@ -1,5 +1,12 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 — Actions 46435897631 integrity-status APK
+
+- GitHub Actions [46435897631](https://github.com/deca19/LocalCanvas/actions/runs/46435897631) passed on source `4dc14b13ae1b10213f60b2a116a56c8286065612`.
+- Java/resources, unit tests, Lint, ARM64 native build, JNI symbols, Vulkan linkage, APK ZIP integrity, and artifact upload passed.
+- APK artifact ID: `15388930404`; CI APK SHA-256: `e8fa9226fac1dc6d3a5b43a3d7f7aecace092c0e2f632615beb55bcf785ce02d`.
+- This verifies build and packaging contracts only; real model inference and physical-device Vulkan/CPU fallback remain unverified.
+
 ## 2026-11-30 — Local verification after remote integrity-status change
 
 - Current local source `e7c4a73` passed `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug` with one worker and the existing Gradle cache.

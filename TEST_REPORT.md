@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-11-30 — Actions 46435897631
+
+- Result: `PASS` — Java/resources, unit tests, Lint, ARM64 ELF, JNI symbols, Vulkan linkage, APK ZIP integrity, and artifact upload.
+- Source: `4dc14b13ae1b10213f60b2a116a56c8286065612`.
+- APK SHA-256: `e8fa9226fac1dc6d3a5b43a3d7f7aecace092c0e2f632615beb55bcf785ce02d`.
+- Artifact: `localcanvas-v16.1-native-arm64-debug`, ID `15388930404`.
+
 ## 2026-11-30 — Local regression verification
 
 - `:app:testDebugUnitTest`: `PASS` — 105 tests, 0 failures, 0 errors, 0 skipped.
