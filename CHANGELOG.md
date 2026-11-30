@@ -197,3 +197,11 @@
 - CI APK SHA-256: `FC8099EDA95B6DB85C2DD5614B9ED4F3DC16E26BCBC467BAEF7F23E22BC4DC6F`.
 - Artifact: `localcanvas-v16.1-native-arm64-debug` (`15347313715`).
 
+# 2026-11-30 — IP-Adapter and LoRA native routing
+
+- Routed single-reference IP-Adapter jobs with active LoRA through the native generation contract, where both `ip_adapter_image` and `loras` are assigned to the same engine options.
+- Kept Hires.fix, Img2Img, and multi-reference restrictions explicit until their combined runtime paths are verified.
+- Added regression coverage and verified the change in Actions `46424700469`.
+- CI result: 204 tests passed, Lint/native/Vulkan/APK checks passed.
+- APK SHA-256: `b3f6e128736b3cf23233d44e68cdca316a6f6e5107e9ef65fdb246afd78b526c`.
+

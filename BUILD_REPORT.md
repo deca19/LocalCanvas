@@ -215,3 +215,13 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - CI APK artifact ID: `15347313715` (`localcanvas-v16.1-native-arm64-debug`).
 - CI APK SHA-256: `FC8099EDA95B6DB85C2DD5614B9ED4F3DC16E26BCBC467BAEF7F23E22BC4DC6F`.
 
+## 2026-11-30 — native IP-Adapter plus LoRA CI APK
+
+- Actions [46424700469](https://github.com/deca19/LocalCanvas/actions/runs/46424700469): SUCCESS.
+- Tests: 204 passed, 0 failures, 0 errors, 0 skipped; Lint PASS.
+- ARM64 native build, JNI symbol checks, Vulkan linkage checks, APK ZIP integrity, and artifact upload: PASS.
+- Commit: `ddaf50ac84aebd7fea375e9686f35d1df65d6e11`.
+- Artifact: `localcanvas-v16.1-native-arm64-debug` (`15380487710`).
+- APK SHA-256: `b3f6e128736b3cf23233d44e68cdca316a6f6e5107e9ef65fdb246afd78b526c`.
+- Not performed: physical-device Vulkan/CPU fallback, thermal, battery, Adreno runtime validation, and real downloaded-model inference.
+

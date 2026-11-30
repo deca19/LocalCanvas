@@ -780,3 +780,12 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - APK SHA-256: `1e3f2a2a5a6e85b4e56aa5bc81e6ff90d90af6c70dd1ff03ab40968ca3cd0e1d`.
 - Real model-file execution and physical-device Vulkan/CPU fallback remain unverified by design.
 
+## Latest CI verification — native IP-Adapter plus LoRA routing
+
+- Remote commit: `ddaf50ac84aebd7fea375e9686f35d1df65d6e11`.
+- Actions [46424700469](https://github.com/deca19/LocalCanvas/actions/runs/46424700469) passed: 204 tests, 0 failures, 0 errors, 0 skipped; Lint, ARM64 ELF, JNI symbols, Vulkan linkage, and APK ZIP integrity all passed.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug` (artifact ID `15380487710`).
+- APK SHA-256: `b3f6e128736b3cf23233d44e68cdca316a6f6e5107e9ef65fdb246afd78b526c`.
+- CI Vulkan tool installation now retries official Ubuntu package installation up to three times after transient mirror/network failures.
+- This verifies native routing and build contracts only; downloaded-model inference and physical-device Vulkan/CPU fallback remain unverified by design.
+

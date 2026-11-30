@@ -486,3 +486,11 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - Remote APK SHA-256: `82645876F0458A3C84F4331EECA87462FCB57CC9AFF3EFD8B1575B680CEF5182`.
 - Real-model DGL execution and physical-device inference remain unverified by design.
 
+## 2026-11-30 GitHub Actions regression verification
+
+- Run: [46424700469](https://github.com/deca19/LocalCanvas/actions/runs/46424700469)
+- Result: PASS; 204 tests, 0 failures, 0 errors, 0 skipped.
+- Lint, ARM64 ELF architecture, JNI symbols (`nativeGenerateEx`, `nativeUpscale`, `nativePreprocessCanny`), Vulkan linkage, APK ZIP integrity, and artifact upload: PASS.
+- Native contract change covered: single-reference IP-Adapter with active LoRA routes through `nativeGenerateEx` rather than the DGL-only path.
+- Real downloaded-model inference and physical-device runtime: NOT VERIFIED by design.
+
