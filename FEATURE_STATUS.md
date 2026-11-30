@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 ControlNet vision preprocessor wiring checkpoint
+
+- Single and multi-ControlNet Depth/OpenPose paths now resolve the installed `midas-depth-small` or `openpose-lite` asset, run integrity inspection, and pass it to `DepthPreprocessor`/`PosePreprocessor`.
+- Actions `46380021858` succeeded; APK SHA-256: `13D002552FECF8BD1111449DB925A92C1C6BC25EE03A3265B3E729DCB3C8571C`.
+- Status remains `PARTIAL / BUILD VERIFIED`: actual device/model inference and full OpenPose parity are still unverified.
+
 ## 2026-11-30 IP-Adapter ControlNet sampler fix checkpoint
 
 - Corrected the single IP-Adapter + ControlNet DGL graph's sampler/scheduler literals.

@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 ControlNet vision preprocessor wiring checkpoint
+
+- Source: `48329860d0379629c1e009a7b92b6e6de82b9062`.
+- Single and multi-ControlNet Depth/OpenPose preparation now resolves the installed MiDaS/OpenPose model, checks its integrity, and passes the model file to the real ONNX/TFLite preprocessor instead of calling the no-model overload.
+- Actions [46380021858](https://github.com/deca19/LocalCanvas/actions/runs/46380021858) passed Java/resources/C++/JNI compilation, unit tests, Lint, ARM64/Vulkan checks, and APK packaging.
+- APK SHA-256: `13D002552FECF8BD1111449DB925A92C1C6BC25EE03A3265B3E729DCB3C8571C`.
+- This verifies build and wiring only; physical-device inference and real generated-image quality remain outside the requested verification scope.
+
 ## 2026-11-30 IP-Adapter ControlNet sampler fix checkpoint
 
 - Source: `aa2d9a100fc1aa7b006d653e94c63a29a0a55fd8`.

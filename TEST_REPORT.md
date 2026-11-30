@@ -1,5 +1,14 @@
 # LocalCanvas V16.1 Test Report
 
+# 2026-11-30 ControlNet vision preprocessor wiring APK
+
+- Single and multi-ControlNet Depth/OpenPose preparation now resolves and validates the installed MiDaS/OpenPose model before preprocessing.
+- Local `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug` passed with ARM64 native output.
+- GitHub Actions `46380021858` passed Java/resources/C++/JNI compilation, Lint, ARM64/Vulkan checks, and APK packaging.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug`.
+- APK SHA-256: `13D002552FECF8BD1111449DB925A92C1C6BC25EE03A3265B3E729DCB3C8571C`.
+- This does not claim physical-device inference or full multi-person OpenPose parity.
+
 # 2026-11-30 DGL model-family guard APK
 
 - IP-Adapter and multi-ControlNet DGL entry points now require an SD 1.x checkpoint family; SDXL/FLUX models are rejected before queue submission instead of being sent to an SD1 graph.
