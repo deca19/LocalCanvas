@@ -63,7 +63,22 @@ jobs:
             timeout 10m sudo apt-get update
             timeout 10m sudo apt-get install -y ninja-build glslc libvulkan-dev unzip binutils file
           fi
-          SDKMANAGER=$(timeout 60s find "$SDK_ROOT" -type f -name sdkmanager -print -quit)
+          # Hosted Android images keep cmdline-tools in a stable location.
+          # Avoid recursively scanning the whole SDK: after apt installation
+          # that scan can exceed the timeout and abort an otherwise healthy job.
+          SDKMANAGER=""
+          for candidate in \
+            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "$SDK_ROOT/cmdline-tools/bin/sdkmanager" \
+            "$SDK_ROOT/tools/bin/sdkmanager"; do
+            if [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -type f -name sdkmanager -print -quit 2>/dev/null || true)
+          fi
           test -n "$SDKMANAGER"
           sdk_missing=0
           for component in "platform-tools" "platforms/android-35" "build-tools/35.0.0" "ndk/27.2.12479018" "cmake/3.22.1"; do
