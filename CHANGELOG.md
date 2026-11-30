@@ -224,3 +224,9 @@
 - Preserved the existing Vulkan generation failure → CPU retry path.
 - Actions `46431332883`: 210 tests passed; APK SHA-256 `ba2c2bf13c4e9acaf4d081cc8dfe409f41c88e43abce68e9827c63bea4648f33`.
 
+# 2026-11-30 — duplicate model download protection
+
+- Replaced the download coordinator's check-then-put sequence with atomic `putIfAbsent` reservation.
+- Concurrent UI events for the same model now share one active download instead of starting duplicates.
+- Actions `46433588940`: 210 tests passed; APK SHA-256 `1127a6093e7b50a37a875fa18e3ecd5df596d301fd9b51434c927a851a66e9a4`.
+

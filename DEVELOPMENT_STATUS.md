@@ -816,3 +816,12 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Generation cleanup now guards progress-callback teardown when context creation fails and leaves the existing Vulkan→CPU fallback logic unchanged.
 - Real downloaded-model inference and physical-device Vulkan/CPU fallback remain unverified by design.
 
+## Latest CI verification — atomic download reservation
+
+- Remote source: `67dd65c5fafce3ac0caa60c5333434e9a4d925cb`.
+- Actions [46433588940](https://github.com/deca19/LocalCanvas/actions/runs/46433588940) passed: 210 tests, 0 failures, 0 errors, 0 skipped; Lint, ARM64 ELF, JNI symbols, Vulkan linkage, APK ZIP integrity, and artifact upload passed.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug` (artifact ID `15387326815`).
+- APK SHA-256: `1127a6093e7b50a37a875fa18e3ecd5df596d301fd9b51434c927a851a66e9a4`.
+- Download coordination now atomically reserves a model ID before publishing active status, preventing concurrent UI events from starting duplicate downloads.
+- Real downloaded-model inference and physical-device Vulkan/CPU fallback remain unverified by design.
+
