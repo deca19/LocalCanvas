@@ -132,4 +132,10 @@
 - Rebuilt and verified the debug APK locally; SHA-256 `C95A3A924B71691D683363991857A96E018028130CA4386C0E62F1B878676DF6`.
 - Kept Depth/OpenPose preprocessing explicitly incomplete because no Android preprocessor runtime is bundled.
 
+# 2026-11-30
+
+- Prevented ControlNet type mismatch: Canny no longer silently substitutes for Lineart or another requested family.
+- Added exact-family selector regression tests and rebuilt the APK.
+- APK SHA-256: `6498C52798CEBB9BEFAEF9FE0CFE3234DBDDB129E15636730F2B38F415CE0F5F`.
+
 

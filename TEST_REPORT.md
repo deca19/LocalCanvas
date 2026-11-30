@@ -205,4 +205,12 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - APK: `app/build/outputs/apk/debug/app-debug.apk`
 - SHA-256: `C95A3A924B71691D683363991857A96E018028130CA4386C0E62F1B878676DF6`
 - Not performed: physical-device Vulkan/CPU fallback, thermal, battery, and Adreno runtime validation.
+# 2026-11-30 ControlNet selector verification
+
+- Command: `gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`
+- Result: PASS; 71 tests, 0 failures, 0 errors; Lint PASS; ARM64 native CMake build and APK packaging PASS.
+- Added selector regression tests proving that Canny is not substituted for Lineart and an exact Lineart model is preferred.
+- APK: `app/build/outputs/apk/debug/app-debug.apk`
+- SHA-256: `6498C52798CEBB9BEFAEF9FE0CFE3234DBDDB129E15636730F2B38F415CE0F5F`
+- Not performed: physical-device Vulkan/CPU fallback, thermal, battery, and Adreno runtime validation.
 

@@ -453,4 +453,11 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Local verification passed: 70 JVM tests, 0 failures/errors, Android Lint, ARM64 CMake/native build, and debug APK packaging.
 - APK SHA-256: `C95A3A924B71691D683363991857A96E018028130CA4386C0E62F1B878676DF6`.
 
+# Latest continuation — exact ControlNet type selection
+
+- Fixed `ControlNetModelSelector` so a requested preprocessor family is never silently replaced by a different family.
+- Added regression coverage for Canny-vs-Lineart rejection and exact Lineart preference.
+- Local verification passed: 71 JVM tests, 0 failures/errors, Android Lint, ARM64 CMake/native build, and debug APK packaging.
+- APK SHA-256: `6498C52798CEBB9BEFAEF9FE0CFE3234DBDDB129E15636730F2B38F415CE0F5F`.
+
 

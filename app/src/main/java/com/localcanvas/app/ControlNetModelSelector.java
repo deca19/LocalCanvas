@@ -14,6 +14,9 @@ public final class ControlNetModelSelector {
             if (model == null || !model.isInstalled()) continue;
             String id = canonical(model.id);
             String name = canonical(model.name);
+            // Prefer and require the requested preprocessor/model family. A
+            // Canny checkpoint must never silently stand in for Lineart or
+            // SoftEdge now that the catalog contains those exact files.
             if (id.contains(wanted) || name.contains(wanted)) return model;
         }
         return null;
@@ -21,8 +24,7 @@ public final class ControlNetModelSelector {
 
     static String canonical(String value) {
         String s = value == null ? "" : value.toLowerCase(Locale.US);
-        if (s.contains("lineart")) return "canny";
-        if (s.contains("softedge")) return "scribble";
         return s.replace('-', '_').replace(' ', '_');
     }
 }
+

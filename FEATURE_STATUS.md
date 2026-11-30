@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 ControlNet type selection checkpoint
+
+- ControlNet 모델 선택기가 요청 유형과 다른 체크포인트를 대체 선택하지 않도록 수정했다. Lineart 요청은 Canny를 자동 대체하지 않으며, 정확한 모델이 없으면 선택 실패로 처리한다.
+- 로컬 검증: 71개 단위 테스트, 실패 0, 오류 0, Lint, ARM64 native build, APK packaging 통과.
+- APK SHA-256: `6498C52798CEBB9BEFAEF9FE0CFE3234DBDDB129E15636730F2B38F415CE0F5F`.
+
 ## 2026-11-30 ControlNet catalog checkpoint
 
 - 실제 공개 Hugging Face 파일을 확인한 SD1.5 ControlNet fp16 모델 5종을 원터치 설치 카탈로그에 추가했다: Canny, Lineart, OpenPose, SoftEdge, Scribble.
