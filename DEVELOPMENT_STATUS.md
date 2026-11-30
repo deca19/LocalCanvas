@@ -750,3 +750,11 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Targeted verification: `DepthPreprocessorTest` and `PosePreprocessorLayoutTest` passed (20 tests, 0 failures).
 - Real model-file execution and Android-device runtime remain unverified.
 
+## Latest CI verification — MiDaS output-grid APK
+
+- Remote commit: `cb6fa0976d9041a194bad057273f147739d2792a`.
+- Actions `46419662028` passed: 198 tests, 0 failures, 0 errors, 0 skipped; Lint, ARM64 ELF, JNI symbols, Vulkan linkage, and APK ZIP integrity all passed.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug` (artifact ID `15378886479`).
+- APK SHA-256: `329ea17433ff6c60dc9df36b2e41b2350472b96c44730796b9f5bb64f3aaac2d`.
+- Real model-file execution and physical-device Vulkan/CPU fallback remain unverified by design.
+

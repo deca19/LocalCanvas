@@ -350,3 +350,9 @@
 - Depth preprocessing accepts validated square output grids from common MiDaS exports and rejects malformed tensor lengths.
 - 상태: `IMPLEMENTED / TARGETED TEST VERIFIED`; 실제 모델 파일 실행 및 Android 런타임은 별도 미검증이다.
 
+## 2026-11-30 MiDaS output-grid CI checkpoint
+
+- Actions `46419662028` verified the variable-output-grid change in the ARM64 APK build.
+- 198 tests passed; Lint, JNI symbols, Vulkan linkage, ELF architecture, and APK integrity passed.
+- APK SHA-256: `329ea17433ff6c60dc9df36b2e41b2350472b96c44730796b9f5bb64f3aaac2d`.
+
