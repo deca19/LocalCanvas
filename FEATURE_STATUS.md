@@ -85,6 +85,13 @@
 - Local APK SHA-256: `F40B900DCB492FCA89CC50A22B80A18E42E34FAF6DA043E27A2AF650CE7CF589`.
 - Actions `46352773162` was cancelled during SDK-cache restoration; no CI APK is claimed for this checkpoint.
 
+## 2026-11-30 CI cache reliability verification
+
+- Actions `46353386562` passed after removing the stalled full Android SDK cache restore.
+- Gradle cache remained enabled through `setup-java`; official SDK/NDK/CMake installation and Vulkan tool checks passed.
+- CI verified the ARM64 APK, native JNI symbols, Vulkan linkage, tests, Lint, and SHA-256.
+- CI APK SHA-256: `FC8099EDA95B6DB85C2DD5614B9ED4F3DC16E26BCBC467BAEF7F23E22BC4DC6F`.
+
 | 영역 | 세부 기능 | 상태 | 근거 파일 | 비고 |
 |---|---|---|---|---|
 | 1. 엔진 | stable-diffusion.cpp C API, Vulkan/CPU 폴백, Txt2Img, 취소, 언로드 | `COMPILE VERIFIED` | `localcanvas_jni.cpp`, `NativeEngine.java`, `ENGINE_API_COMPATIBILITY.md` | CI Vulkan 검사 PASS; 실기기 추론 `BLOCKED` |

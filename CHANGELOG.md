@@ -164,4 +164,10 @@
 - Kept Gradle caching through `actions/setup-java`; SDK components continue to install through the bounded official SDK manager step.
 - Workflow success is pending a fresh Actions run.
 
+# 2026-11-30 — CI cache reliability verified
+
+- Actions `46353386562` succeeded after removing the stalled full Android SDK cache restore.
+- CI APK SHA-256: `FC8099EDA95B6DB85C2DD5614B9ED4F3DC16E26BCBC467BAEF7F23E22BC4DC6F`.
+- Artifact: `localcanvas-v16.1-native-arm64-debug` (`15347313715`).
+
 

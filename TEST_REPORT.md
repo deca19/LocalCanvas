@@ -161,6 +161,14 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - APK SHA-256: `F40B900DCB492FCA89CC50A22B80A18E42E34FAF6DA043E27A2AF650CE7CF589`.
 - GitHub Actions `46352773162`: cancelled while restoring the SDK cache; no CI APK or CI SHA is claimed.
 
+## 2026-11-30 GitHub Actions verification — 46353386562
+
+- Result: SUCCESS; unique 73-test JVM suite passed in Debug and Release variants with 0 failures, 0 errors, and 0 skipped.
+- Lint, Java/resources, ARM64 native CMake/JNI build, Vulkan linkage, APK integrity, and artifact upload passed.
+- Artifact: `localcanvas-v16.1-native-arm64-debug` (`15347313715`).
+- CI APK SHA-256: `FC8099EDA95B6DB85C2DD5614B9ED4F3DC16E26BCBC467BAEF7F23E22BC4DC6F`.
+- Run: https://github.com/deca19/LocalCanvas/actions/runs/46353386562
+
 ## 2026-11-30 queue input validation
 
 - Command: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`

@@ -490,4 +490,12 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - SDK/NDK/CMake installation remains bounded by the existing `sdkmanager` timeouts.
 - Workflow success must be re-verified by a new Actions run.
 
+## Latest CI verification — run 46353386562
+
+- SDK installation, stable-diffusion.cpp fetch, Vulkan headers, Java/C++, JNI, Lint, ARM64 ELF, Vulkan linkage, APK verification, and artifact upload all passed after the cache change.
+- Unique JVM test set: 73 tests with 0 failures, 0 errors, and 0 skipped in both Debug and Release result variants.
+- CI APK artifact: `localcanvas-v16.1-native-arm64-debug` (artifact ID `15347313715`).
+- CI APK SHA-256: `FC8099EDA95B6DB85C2DD5614B9ED4F3DC16E26BCBC467BAEF7F23E22BC4DC6F`.
+- Run: https://github.com/deca19/LocalCanvas/actions/runs/46353386562
+
 

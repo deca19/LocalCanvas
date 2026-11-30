@@ -154,4 +154,11 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - Gradle dependency caching remains enabled through `actions/setup-java`; Android SDK components are installed by the bounded `sdkmanager` step when absent.
 - A new Actions run is required to verify the workflow change; no success is claimed yet.
 
+## CI cache reliability verified — 2026-11-30
+
+- Run: `46353386562` — SUCCESS.
+- SDK installation, pinned engine and Vulkan headers, Java/resources, C++/JNI, Lint, ARM64 ELF, Vulkan linkage, APK integrity, and artifact upload passed.
+- CI APK artifact ID: `15347313715` (`localcanvas-v16.1-native-arm64-debug`).
+- CI APK SHA-256: `FC8099EDA95B6DB85C2DD5614B9ED4F3DC16E26BCBC467BAEF7F23E22BC4DC6F`.
+
 
