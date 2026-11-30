@@ -87,6 +87,8 @@ public class LoraTrainingProjectTest {
             assertTrue(config.contains("\"requiresExternalTrainer\": true"));
             assertTrue(config.contains("\"trainingPerformedByApp\": false"));
             assertTrue(config.contains("\"datasetManifest\": \"metadata.jsonl\""));
+            String manifest = new String(archive.getInputStream(archive.getEntry("metadata.jsonl")).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(manifest.contains("\"sha256\":\""));
             assertEquals(3, archive.stream().filter(e -> e.getName().startsWith("images/")).count());
         }
     }

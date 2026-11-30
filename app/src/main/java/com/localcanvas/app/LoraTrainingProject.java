@@ -16,6 +16,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import java.io.BufferedInputStream;
 import java.io.FileInputStream;
+import java.security.MessageDigest;
 
 /** Local LoRA dataset and training configuration. The native trainer is separate. */
 public final class LoraTrainingProject {
@@ -239,6 +240,7 @@ public final class LoraTrainingProject {
                 try {
                     item.put("file_name", name.substring("images/".length()));
                     item.put("text", i < captions.size() ? captions.get(i) : "");
+                    item.put("sha256", sha256(source));
                 } catch (org.json.JSONException e) {
                     throw new IOException("학습 매니페스트 생성 실패", e);
                 }
@@ -264,6 +266,22 @@ public final class LoraTrainingProject {
         byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
         zip.write(bytes);
         zip.closeEntry();
+    }
+
+    private static String sha256(File file) throws IOException {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] buffer = new byte[64 * 1024];
+            try (BufferedInputStream in = new BufferedInputStream(new FileInputStream(file))) {
+                int n;
+                while ((n = in.read(buffer)) != -1) digest.update(buffer, 0, n);
+            }
+            StringBuilder out = new StringBuilder(64);
+            for (byte b : digest.digest()) out.append(String.format(java.util.Locale.US, "%02x", b & 0xff));
+            return out.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IOException("SHA-256을 사용할 수 없습니다", e);
+        }
     }
 
     public static LoraTrainingProject load(File directory) throws IOException {

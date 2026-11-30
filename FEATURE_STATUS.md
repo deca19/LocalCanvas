@@ -6,6 +6,7 @@
 - ZIP 패키지에도 `trainer_config.json`을 포함해 Rank, Steps, Learning Rate, 매니페스트·이미지 경로를 외부 트레이너가 읽을 수 있게 했다.
 - `requiresExternalTrainer=true`, `trainingPerformedByApp=false`를 명시한다. 앱 내부 LoRA 학습이나 `.safetensors` 생성으로 표시하지 않는다.
 - 상태: `PARTIAL / BUILD VERIFIED`. 외부 트레이너 실행, 자동 캡셔닝, 네이티브 모바일 학습은 미구현이다.
+- ZIP `metadata.jsonl`에는 각 이미지의 SHA-256도 포함해 외부 학습 전에 데이터 손상을 확인할 수 있다.
 
 ## 2026-11-30 생성 우선순위
 

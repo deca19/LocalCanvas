@@ -5,6 +5,7 @@
 - Added validated `trainer_config.json` export for LoRA projects.
 - Included the external trainer configuration in self-contained LoRA dataset ZIP packages.
 - Explicitly mark the package as requiring an external trainer; Android-side LoRA training and checkpoint creation remain unimplemented.
+- Added per-image SHA-256 values to the ZIP JSONL manifest for dataset integrity checks.
 
 ## 2026-11-30 — 생성 우선순위
 
