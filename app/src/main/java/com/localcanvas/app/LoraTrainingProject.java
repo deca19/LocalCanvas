@@ -83,7 +83,9 @@ public final class LoraTrainingProject {
     public List<String> validate() {
         List<String> errors = new ArrayList<>();
         if (name.trim().isEmpty()) errors.add("LoRA 이름이 비어 있습니다");
+        if (architecture == null || architecture.trim().isEmpty()) errors.add("기본 모델 아키텍처를 선택하세요");
         if (imagePaths.size() < 3) errors.add("학습 이미지는 최소 3개가 필요합니다");
+        if (captions.size() > imagePaths.size()) errors.add("캡션 수가 학습 이미지 수보다 많습니다");
         if (triggerWords.trim().isEmpty()) errors.add("트리거 단어를 입력하세요");
         if (rank < 1 || rank > 128) errors.add("Rank는 1~128 범위여야 합니다");
         if (steps < 100 || steps > 100000) errors.add("Steps는 100~100000 범위여야 합니다");
@@ -241,4 +243,3 @@ public final class LoraTrainingProject {
         return result;
     }
 }
-

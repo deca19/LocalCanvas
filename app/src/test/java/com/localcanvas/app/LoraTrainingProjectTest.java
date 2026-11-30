@@ -37,6 +37,18 @@ public class LoraTrainingProjectTest {
     }
 
     @Test
+    public void rejectsCorruptRestoredTrainingMetadata() throws Exception {
+        LoraTrainingProject p = new LoraTrainingProject("corrupt", "corrupt");
+        p.architecture = "";
+        p.imagePaths.add("missing-0.png");
+        p.captions.add("caption-0");
+        p.captions.add("orphan-caption");
+        String errors = p.validate().toString();
+        assertTrue(errors.contains("아키텍처"));
+        assertTrue(errors.contains("캡션 수"));
+    }
+
+    @Test
     public void exportsValidatedJsonlManifestWithoutClaimingTraining() throws Exception {
         File root = Files.createTempDirectory("lc-lora-manifest").toFile();
         LoraTrainingProject p = new LoraTrainingProject("manifest", "manifest");
@@ -86,4 +98,3 @@ public class LoraTrainingProjectTest {
         assertEquals("hero, blue jacket", p.captions.get(0));
     }
 }
-
