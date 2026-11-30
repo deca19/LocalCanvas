@@ -139,7 +139,7 @@
 - Added the verified SD1.5 Depth ControlNet checkpoint to the one-touch model catalog.
 - URL: `https://huggingface.co/lllyasviel/control_v11f1p_sd15_depth/resolve/main/diffusion_pytorch_model.fp16.safetensors`.
 - Verified by HTTP HEAD `200 OK`, `722,598,642` bytes, and ETag/LFS SHA-256 `dc7050b6b43d09158d076a3fefd0c8334aa94dabec009260850ad0bda31bdd69`.
-- Status remains `PARTIAL`: the checkpoint is installable, but the required MiDaS/ONNX/NNAPI preprocessing runtime is not bundled; Depth generation is still rejected unless a real compatible preprocessor is added.
+- Historical checkpoint: the catalog entry was initially installable before the MiDaS runtime was bundled. The current source includes the ONNX Runtime/MiDaS CPU preprocessor; missing or integrity-failing preprocessor files are still rejected explicitly.
 - Regression coverage: `ModelStatusTest.catalogIncludesVerifiedSd15ControlNetFiles`.
 
 ## 2026-11-30 Depth preprocessing runtime checkpoint
