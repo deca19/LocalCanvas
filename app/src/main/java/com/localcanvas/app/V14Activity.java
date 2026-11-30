@@ -918,7 +918,8 @@ public final class V14Activity extends Activity {
                 return;
             }
             try {
-                Bitmap control = ImageEditProcessor.controlPreview(source, type);
+                File preprocessorModel = resolveControlPreprocessor(type);
+                Bitmap control = ImageEditProcessor.controlPreview(source, type, preprocessorModel);
                 if (control != source) source.recycle();
                 runOnUiThread(() -> enqueueGeneration(null, null, control, type, 0.75f, strength));
             } catch (Exception e) {
@@ -2930,7 +2931,8 @@ public final class V14Activity extends Activity {
                 Bitmap source = BitmapFactory.decodeFile(sources[i].getAbsolutePath());
                 if (source == null) throw new IOException("제어 이미지를 읽을 수 없습니다: " + i);
                 try {
-                    Bitmap control = ImageEditProcessor.controlPreview(source, types[i]);
+                    File preprocessorModel = resolveControlPreprocessor(types[i]);
+                    Bitmap control = ImageEditProcessor.controlPreview(source, types[i], preprocessorModel);
                     out[i] = saveTempBitmap(control, "tmp_ctrl_" + jobUid + "_" + i + ".png");
                     if (control != source && !control.isRecycled()) control.recycle();
                 } finally {
@@ -2944,6 +2946,28 @@ public final class V14Activity extends Activity {
             if (e instanceof IOException) throw (IOException) e;
             throw new IOException("다중 ControlNet 전처리 실패: " + e.getMessage(), e);
         }
+    }
+
+    /** Resolves only real vision preprocessors; edge modes remain deterministic CPU transforms. */
+    private File resolveControlPreprocessor(String type) throws IOException {
+        if (type == null) return null;
+        String normalized = type.toLowerCase(Locale.US);
+        String id;
+        String label;
+        if ("depth".equals(normalized)) {
+            id = "midas-depth-small";
+            label = "Depth";
+        } else if ("openpose".equals(normalized)) {
+            id = "openpose-lite";
+            label = "OpenPose";
+        } else {
+            return null;
+        }
+        ModelManager.Model preprocessor = models.find(id);
+        if (preprocessor == null || models.inspect(preprocessor) != ModelManager.ModelStatus.READY) {
+            throw new IOException(label + " 전처리 모델을 먼저 설치하고 무결성 검사를 통과시켜야 합니다");
+        }
+        return preprocessor.file;
     }
 
     private File saveGeneratedPng(GenerationQueue.Job job, Bitmap b, String genInfo, int idx) {
