@@ -145,6 +145,7 @@ public final class LoraTrainingProject {
                 item.put("file_name", new File(imagePaths.get(i)).getName());
                 item.put("absolute_path", imagePaths.get(i));
                 item.put("text", i < captions.size() ? captions.get(i) : "");
+                item.put("sha256", sha256(new File(imagePaths.get(i))));
                 out.append(item.toString()).append('\n');
             }
             Files.write(temp.toPath(), out.toString().getBytes(StandardCharsets.UTF_8));

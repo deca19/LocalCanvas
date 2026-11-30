@@ -1,5 +1,19 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-11-30 — GitHub Actions LoRA integrity APK
+
+- Actions: `46409972995` — `PASS`.
+- Verified Java/resources/C++/JNI, unit tests, Lint, ARM64 ELF, JNI symbols, Vulkan linkage, APK ZIP integrity, and artifact upload.
+- Remote APK SHA-256: `f4181e7374afe2c90813061a528e88682d99dc7137619d12f7638a6c56dd79f8`.
+- Artifact: `localcanvas-v16.1-native-arm64-debug`, ID `15375695236`.
+
+## 2026-11-30 — LoRA manifest integrity APK
+
+- Command: `:app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`
+- Result: `PASS` — Java compilation, Lint, ARM64 CMake, and APK packaging.
+- APK SHA-256: `462A02FDDCC8BE4243C94185715605445C218E2BC56B3482B534F450A55F86FB`.
+- LoRA unit test with standalone and ZIP manifest hashes: `PASS`.
+
 ## 2026-11-30 — LoRA external trainer configuration APK
 
 - Command: `:app:testDebugUnitTest --tests com.localcanvas.app.LoraTrainingProjectTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`

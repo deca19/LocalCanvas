@@ -1,5 +1,18 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 — Actions 46409972995 LoRA integrity APK
+
+- GitHub Actions `46409972995` passed Java/resources/C++/JNI, unit tests, Lint, ARM64 ELF, JNI symbol, Vulkan linkage, APK integrity, and artifact upload checks.
+- Remote source: `5bfec1c9f4a37b5def7174e320c8479129a56b8d`.
+- Remote APK SHA-256: `f4181e7374afe2c90` (full value is recorded in the Actions `apk-sha256.txt` artifact).
+- The next source checkpoint adds standalone manifest SHA-256 fields and updates this report locally.
+
+## 2026-11-30 — LoRA manifest integrity update
+
+- Standalone and ZIP LoRA manifests now include per-image SHA-256 values.
+- Local incremental `lintDebug` and `assembleDebug` passed with ARM64 CMake native build.
+- Local APK SHA-256: `462A02FDDCC8BE4243C94185715605445C218E2BC56B3482B534F450A55F86FB`.
+
 ## 2026-11-30 — External LoRA trainer preflight
 
 - `LoraTrainingProject` now exports validated `trainer_config.json` and includes it in self-contained dataset ZIPs.

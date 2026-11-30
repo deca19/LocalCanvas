@@ -64,6 +64,7 @@ public class LoraTrainingProjectTest {
         assertEquals(3, lines.length);
         assertTrue(lines[0].contains("\"file_name\":\"subject0.png\""));
         assertTrue(lines[0].contains("\"text\":\"subject, portrait 0\""));
+        assertTrue(lines[0].contains("\"sha256\":\""));
     }
 
     @Test

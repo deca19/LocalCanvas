@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 Actions 46409972995 checkpoint
+
+- LoRA 외부 학습 설정, ZIP·standalone 매니페스트 이미지 SHA-256 기록 및 관련 테스트가 원격 빌드에서 검증됐다.
+- Actions의 실제 APK·ARM64 ELF·JNI·Vulkan 링크 검증은 성공했다.
+- 실제 LoRA 학습과 실모델 추론은 여전히 `PARTIAL`이며 완료로 표시하지 않는다.
+
 ## 2026-11-30 LoRA 외부 학습 설정 checkpoint (latest)
 
 - LoRA Studio 학습 프로젝트가 검증된 데이터셋에 대해 `trainer_config.json`을 원자적으로 내보낸다.
