@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-11-30 queue metadata UI APK
+
+- Source: remote commit `d6a44d89c97fa8ce62ecb310b3f5c24bb42e59a1`.
+- GitHub Actions [46406278024](https://github.com/deca19/LocalCanvas/actions/runs/46406278024): PASS.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug`.
+- APK SHA-256: `867335A7D272277E224D8F3125E1ABBDDF1299CE418EB47AA90EE29486CC56AE`.
+- ARM64 native libraries, Vulkan linkage, JNI symbols, Java compilation, tests, and Lint passed.
+
 ## 2026-11-30 generation priority APK
 
 - Source: remote commit `0baaee5778173589f25f40ad25849ea137af5dbc`.

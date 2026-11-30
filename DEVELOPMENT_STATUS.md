@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 대기열 UI metadata checkpoint
+
+- 대기열 화면에 각 작업의 예약 시각과 낮음·보통·높음 우선순위를 표시한다.
+- GitHub Actions [46406278024](https://github.com/deca19/LocalCanvas/actions/runs/46406278024) passed Java/resources/C++/JNI compilation, tests, Lint, ARM64/Vulkan checks, and APK packaging.
+- CI APK SHA-256: `867335A7D272277E224D8F3125E1ABBDDF1299CE418EB47AA90EE29486CC56AE`; artifact `localcanvas-v16.1-native-arm64-debug`.
+
 ## 2026-11-30 생성 우선순위 checkpoint
 
 - 생성 화면에 낮음·보통·높음 우선순위 설정을 추가했다.

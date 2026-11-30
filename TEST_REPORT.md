@@ -1,5 +1,10 @@
 # LocalCanvas V16.1 Test Report
 
+# 2026-11-30 대기열 UI metadata
+
+- 대기열 예약 시각·우선순위 표시 변경을 포함한 Actions `46406278024`가 Java/resources/C++/JNI, 단위 테스트, Lint, ARM64/Vulkan, APK 검증을 통과했다.
+- CI APK SHA-256: `867335A7D272277E224D8F3125E1ABBDDF1299CE418EB47AA90EE29486CC56AE`.
+
 # 2026-11-30 생성 우선순위
 
 - `GenerationQueueTest`에서 우선순위 범위 보정과 JSON round-trip을 통과했다.
