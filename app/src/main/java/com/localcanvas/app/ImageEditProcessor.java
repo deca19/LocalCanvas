@@ -129,10 +129,9 @@ public final class ImageEditProcessor {
     }
 
     /**
-     * Builds the control image that this app can prepare without a secondary
-     * vision model. OpenPose intentionally remains unsupported here: a pose
-     * detector is required and the source bitmap must not be mislabeled as a
-     * pose map.
+     * Builds a ControlNet hint image. Edge modes use deterministic CPU
+     * processing; depth and OpenPose require their installed vision model and
+     * never fall back to labeling the source bitmap as a false hint map.
      */
     public static Bitmap controlPreview(Bitmap src, String type) {
         return controlPreview(src, type, null);

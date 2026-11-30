@@ -1203,7 +1203,7 @@ public final class V14Activity extends Activity {
             }
             TaskRuntime.fileExecutor().submit(() -> {
                 try {
-                    File depthModel = null;
+                    File preprocessorModel = null;
                     if ("depth".equalsIgnoreCase(editControlType) || "openpose".equalsIgnoreCase(editControlType)) {
                         String preprocessorId = "depth".equalsIgnoreCase(editControlType) ? "midas-depth-small" : "openpose-lite";
                         ModelManager.Model preprocessor = models.find(preprocessorId);
@@ -1211,9 +1211,9 @@ public final class V14Activity extends Activity {
                             throw new UnsupportedOperationException(("depth".equalsIgnoreCase(editControlType) ? "Depth" : "OpenPose")
                                     + " 전처리 모델을 먼저 설치하고 무결성 검사를 통과시켜야 합니다");
                         }
-                        depthModel = preprocessor.file;
+                        preprocessorModel = preprocessor.file;
                     }
-                    Bitmap preview = ImageEditProcessor.controlPreview(editSourceBitmap, editControlType, depthModel);
+                    Bitmap preview = ImageEditProcessor.controlPreview(editSourceBitmap, editControlType, preprocessorModel);
                     editControlPreviewBitmap = preview;
                     runOnUiThread(() -> { editCompareBitmap = preview; maskView.setBackgroundBitmap(preview); });
                 } catch (Exception e) {
