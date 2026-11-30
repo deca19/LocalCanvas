@@ -77,9 +77,11 @@ public final class DownloadCoordinator {
 
     public void startDownload(ModelManager manager, String id, ModelManager.AssetType type,
                               String url, String sha256) {
-        if (isDownloading(id)) return;
         AtomicBoolean cancel = new AtomicBoolean(false);
-        cancelTokens.put(id, cancel);
+        // Reserve the model atomically before publishing an active status. A
+        // check-then-put sequence can start duplicate downloads when two UI
+        // events arrive on different executor threads at the same time.
+        if (cancelTokens.putIfAbsent(id, cancel) != null) return;
         DownloadStatus initial = new DownloadStatus(id, 0, -1, 0, true, null);
         statuses.put(id, initial);
         notifyUpdated(initial);
