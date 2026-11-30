@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Test Report
 
+# 2026-11-30 AI upscaler integrity APK
+
+- The editor validates the selected ESRGAN model immediately before `nativeUpscale` and rejects a null native result.
+- Local unit tests, Lint, ARM64 native build, and APK packaging passed.
+- GitHub Actions `46381961561` passed all configured checks and uploaded `localcanvas-v16.1-native-arm64-debug`.
+- APK SHA-256: `CDC7AE4FE3D3E64B4E6E7F076A6D39583F754EA505CAFFFD846E1901F45D0B3C`.
+- Physical-device inference and real ESRGAN quality are not claimed.
+
 # 2026-11-30 ControlNet vision preprocessor wiring APK
 
 - Single and multi-ControlNet Depth/OpenPose preparation now resolves and validates the installed MiDaS/OpenPose model before preprocessing.

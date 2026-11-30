@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 AI upscaler integrity checkpoint
+
+- Source: `e69c54bd4ff890649f88e1ba10175a9936093d54`.
+- AI upscaling now validates the selected ESRGAN asset immediately before native execution and rejects invalid output instead of saving a false success result.
+- Actions [46381961561](https://github.com/deca19/LocalCanvas/actions/runs/46381961561) passed Java/resources/C++/JNI compilation, unit tests, Lint, ARM64/Vulkan checks, and APK packaging.
+- APK SHA-256: `CDC7AE4FE3D3E64B4E6E7F076A6D39583F754EA505CAFFFD846E1901F45D0B3C`.
+- This verifies asset validation and build wiring only; real upscaler model execution remains unverified without a runtime model/device test.
+
 ## 2026-11-30 ControlNet vision preprocessor wiring checkpoint
 
 - Source: `48329860d0379629c1e009a7b92b6e6de82b9062`.

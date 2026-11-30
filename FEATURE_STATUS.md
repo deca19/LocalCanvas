@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 AI upscaler integrity checkpoint
+
+- Native ESRGAN upscaling now checks the selected installed asset with `ModelManager.inspect()` immediately before execution and rejects null results.
+- Actions `46381961561` succeeded; APK SHA-256: `CDC7AE4FE3D3E64B4E6E7F076A6D39583F754EA505CAFFFD846E1901F45D0B3C`.
+- Status remains `PARTIAL / BUILD VERIFIED`: actual upscaler model runtime and image-quality verification remain pending.
+
 ## 2026-11-30 ControlNet vision preprocessor wiring checkpoint
 
 - Single and multi-ControlNet Depth/OpenPose paths now resolve the installed `midas-depth-small` or `openpose-lite` asset, run integrity inspection, and pass it to `DepthPreprocessor`/`PosePreprocessor`.
