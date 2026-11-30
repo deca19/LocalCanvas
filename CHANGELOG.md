@@ -218,3 +218,9 @@
 - Added malformed-hash rejection tests.
 - Actions `46429162181`: 210 tests passed; APK SHA-256 `09d6561a4ad126e8b9057a1b8f6f7e488ee9565c8bda1ab86aae3b17910c5891`.
 
+# 2026-11-30 — native generation cleanup guard
+
+- Guarded progress-callback cleanup when native context creation fails.
+- Preserved the existing Vulkan generation failure → CPU retry path.
+- Actions `46431332883`: 210 tests passed; APK SHA-256 `ba2c2bf13c4e9acaf4d081cc8dfe409f41c88e43abce68e9827c63bea4648f33`.
+

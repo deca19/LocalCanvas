@@ -807,3 +807,12 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Model-store search results now retain valid catalog SHA-256 values through normal and LoRA downloads; malformed hashes are discarded.
 - Real downloaded-model inference and physical-device Vulkan/CPU fallback remain unverified by design.
 
+## Latest CI verification — null-context callback guard
+
+- Remote source: `6347fdae3848cc43098d2f2e23e2f512546a1690`.
+- Actions [46431332883](https://github.com/deca19/LocalCanvas/actions/runs/46431332883) passed: 210 tests, 0 failures, 0 errors, 0 skipped; Lint, ARM64 ELF, JNI symbols, Vulkan linkage, APK ZIP integrity, and artifact upload passed.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug` (artifact ID `15386845652`).
+- APK SHA-256: `ba2c2bf13c4e9acaf4d081cc8dfe409f41c88e43abce68e9827c63bea4648f33`.
+- Generation cleanup now guards progress-callback teardown when context creation fails and leaves the existing Vulkan→CPU fallback logic unchanged.
+- Real downloaded-model inference and physical-device Vulkan/CPU fallback remain unverified by design.
+
