@@ -25,4 +25,15 @@ public class ModelStoreRepositoryTest {
                 "v1", "model.safetensors", "not-a-hash");
         assertEquals("", item.sha256);
     }
+
+    @Test
+    public void onlineResultsOnlyAllowKindCompatibleModelFiles() {
+        assertTrue(ModelStoreRepository.isSupportedDownloadFile("Checkpoint", "model.safetensors"));
+        assertTrue(ModelStoreRepository.isSupportedDownloadFile("LoRA", "style.lora"));
+        assertTrue(ModelStoreRepository.isSupportedDownloadFile("VAE", "vae.ckpt"));
+        assertTrue(ModelStoreRepository.isSupportedDownloadFile("ControlNet", "control.safetensors"));
+        assertTrue(!ModelStoreRepository.isSupportedDownloadFile("LoRA", "preview.png"));
+        assertTrue(!ModelStoreRepository.isSupportedDownloadFile("ControlNet", "model.zip"));
+        assertTrue(!ModelStoreRepository.isSupportedDownloadFile("Checkpoint", "config.json"));
+    }
 }

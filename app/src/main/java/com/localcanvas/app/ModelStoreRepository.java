@@ -165,6 +165,7 @@ public final class ModelStoreRepository {
                     String dlUrl = file.optString("downloadUrl", null);
                     String fileName = file.optString("name", "file-" + fi);
                     if (dlUrl == null || !dlUrl.startsWith("https://")) continue;
+                    if (!isSupportedDownloadFile(type, fileName)) continue;
                     JSONObject hashes = file.optJSONObject("hashes");
                     String sha256 = hashes != null ? hashes.optString("SHA256", "") : "";
                     long sizeBytes = (long) file.optDouble("sizeKB", 0) * 1024L;
@@ -178,6 +179,26 @@ public final class ModelStoreRepository {
             }
         }
         return out;
+    }
+
+    /**
+     * Keeps online results aligned with the Android import/validator contract.
+     * Civitai also returns previews, archives, config files, and other assets;
+     * those must never be presented as one-tap model downloads.
+     */
+    static boolean isSupportedDownloadFile(String kind, String fileName) {
+        if (fileName == null) return false;
+        String lower = fileName.trim().toLowerCase(Locale.US);
+        int dot = lower.lastIndexOf('.');
+        if (dot < 0 || dot == lower.length() - 1) return false;
+        String ext = lower.substring(dot);
+        if ("lora".equalsIgnoreCase(kind)) return ".safetensors".equals(ext) || ".lora".equals(ext);
+        if ("vae".equalsIgnoreCase(kind)) return ".safetensors".equals(ext) || ".ckpt".equals(ext);
+        if ("controlnet".equalsIgnoreCase(kind)) return ".safetensors".equals(ext);
+        if ("checkpoint".equalsIgnoreCase(kind)) {
+            return ".safetensors".equals(ext) || ".ckpt".equals(ext) || ".gguf".equals(ext);
+        }
+        return ".safetensors".equals(ext) || ".ckpt".equals(ext) || ".gguf".equals(ext);
     }
 
     private static String detectArch(String id, JSONArray tags) {
