@@ -148,4 +148,10 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - Physical-device runtime and real-model inference: NOT VERIFIED by design.
 - Actions `46352773162` was cancelled during SDK-cache restoration; no CI artifact is claimed.
 
+## CI cache reliability update — 2026-11-30
+
+- Removed the large `/usr/local/lib/android/sdk` cache restore that repeatedly stalled before build execution.
+- Gradle dependency caching remains enabled through `actions/setup-java`; Android SDK components are installed by the bounded `sdkmanager` step when absent.
+- A new Actions run is required to verify the workflow change; no success is claimed yet.
+
 

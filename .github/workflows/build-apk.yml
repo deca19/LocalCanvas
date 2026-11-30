@@ -31,17 +31,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
-      - name: 3. Restore Android SDK cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            /usr/local/lib/android/sdk
-            ~/.android
-          # v2 invalidates the corrupted archive that stalled restore on run 46303873991.
-          key: localcanvas-android-sdk-v2-${{ runner.os }}-api35-ndk27-cmake322
-
-      - name: 4. Verify checked-out V16.1 source
+      - name: 3. Verify checked-out V16.1 source
         run: |
           test -f settings.gradle
           test -f build.gradle
@@ -58,7 +50,7 @@ jobs:
           chmod +x gradlew
           ./gradlew --version
 
-      - name: 5. Install Android SDK NDK CMake and Vulkan tools
+      - name: 4. Install Android SDK NDK CMake and Vulkan tools
         run: |
           set -euo pipefail
           SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
@@ -88,7 +80,7 @@ jobs:
           export PATH="$SDK_ROOT/ndk/27.2.12479018/shader-tools/linux-x86_64:$PATH"
           command -v glslc >/dev/null 2>&1 || test -x "$SDK_ROOT/ndk/27.2.12479018/shader-tools/linux-x86_64/glslc"
 
-      - name: 6. Fetch pinned stable-diffusion.cpp engine
+      - name: 5. Fetch pinned stable-diffusion.cpp engine
         run: |
           set -euo pipefail
           ENGINE_COMMIT=dee497f4df67786a24a30b46176ebc188f247192
@@ -102,7 +94,7 @@ jobs:
           test "$(git -C native/stable-diffusion.cpp rev-parse HEAD)" = "dee497f4df67786a24a30b46176ebc188f247192"
           grep -q 'find_package(SPIRV-Headers CONFIG REQUIRED)' native/stable-diffusion.cpp/ggml/src/ggml-vulkan/CMakeLists.txt
 
-      - name: 7. Install fixed SPIR-V and Vulkan headers
+      - name: 6. Install fixed SPIR-V and Vulkan headers
         run: |
           git clone --filter=blob:none https://github.com/KhronosGroup/SPIRV-Headers.git spirv-headers
           git -C spirv-headers checkout f6f78c717057ac7f5f3ea021f3f962aaf9d4da7e
@@ -131,7 +123,7 @@ jobs:
           grep -q "include($SPIRV_CONFIG)" "$ENGINE_VULKAN_CMAKE"
           echo "SPIRV_HEADERS_DIR=$GITHUB_WORKSPACE/spirv-install/lib/cmake/SPIRV-Headers" >> "$GITHUB_ENV"
 
-      - name: 8. Compile Java, Resources, C++, JNI; run JUnit, Lint, and assembleDebug
+      - name: 7. Compile Java, Resources, C++, JNI; run JUnit, Lint, and assembleDebug
         run: |
           set -o pipefail
           export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
@@ -157,7 +149,7 @@ jobs:
           test "$failures" -eq 0
           test "$errors" -eq 0
 
-      - name: 9. Verify APK, ARM64 ELF, JNI symbols, Vulkan linkage, and SHA-256
+      - name: 8. Verify APK, ARM64 ELF, JNI symbols, Vulkan linkage, and SHA-256
         run: |
           APK=$(find app/build/outputs/apk -name '*.apk' -type f | head -n 1)
           test -n "$APK"
@@ -174,7 +166,7 @@ jobs:
           fi
           sha256sum "$APK" | tee "$GITHUB_WORKSPACE/apk-sha256.txt"
 
-      - name: 10. Upload build logs and test reports
+      - name: 9. Upload build logs and test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -186,7 +178,7 @@ jobs:
             app/build/test-results/**
           if-no-files-found: warn
 
-      - name: 11. Upload verified V16.1 APK
+      - name: 10. Upload verified V16.1 APK
         if: success()
         uses: actions/upload-artifact@v4
         with:

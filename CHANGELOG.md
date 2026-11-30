@@ -158,4 +158,10 @@
 - APK SHA-256: `F40B900DCB492FCA89CC50A22B80A18E42E34FAF6DA043E27A2AF650CE7CF589`.
 - Actions `46352773162` was cancelled during SDK-cache restoration; local verification remains authoritative.
 
+# 2026-11-30 — CI cache reliability
+
+- Removed the full Android SDK cache restore that stalled multiple Actions runs.
+- Kept Gradle caching through `actions/setup-java`; SDK components continue to install through the bounded official SDK manager step.
+- Workflow success is pending a fresh Actions run.
+
 
