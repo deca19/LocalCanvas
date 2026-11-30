@@ -193,10 +193,23 @@ public class GenerationQueueTest {
         }
     }
 
+    @Test
+    public void rejectsNonFiniteRestoredGenerationSettingsBeforeNativeBoundary() throws Exception {
+        File dir = Files.createTempDirectory("lc-numeric-validation").toFile();
+        GenerationQueue.Job job = new GenerationQueue.Job(nonEmptyFile(dir, "base.model"),
+                "prompt", "", 512, 512, 20, 7f, 1L, 2, "euler", "auto");
+        job.ipAdapterReferenceStrengths = new float[]{Float.NaN};
+        try {
+            GenerationQueue.validateInputFiles(job);
+            throw new AssertionError("non-finite reference strength was accepted");
+        } catch (java.io.IOException expected) {
+            assertTrue(expected.getMessage().contains("IP-Adapter"));
+        }
+    }
+
     private static File nonEmptyFile(File dir, String name) throws Exception {
         File file = new File(dir, name);
         Files.write(file.toPath(), new byte[]{1});
         return file;
     }
 }
-

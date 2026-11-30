@@ -547,6 +547,27 @@ public final class GenerationQueue {
      */
     static void validateInputFiles(Job job) throws IOException {
         if (job == null) throw new IOException("생성 작업이 없습니다");
+        if (job.width < 64 || job.height < 64 || job.width % 8 != 0 || job.height % 8 != 0
+                || job.steps < 1 || job.steps > 200 || !Float.isFinite(job.cfg)
+                || job.cfg < 1f || job.cfg > 30f) {
+            throw new IOException("생성 해상도·Steps·CFG 설정이 유효하지 않습니다");
+        }
+        if (!Float.isFinite(job.strength) || job.strength < 0f || job.strength > 1f
+                || !Float.isFinite(job.controlStrength) || job.controlStrength < 0f || job.controlStrength > 2f
+                || !Float.isFinite(job.ipAdapterStrength) || job.ipAdapterStrength < 0f || job.ipAdapterStrength > 2f) {
+            throw new IOException("생성 강도 설정이 유효하지 않습니다");
+        }
+        if (job.loraPaths != null && job.loraWeights != null
+                && job.loraPaths.length != job.loraWeights.length) {
+            throw new IOException("LoRA 경로와 강도 수가 다릅니다");
+        }
+        if (job.loraWeights != null) {
+            for (float weight : job.loraWeights) {
+                if (!Float.isFinite(weight) || weight < -2f || weight > 2f) {
+                    throw new IOException("LoRA 강도 설정이 유효하지 않습니다");
+                }
+            }
+        }
         requireReadableFile(job.model, "기본 모델");
         requireReadableFile(job.vae, "VAE");
         requireReadableFile(job.controlNet, "ControlNet 모델");
@@ -572,11 +593,25 @@ public final class GenerationQueue {
             if (job.controlStrengths != null && job.controlStrengths.length != models) {
                 throw new IOException("ControlNet 강도 수가 모델 수와 다릅니다");
             }
+            if (job.controlStrengths != null) {
+                for (float value : job.controlStrengths) {
+                    if (!Float.isFinite(value) || value < 0f || value > 2f) {
+                        throw new IOException("ControlNet 강도 설정이 유효하지 않습니다");
+                    }
+                }
+            }
         }
         validateMatchingFiles(job.ipAdapterImageFiles, "IP-Adapter 참조 이미지");
         if (job.ipAdapterImageFiles != null && job.ipAdapterReferenceStrengths != null
                 && job.ipAdapterReferenceStrengths.length != job.ipAdapterImageFiles.length) {
             throw new IOException("IP-Adapter 참조 강도 수가 이미지 수와 다릅니다");
+        }
+        if (job.ipAdapterReferenceStrengths != null) {
+            for (float value : job.ipAdapterReferenceStrengths) {
+                if (!Float.isFinite(value) || value < 0f || value > 2f) {
+                    throw new IOException("IP-Adapter 참조 강도 설정이 유효하지 않습니다");
+                }
+            }
         }
         requireReadableFile(job.initImageFile, "Img2Img 원본");
         requireReadableFile(job.maskImageFile, "Inpaint 마스크");
