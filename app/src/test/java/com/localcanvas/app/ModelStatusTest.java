@@ -27,6 +27,8 @@ public class ModelStatusTest {
         assertEquals(8339040L, pose.expectedBytes);
         assertEquals("669e786bbc8add5f9153747d0d122a0468d86391b38813401e0bb2203210bb7d", pose.sha256);
         assertEquals(ModelManager.AssetType.PREPROCESSOR, pose.type);
+        assertEquals("openpose-lite.tflite", pose.file.getName());
+        assertEquals("midas-depth-small.onnx", depth.file.getName());
         root.delete();
     }
 

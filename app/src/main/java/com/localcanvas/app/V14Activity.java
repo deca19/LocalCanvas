@@ -1442,7 +1442,7 @@ public final class V14Activity extends Activity {
                 LinearLayout card = ui.col();
                 card.addView(ui.text(item.name + "\n" + item.source + " · " + item.architecture + " · " + item.kind
                         + "\n예상 RAM: " + (item.estimatedRamBytes / 1024 / 1024) + " MB · " + item.license, 13, ui.text));
-                ModelManager.AssetType asset = "Checkpoint".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.CHECKPOINT : "VAE".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.VAE : "ControlNet".equalsIgnoreCase(item.kind) ? ModelManager.AssetType.CONTROLNET : null;
+                ModelManager.AssetType asset = storeAssetType(item.kind);
                 if (asset != null && item.downloadUrl != null && item.downloadUrl.startsWith("https://")) {
                     Button dl = ui.button("다운로드 (ON)");
                     dl.setOnClickListener(v -> showDownloadDialog(item.id, asset, item.name, item.downloadUrl, null));
@@ -1621,6 +1621,16 @@ public final class V14Activity extends Activity {
         impRow.addView(impVae, ui.lp(0, ui.dp(46), 1));
         impRow.addView(impUp, ui.lp(0, ui.dp(46), 1));
         ui.card(content, impRow);
+    }
+
+    private static ModelManager.AssetType storeAssetType(String kind) {
+        if (kind == null) return null;
+        if ("Checkpoint".equalsIgnoreCase(kind)) return ModelManager.AssetType.CHECKPOINT;
+        if ("VAE".equalsIgnoreCase(kind)) return ModelManager.AssetType.VAE;
+        if ("ControlNet".equalsIgnoreCase(kind)) return ModelManager.AssetType.CONTROLNET;
+        if ("IP-Adapter".equalsIgnoreCase(kind)) return ModelManager.AssetType.IP_ADAPTER;
+        if ("Image Encoder".equalsIgnoreCase(kind)) return ModelManager.AssetType.IMAGE_ENCODER;
+        return null;
     }
 
     private void showStudio() {

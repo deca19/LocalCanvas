@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 preprocessor format fix
+
+- `ModelManager` now preserves a catalog preprocessor's concrete file suffix: MiDaS is stored as `.onnx` and Lightweight OpenPose as `.tflite`.
+- Listing, duplicate detection, import/download validation, and removal now recognize both preprocessor formats.
+- Online store asset mapping now also understands IP-Adapter and image-encoder entries when a verified direct file is returned; unsupported kinds remain manual-import only.
+- Verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` passed locally; APK SHA-256 `C96C8BD2E1B3038A6EA2256098F68234DA9620B41DA83465AC8344602240D0A2`.
+- This does not claim Android device inference, IP-Adapter runtime inference, or full OpenPose parity.
+
 ## 2026-11-30 latest CI checkpoint
 
 - Remote branch head: `526a1d1c808c7a78cae38616994dd1beb5b822a5`.

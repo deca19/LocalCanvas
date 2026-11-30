@@ -173,7 +173,61 @@ public final class ModelManager {
     }
 
     private File fileFor(String id, AssetType type) {
-        return new File(directoryFor(type), id + type.ext);
+        return new File(directoryFor(type), id + extensionFor(id, type));
+    }
+
+    /** Keep the concrete catalog suffix for mixed-format preprocessors (ONNX/TFLite). */
+    private String extensionFor(String id, AssetType type) {
+        if (type == AssetType.PREPROCESSOR) {
+            for (Spec s : CATALOG) {
+                if (s.type == type && s.id.equals(id)) {
+                    String suffix = urlExtension(s.url);
+                    if (suffix != null) return suffix;
+                }
+            }
+        }
+        return type.ext;
+    }
+
+    private static String urlExtension(String url) {
+        if (url == null) return null;
+        int end = url.length();
+        int query = url.indexOf('?');
+        if (query >= 0) end = query;
+        int hash = url.indexOf('#');
+        if (hash >= 0) end = Math.min(end, hash);
+        int slash = url.lastIndexOf('/', end - 1);
+        int dot = url.lastIndexOf('.', end - 1);
+        if (dot <= slash || dot == end - 1) return null;
+        String suffix = url.substring(dot, end).toLowerCase(Locale.US);
+        return suffix.matches("\\.[a-z0-9]{1,8}") ? suffix : null;
+    }
+
+    private String[] extensionsFor(AssetType type) {
+        List<String> out = new ArrayList<>();
+        out.add(type.ext);
+        if (type == AssetType.PREPROCESSOR) {
+            for (Spec s : CATALOG) {
+                if (s.type == type) {
+                    String suffix = urlExtension(s.url);
+                    if (suffix != null && !out.contains(suffix)) out.add(suffix);
+                }
+            }
+        }
+        return out.toArray(new String[0]);
+    }
+
+    private static boolean hasExtension(String name, String[] extensions) {
+        if (name == null) return false;
+        for (String extension : extensions) if (name.endsWith(extension)) return true;
+        return false;
+    }
+
+    private static String stripKnownExtension(String name, String[] extensions) {
+        for (String extension : extensions) {
+            if (name.endsWith(extension)) return name.substring(0, name.length() - extension.length());
+        }
+        return name;
     }
 
     private File fileFor(String id) {
@@ -201,10 +255,11 @@ public final class ModelManager {
         }
         for (AssetType t : AssetType.values()) {
             File dir = directoryFor(t);
-            File[] fs = dir.listFiles((d, n) -> n.endsWith(t.ext));
+            String[] extensions = extensionsFor(t);
+            File[] fs = dir.listFiles((d, n) -> hasExtension(n, extensions));
             if (fs != null) {
                 for (File f : fs) {
-                    String id = f.getName().substring(0, f.getName().length() - t.ext.length());
+                    String id = stripKnownExtension(f.getName(), extensions);
                     boolean known = false;
                     for (Spec s : CATALOG) {
                         if (s.id.equals(id) && s.type == t) { known = true; break; }
@@ -357,7 +412,8 @@ public final class ModelManager {
                 if (in == null) throw new IOException("파일을 열 수 없습니다");
                 copy(in, part, null, new AtomicBoolean(false));
             }
-            if (type == AssetType.CHECKPOINT || type == AssetType.VAE || type == AssetType.CONTROLNET) {
+            if (type == AssetType.CHECKPOINT || type == AssetType.VAE
+                    || type == AssetType.CONTROLNET || type == AssetType.PREPROCESSOR) {
                 validateFormat(part);
             }
             File duplicate = findDuplicateFile(type, part, dest);
@@ -381,7 +437,8 @@ public final class ModelManager {
     private File findDuplicateFile(AssetType type, File candidate, File excluded) throws IOException {
         if (type == null || candidate == null || !candidate.isFile()) return null;
         File dir = directoryFor(type);
-        File[] files = dir.listFiles((d, name) -> name.endsWith(type.ext));
+        String[] extensions = extensionsFor(type);
+        File[] files = dir.listFiles((d, name) -> hasExtension(name, extensions));
         if (files == null) return null;
         long length = candidate.length();
         String candidateHash = null;
@@ -544,7 +601,8 @@ public final class ModelManager {
                         meta.delete();
                         throw new IOException("SHA-256 무결성 검사 실패");
                     }
-                    if (type == AssetType.CHECKPOINT || type == AssetType.VAE || type == AssetType.CONTROLNET) {
+                    if (type == AssetType.CHECKPOINT || type == AssetType.VAE
+                            || type == AssetType.CONTROLNET || type == AssetType.PREPROCESSOR) {
                         validateFormat(part);
                     }
                     atomicReplace(part, dest);

@@ -1,5 +1,14 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 current local checkpoint
+
+- Commit: `a026245` (`fix: preserve preprocessor model file formats`).
+- Fixed a real installation-path bug: the catalog's OpenPose TFLite asset is now saved as `.tflite` instead of inheriting the ONNX default suffix. MiDaS remains `.onnx`.
+- Preprocessor listing, duplicate scanning, import/download structural validation, and deletion now handle both suffixes.
+- Local verification passed: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`.
+- APK SHA-256: `C96C8BD2E1B3038A6EA2256098F68234DA9620B41DA83465AC8344602240D0A2`.
+- This is a build/install-path correction; it does not change the explicitly unverified physical-device and real-model inference items.
+
 ## Current baseline
 
 - Branch: `fix/v16.1-core`
