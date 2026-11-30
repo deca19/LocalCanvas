@@ -1,5 +1,10 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 생성 우선순위
+
+- `IMPLEMENTED / LOCAL BUILD VERIFIED` — 생성 작업에 낮음·보통·높음 우선순위를 지정하고, 실행 가능한 작업 중 높은 우선순위를 먼저 처리한다.
+- 우선순위는 대기열 저장·복원에 포함된다.
+
 ## 2026-11-30 생성 예약
 
 - `IMPLEMENTED / LOCAL BUILD VERIFIED` — 생성 화면에서 지연 시간을 지정하고, 예약 시각을 대기열 JSON에 저장한다.

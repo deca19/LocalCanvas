@@ -83,6 +83,8 @@ public final class GenerationQueue {
         public final long createdAt;
         /** Epoch milliseconds at which the job may start; zero means immediately. */
         public long scheduledAt;
+        /** Queue priority: -1 low, 0 normal, 1 high. */
+        public int priority;
         /** Optional durable webtoon destination. A scene ID is used instead of a mutable index. */
         public String webtoonProjectPath;
         public String webtoonSceneId;
@@ -152,6 +154,7 @@ public final class GenerationQueue {
             this.ipAdapterStrength = ipAdapterStrength;
             this.createdAt = createdAt;
             this.scheduledAt = 0L;
+            this.priority = 0;
         }
 
         /** Serializes the complete restart-safe job configuration. Temporary image files are
@@ -176,6 +179,7 @@ public final class GenerationQueue {
                     .put("ipAdapterImage", path(ipAdapterImageFile))
                     .put("ipAdapterStrength", ipAdapterStrength).put("createdAt", createdAt)
                     .put("scheduledAt", scheduledAt)
+                    .put("priority", Math.max(-1, Math.min(1, priority)))
                     .put("modelArchitecture", modelArchitecture == null ? "" : modelArchitecture);
             o.put("webtoonProjectPath", webtoonProjectPath == null ? "" : webtoonProjectPath);
             o.put("webtoonSceneId", webtoonSceneId == null ? "" : webtoonSceneId);
@@ -243,6 +247,7 @@ public final class GenerationQueue {
             String architecture = o.optString("modelArchitecture", "");
             job.modelArchitecture = architecture.isEmpty() ? null : architecture;
             job.scheduledAt = Math.max(0L, o.optLong("scheduledAt", 0L));
+            job.priority = Math.max(-1, Math.min(1, o.optInt("priority", 0)));
             return job;
         }
 
@@ -337,6 +342,13 @@ public final class GenerationQueue {
         submit(job, listener);
     }
 
+    /** Adds a job with an explicit priority while retaining the normal queue API. */
+    public void submitWithPriority(Job job, Listener listener, int queuePriority) {
+        if (job == null) throw new IllegalArgumentException("작업이 필요합니다");
+        job.priority = Math.max(-1, Math.min(1, queuePriority));
+        submit(job, listener);
+    }
+
     private void consume() {
         while (!stopped.get()) {
             Work w;
@@ -353,7 +365,13 @@ public final class GenerationQueue {
                         long nextAt = Long.MAX_VALUE;
                         for (int i = 0; i < pending.size(); i++) {
                             long scheduledAt = pending.get(i).job.scheduledAt;
-                            if (scheduledAt <= now) { selectedIndex = i; break; }
+                            if (scheduledAt <= now) {
+                                if (selectedIndex < 0
+                                        || pending.get(i).job.priority > pending.get(selectedIndex).job.priority) {
+                                    selectedIndex = i;
+                                }
+                                continue;
+                            }
                             nextAt = Math.min(nextAt, scheduledAt);
                         }
                         if (selectedIndex < 0) queueLock.wait(Math.min(500L, Math.max(1L, nextAt - now)));

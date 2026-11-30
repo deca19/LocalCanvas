@@ -1,5 +1,10 @@
 # LocalCanvas V16.1 Test Report
 
+# 2026-11-30 생성 우선순위
+
+- `GenerationQueueTest`에서 우선순위 범위 보정과 JSON round-trip을 통과했다.
+- `:app:testDebugUnitTest --tests com.localcanvas.app.GenerationQueueTest :app:lintDebug :app:assembleDebug` — PASS.
+
 # 2026-11-30 생성 예약 대기열
 
 - `GenerationQueueTest`에서 예약 시각 JSON round-trip을 통과했다.

@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 생성 우선순위 checkpoint
+
+- 생성 화면에 낮음·보통·높음 우선순위 설정을 추가했다.
+- 예약 시각에 도달한 작업 중 우선순위가 높은 작업을 먼저 처리하며, 우선순위는 대기열 JSON에 저장·복원된다.
+- 우선순위 범위(-1~1) 보정과 JSON round-trip 회귀 테스트, Lint, ARM64 native build, APK packaging이 로컬에서 성공했다.
+
 ## 2026-11-30 생성 예약 대기열 checkpoint
 
 - 생성 화면에 지연 시간(분) 기반 예약 설정을 추가했다.

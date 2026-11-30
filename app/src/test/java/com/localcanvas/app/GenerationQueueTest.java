@@ -66,6 +66,7 @@ public class GenerationQueueTest {
         original.webtoonProjectPath = "/projects/storyboard";
         original.webtoonSceneId = "scene-stable-id";
         original.scheduledAt = System.currentTimeMillis() + 120000L;
+        original.priority = 1;
 
         GenerationQueue.Job restored = GenerationQueue.Job.fromPersistenceJson(
                 new org.json.JSONObject(original.toPersistenceJson().toString()));
@@ -94,6 +95,7 @@ public class GenerationQueueTest {
         assertEquals(original.hiresDenoise, restored.hiresDenoise, 0.0001f);
         assertEquals(original.directConv, restored.directConv);
         assertEquals(original.scheduledAt, restored.scheduledAt);
+        assertEquals(original.priority, restored.priority);
     }
 
     @Test
@@ -104,6 +106,18 @@ public class GenerationQueueTest {
         GenerationQueue.Job restored = GenerationQueue.Job.fromPersistenceJson(
                 new org.json.JSONObject(job.toPersistenceJson().toString()));
         assertEquals(at, restored.scheduledAt);
+    }
+
+    @Test
+    public void priorityIsClampedDuringPersistence() throws Exception {
+        GenerationQueue.Job job = new GenerationQueue.Job(new File("/missing/priority.model"), "priority", "", 64, 64, 1, 1, 10, 1, "euler", "auto");
+        job.priority = 99;
+        GenerationQueue.Job restored = GenerationQueue.Job.fromPersistenceJson(
+                new org.json.JSONObject(job.toPersistenceJson().toString()));
+        assertEquals(1, restored.priority);
+        job.priority = -99;
+        restored = GenerationQueue.Job.fromPersistenceJson(new org.json.JSONObject(job.toPersistenceJson().toString()));
+        assertEquals(-1, restored.priority);
     }
 
     @Test

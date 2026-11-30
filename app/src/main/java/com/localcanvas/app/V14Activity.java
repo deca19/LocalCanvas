@@ -104,8 +104,9 @@ public final class V14Activity extends Activity {
     private TextView genStatusView;
     private ProgressBar genProgressBar;
     private ImageView genPreviewView;
-    private Button generateBtn, cancelBtn, scheduleBtn;
+    private Button generateBtn, cancelBtn, scheduleBtn, priorityBtn;
     private long nextGenerationAt;
+    private int nextGenerationPriority;
 
     // Edit screen state
     private Bitmap editSourceBitmap;
@@ -345,6 +346,7 @@ public final class V14Activity extends Activity {
     private void screen(String tabId, String title) {
         currentTab = tabId;
         genStatusView = null; genProgressBar = null; genPreviewView = null; generateBtn = null; cancelBtn = null;
+        scheduleBtn = null; priorityBtn = null; nextGenerationAt = 0L; nextGenerationPriority = 0;
         LinearLayout root = ui.col();
         root.setBackgroundColor(ui.bg);
         ui.applyEdgeToEdge(this, root);
@@ -832,6 +834,14 @@ public final class V14Activity extends Activity {
                     }).show();
         });
         form.addView(scheduleBtn, ui.lp(-1, ui.dp(44)));
+        priorityBtn = ui.button("우선순위: 보통");
+        priorityBtn.setContentDescription("생성 작업 우선순위 설정");
+        priorityBtn.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("생성 우선순위")
+                .setItems(new String[]{"낮음", "보통", "높음"}, (d, which) -> {
+                    nextGenerationPriority = which - 1;
+                    priorityBtn.setText("우선순위: " + (which == 0 ? "낮음" : which == 1 ? "보통" : "높음"));
+                }).show());
+        form.addView(priorityBtn, ui.lp(-1, ui.dp(44)));
 
         Button compareParamsBtn = ui.button("파라미터 비교 생성 (대기열)");
         compareParamsBtn.setOnClickListener(v -> showParameterComparisonDialog());
@@ -2899,6 +2909,8 @@ public final class V14Activity extends Activity {
                 job.modelArchitecture = model.architecture;
                 job.scheduledAt = nextGenerationAt;
                 nextGenerationAt = 0L;
+                job.priority = nextGenerationPriority;
+                nextGenerationPriority = 0;
                 job.loraArchitectures = new String[active.size()];
                 for (int i = 0; i < active.size(); i++) job.loraArchitectures[i] = active.get(i).architecture;
                 job.webtoonProjectPath = targetProjectPath;
