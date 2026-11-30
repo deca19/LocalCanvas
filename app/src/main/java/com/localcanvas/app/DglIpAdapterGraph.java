@@ -377,4 +377,12 @@ final class DglIpAdapterGraph {
         }
         return out.toString();
     }
+
+    /** Current generated graphs use the stable-diffusion.cpp SD1 family contracts. */
+    static boolean supportsSd1Family(String architecture) {
+        if (architecture == null) return false;
+        String value = architecture.toLowerCase(java.util.Locale.ROOT).replace(" ", "");
+        return value.contains("sd1.x") || value.contains("sd1.5") || value.equals("sd1")
+                || value.contains("sd1.x/");
+    }
 }

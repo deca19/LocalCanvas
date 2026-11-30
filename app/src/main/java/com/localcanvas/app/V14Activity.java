@@ -2667,6 +2667,10 @@ public final class V14Activity extends Activity {
             showModelStore();
             return;
         }
+        if ((ipAdapterEnabled || multiControl != null) && !DglIpAdapterGraph.supportsSd1Family(model.architecture)) {
+            Toast.makeText(this, "현재 IP-Adapter·다중 ControlNet 그래프는 SD 1.x 모델만 지원합니다. SDXL/FLUX 모델은 먼저 해제하세요.", Toast.LENGTH_LONG).show();
+            return;
+        }
         for (LoraManager.LoraEntry entry : loras.activeLoras()) {
             if (!LoraManager.isCompatible(entry.architecture, model.architecture)) {
                 Toast.makeText(this, "LoRA 호환성 오류: " + entry.name + " (" + entry.architecture

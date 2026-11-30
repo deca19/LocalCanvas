@@ -5,6 +5,14 @@ import java.io.File;
 import static org.junit.Assert.assertTrue;
 
 public class DglIpAdapterGraphTest {
+    @Test public void sd1FamilyGuardRejectsUnsupportedModelFamilies() {
+        assertTrue(DglIpAdapterGraph.supportsSd1Family("SD 1.x"));
+        assertTrue(DglIpAdapterGraph.supportsSd1Family("SD 1.5"));
+        assertTrue(!DglIpAdapterGraph.supportsSd1Family("SDXL"));
+        assertTrue(!DglIpAdapterGraph.supportsSd1Family("DiT/FLUX"));
+        assertTrue(!DglIpAdapterGraph.supportsSd1Family(null));
+    }
+
     @Test public void graphUsesNamedImageInputAndEscapesPromptData() throws Exception {
         File root = new File(System.getProperty("java.io.tmpdir"), "lc-dgl-" + System.nanoTime());
         assertTrue(root.mkdirs());
