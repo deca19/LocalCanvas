@@ -44,6 +44,8 @@ public final class GenerationQueue {
     public static final class Job {
         public final String id;
         public final File model;
+        /** Catalog architecture captured when the job is created; null for legacy jobs. */
+        public String modelArchitecture;
         public final File vae;
         public final File controlNet;
         public final File ipAdapter;
@@ -167,7 +169,8 @@ public final class GenerationQueue {
                     .put("strength", strength).put("controlImage", path(controlImageFile))
                     .put("controlType", controlType).put("controlStrength", controlStrength)
                     .put("ipAdapterImage", path(ipAdapterImageFile))
-                    .put("ipAdapterStrength", ipAdapterStrength).put("createdAt", createdAt);
+                    .put("ipAdapterStrength", ipAdapterStrength).put("createdAt", createdAt)
+                    .put("modelArchitecture", modelArchitecture == null ? "" : modelArchitecture);
             o.put("webtoonProjectPath", webtoonProjectPath == null ? "" : webtoonProjectPath);
             o.put("webtoonSceneId", webtoonSceneId == null ? "" : webtoonSceneId);
             o.put("loraPaths", strings(loraPaths));
@@ -226,6 +229,8 @@ public final class GenerationQueue {
             job.sourceControlImageFiles = readFiles(o.optJSONArray("sourceControlImages"), job.sourceControlImageFiles);
             job.webtoonProjectPath = o.optString("webtoonProjectPath", "");
             job.webtoonSceneId = o.optString("webtoonSceneId", "");
+            String architecture = o.optString("modelArchitecture", "");
+            job.modelArchitecture = architecture.isEmpty() ? null : architecture;
             return job;
         }
 
@@ -364,6 +369,13 @@ public final class GenerationQueue {
                 File[] referenceFiles = validReferenceFiles(w.job.ipAdapterImageFiles);
                 File[] controlModels = validReferenceFiles(w.job.controlNetFiles);
                 File[] controlFiles = validReferenceFiles(w.job.controlImageFiles);
+                boolean dglRequested = controlModels.length > 1
+                        || (w.job.ipAdapter != null && w.job.imageEncoder != null
+                        && (ipaBmp != null || referenceFiles.length > 0));
+                if (dglRequested && w.job.modelArchitecture != null
+                        && !DglIpAdapterGraph.supportsSd1Family(w.job.modelArchitecture)) {
+                    throw new IOException("현재 DGL IP-Adapter·다중 ControlNet 경로는 SD 1.x 모델만 지원합니다");
+                }
                 if (controlModels.length > 1) {
                     if (w.job.ipAdapter != null && w.job.imageEncoder != null && referenceFiles.length > 0) {
                         if ((w.job.loraPaths != null && w.job.loraPaths.length > 0)

@@ -2820,6 +2820,7 @@ public final class V14Activity extends Activity {
                         hires, 1.5f, 10, 0.5f, "latent",
                         initFile, maskFile, strength, ctrlFile, ctrlType, ctrlStrength,
                         ipReferenceFile, ipAdapterStrength, System.currentTimeMillis());
+                job.modelArchitecture = model.architecture;
                 job.webtoonProjectPath = targetProjectPath;
                 job.webtoonSceneId = targetSceneId;
                 job.ipAdapterReferenceRoles = finalIpReferenceRoles.clone();

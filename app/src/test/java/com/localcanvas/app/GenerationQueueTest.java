@@ -207,6 +207,17 @@ public class GenerationQueueTest {
         }
     }
 
+    @Test
+    public void persistsModelArchitectureForRestoredDglCompatibilityChecks() throws Exception {
+        File dir = Files.createTempDirectory("lc-architecture").toFile();
+        GenerationQueue.Job job = new GenerationQueue.Job(nonEmptyFile(dir, "base.model"),
+                "prompt", "", 512, 512, 20, 7f, 1L, 1, "euler", "auto");
+        job.modelArchitecture = "SDXL";
+        org.json.JSONObject json = job.toPersistenceJson();
+        GenerationQueue.Job restored = GenerationQueue.Job.fromPersistenceJson(json);
+        assertEquals("SDXL", restored.modelArchitecture);
+    }
+
     private static File nonEmptyFile(File dir, String name) throws Exception {
         File file = new File(dir, name);
         Files.write(file.toPath(), new byte[]{1});
