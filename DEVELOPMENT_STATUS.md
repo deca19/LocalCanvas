@@ -460,4 +460,12 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Local verification passed: 71 JVM tests, 0 failures/errors, Android Lint, ARM64 CMake/native build, and debug APK packaging.
 - APK SHA-256: `6498C52798CEBB9BEFAEF9FE0CFE3234DBDDB129E15636730F2B38F415CE0F5F`.
 
+# Latest CI verification — run 46327975852
+
+- Remote head: `45014a8f0ecba25c52a78058844d8112beb6e430`.
+- GitHub Actions completed successfully, including ARM64 native build, Vulkan linkage checks, tests, Lint, and APK upload.
+- CI APK SHA-256: `C00B4402EEA515896D5F227740127D5ADF4DFD6ABF1243A49117E29C4E2021C8`.
+- Artifact: `localcanvas-v16.1-native-arm64-debug`.
+- Physical-device Vulkan, CPU fallback, thermal, battery, and Adreno runtime tests remain intentionally excluded.
+
 

@@ -213,4 +213,12 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - APK: `app/build/outputs/apk/debug/app-debug.apk`
 - SHA-256: `6498C52798CEBB9BEFAEF9FE0CFE3234DBDDB129E15636730F2B38F415CE0F5F`
 - Not performed: physical-device Vulkan/CPU fallback, thermal, battery, and Adreno runtime validation.
+# 2026-11-30 GitHub Actions verification
+
+- Run: [46327975852](https://github.com/deca19/LocalCanvas/actions/runs/46327975852)
+- Head: `45014a8f0ecba25c52a78058844d8112beb6e430`
+- Result: SUCCESS.
+- Verified: Java/resources, C++/JNI, unit tests, Lint, ARM64 ELF, Vulkan linkage, APK packaging, and artifact upload.
+- Artifact: `localcanvas-v16.1-native-arm64-debug`
+- APK SHA-256: `C00B4402EEA515896D5F227740127D5ADF4DFD6ABF1243A49117E29C4E2021C8`
 

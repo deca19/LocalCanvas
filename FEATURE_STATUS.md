@@ -1,5 +1,12 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 latest CI checkpoint
+
+- 최신 커밋 `45014a8f0ecba25c52a78058844d8112beb6e430`의 GitHub Actions `46327975852`가 성공했다.
+- CI에서 Java/리소스/C++/JNI, 테스트, Lint, ARM64 ELF, Vulkan 링크, APK 업로드 검증이 완료됐다.
+- CI APK SHA-256: `C00B4402EEA515896D5F227740127D5ADF4DFD6ABF1243A49117E29C4E2021C8`.
+- [Actions 실행](https://github.com/deca19/LocalCanvas/actions/runs/46327975852)
+
 ## 2026-11-30 ControlNet type selection checkpoint
 
 - ControlNet 모델 선택기가 요청 유형과 다른 체크포인트를 대체 선택하지 않도록 수정했다. Lineart 요청은 Canny를 자동 대체하지 않으며, 정확한 모델이 없으면 선택 실패로 처리한다.
