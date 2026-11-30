@@ -795,7 +795,7 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
             }
 #undef LC_SET_OPTION
         }
-        sd_set_generation_progress_callback(ctx, nullptr, nullptr);
+        if (ctx) sd_set_generation_progress_callback(ctx, nullptr, nullptr);
     }
 
     if (failure.empty()) {
