@@ -16,7 +16,7 @@ public class ModelDependencyTest {
                 manager.requiredDependencyIds("ip-adapter-sd15"));
         assertEquals(java.util.Collections.singletonList("midas-depth-small"),
                 manager.requiredDependencyIds("controlnet-sd15-depth"));
-        assertEquals(java.util.Collections.singletonList("openpose-body-pth"),
+        assertEquals(java.util.Collections.singletonList("openpose-lite"),
                 manager.requiredDependencyIds("controlnet-sd15-openpose"));
         List<String> unknown = manager.requiredDependencyIds("unknown-model");
         assertTrue(unknown.isEmpty());

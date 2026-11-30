@@ -16,6 +16,15 @@
 - `:app:assembleDebug`: PASS with ARM64 native build and ONNX Runtime libraries.
 - APK contains `lib/arm64-v8a/liblocalcanvas_native.so`, `libonnxruntime.so`, and `libonnxruntime4j_jni.so`.
 - APK SHA-256: `D0FF53FDE62333BF90AB8DB17279CA5ED0C462F1662D42EFB30BCAD9B587AECA`.
+
+## 2026-11-30 OpenPose TFLite preprocessing refresh
+
+- `:app:testDebugUnitTest`: PASS after adding TFLite validation and OpenPose catalog/dependency coverage.
+- `:app:lintDebug`: PASS.
+- `:app:assembleDebug`: PASS with ARM64 CMake/native build.
+- APK contains `lib/arm64-v8a/liblocalcanvas_native.so`, `libonnxruntime.so`, `libonnxruntime4j_jni.so`, and `libtensorflowlite_jni.so`.
+- APK SHA-256: `82D5AA62CD2EC39E6B8A9CFD818ECDC3C8CFC3DAB4943372085E5CD943EBDCCC`.
+- The OpenPose implementation is limited to a single 18-keypoint body skeleton and has not been run on a physical Android device.
 - MiDaS model catalog metadata is verified; Android/Adreno runtime execution remains unverified by request.
 
 ## 2026-11-30 model catalog verification refresh
@@ -264,4 +273,3 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - Verified: Java/resources, C++/JNI, unit tests, Lint, ARM64 ELF, Vulkan linkage, APK packaging, and artifact upload.
 - Artifact: `localcanvas-v16.1-native-arm64-debug`
 - APK SHA-256: `C00B4402EEA515896D5F227740127D5ADF4DFD6ABF1243A49117E29C4E2021C8`
-

@@ -10,6 +10,12 @@
 
 ## 2026-11-30 latest verification
 
+- OpenPose preprocessing now has a TensorFlow Lite CPU path using the verified lightweight 18-keypoint body model. The path is compile/package verified; physical device inference is intentionally not run.
+- Latest local verification after this change: 20 Gradle test-related tasks completed successfully, Lint passed, ARM64 CMake/native build passed, and APK packaging passed.
+- Latest APK SHA-256: `82D5AA62CD2EC39E6B8A9CFD818ECDC3C8CFC3DAB4943372085E5CD943EBDCCC`.
+- APK includes `liblocalcanvas_native.so`, ONNX Runtime, and `libtensorflowlite_jni.so` for ARM64.
+- OpenPose scope is single 18-keypoint body preprocessing only; multi-person, hand/face landmarks, and device runtime remain unverified or unimplemented.
+
 - LoRA dataset picker accepts images plus optional same-basename `.txt` sidecar captions.
 - Added the verified SD1.5 Depth ControlNet checkpoint to the model catalog (HTTP 200, 722,598,642 bytes, SHA-256 `dc7050b6b43d09158d076a3fefd0c8334aa94dabec009260850ad0bda31bdd69`). The Depth preprocessor runtime is still not bundled, so installing this checkpoint alone does not enable Depth generation.
 - Added ONNX Runtime Android and a real MiDaS v2.1 Small ONNX depth-preprocessor path. The catalog now manages the 66,389,153-byte preprocessor model with verified SHA-256 `a97c4f93e8066900cb3874048071c8bc2442ff28c844e4aee2b48bc8ecf2861d`; Depth UI execution requires this model to pass integrity inspection. This is compile/package verified, not physical-device runtime verified.
@@ -499,5 +505,4 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - CI APK artifact: `localcanvas-v16.1-native-arm64-debug` (artifact ID `15347313715`).
 - CI APK SHA-256: `FC8099EDA95B6DB85C2DD5614B9ED4F3DC16E26BCBC467BAEF7F23E22BC4DC6F`.
 - Run: https://github.com/deca19/LocalCanvas/actions/runs/46353386562
-
 

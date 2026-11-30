@@ -62,6 +62,9 @@ public final class DownloadValidator {
             if (file.getName().toLowerCase(java.util.Locale.US).endsWith(".onnx")) {
                 return validOnnx(in, file.length());
             }
+            if (file.getName().toLowerCase(java.util.Locale.US).endsWith(".tflite")) {
+                return validTflite(in, file.length());
+            }
             byte[] magic = new byte[4];
             in.readFully(magic);
             if (new String(magic, StandardCharsets.US_ASCII).equals("GGUF")) {
@@ -71,6 +74,18 @@ public final class DownloadValidator {
         } catch (EOFException e) {
             return false;
         }
+    }
+
+    /** TFLite FlatBuffer identifier check; catalog SHA-256 provides identity. */
+    private static boolean validTflite(RandomAccessFile in, long fileLength) throws IOException {
+        if (fileLength < 1024) return false;
+        int n = (int) Math.min(64 * 1024L, fileLength);
+        byte[] header = new byte[n];
+        in.readFully(header);
+        for (int i = 0; i + 3 < header.length; i++) {
+            if (header[i] == 'T' && header[i + 1] == 'F' && header[i + 2] == 'L' && header[i + 3] == '3') return true;
+        }
+        return false;
     }
 
     /**
@@ -450,4 +465,3 @@ public final class DownloadValidator {
         }
     }
 }
-

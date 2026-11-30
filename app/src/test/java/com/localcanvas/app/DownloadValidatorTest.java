@@ -94,6 +94,25 @@ public class DownloadValidatorTest {
     }
 
     @Test
+    public void acceptsTfliteIdentifier() throws Exception {
+        File f = File.createTempFile("pose", ".tflite");
+        try (FileOutputStream o = new FileOutputStream(f)) {
+            o.write(new byte[]{0, 0, 0, 0, 'T', 'F', 'L', '3'});
+            o.write(new byte[1024]);
+        }
+        assertTrue(DownloadValidator.isSupportedModel(f));
+        assertTrue(f.delete());
+    }
+
+    @Test
+    public void rejectsTfliteWithoutIdentifier() throws Exception {
+        File f = File.createTempFile("not-pose", ".tflite");
+        try (FileOutputStream o = new FileOutputStream(f)) { o.write(new byte[1024]); }
+        assertFalse(DownloadValidator.isSupportedModel(f));
+        assertTrue(f.delete());
+    }
+
+    @Test
     public void rejectsEightByteFakeGguf() throws Exception {
         File f = File.createTempFile("model", ".bin");
         try (FileOutputStream o = new FileOutputStream(f)) {
@@ -208,4 +227,3 @@ public class DownloadValidatorTest {
         for (int i = 0; i < 8; i++) o.write((int) (v >> (8 * i)) & 255);
     }
 }
-

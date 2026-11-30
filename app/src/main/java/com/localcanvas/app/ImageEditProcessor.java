@@ -155,7 +155,10 @@ public final class ImageEditProcessor {
             return DepthPreprocessor.infer(src, preprocessorModel);
         }
         if ("openpose".equals(mode)) {
-            throw new UnsupportedOperationException("OpenPose 전처리 모델이 설치되지 않았습니다");
+            if (preprocessorModel == null || !preprocessorModel.isFile()) {
+                throw new UnsupportedOperationException("OpenPose 전처리 모델이 설치되지 않았습니다");
+            }
+            return PosePreprocessor.infer(src, preprocessorModel);
         }
         throw new IllegalArgumentException("지원하지 않는 ControlNet 전처리: " + type);
     }
@@ -401,4 +404,3 @@ public final class ImageEditProcessor {
         return map;
     }
 }
-

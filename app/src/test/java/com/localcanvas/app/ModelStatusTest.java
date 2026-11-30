@@ -14,6 +14,7 @@ public class ModelStatusTest {
         ModelManager.Model ipa = manager.find("ip-adapter-sd15");
         ModelManager.Model vision = manager.find("clip-vision-h");
         ModelManager.Model depth = manager.find("midas-depth-small");
+        ModelManager.Model pose = manager.find("openpose-lite");
         assertEquals(4265146304L, sd15.expectedBytes);
         assertEquals("6ce0161689b3853acaa03779ec93eafe75a02f4ced659bee03f50797806fa2fa", sd15.sha256);
         assertEquals(44642768L, ipa.expectedBytes);
@@ -23,6 +24,9 @@ public class ModelStatusTest {
         assertEquals(66389153L, depth.expectedBytes);
         assertEquals("a97c4f93e8066900cb3874048071c8bc2442ff28c844e4aee2b48bc8ecf2861d", depth.sha256);
         assertEquals(ModelManager.AssetType.PREPROCESSOR, depth.type);
+        assertEquals(8339040L, pose.expectedBytes);
+        assertEquals("669e786bbc8add5f9153747d0d122a0468d86391b38813401e0bb2203210bb7d", pose.sha256);
+        assertEquals(ModelManager.AssetType.PREPROCESSOR, pose.type);
         root.delete();
     }
 
@@ -66,4 +70,3 @@ public class ModelStatusTest {
         f.delete(); root.delete();
     }
 }
-

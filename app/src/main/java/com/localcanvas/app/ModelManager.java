@@ -128,6 +128,9 @@ public final class ModelManager {
             ,new Spec("midas-depth-small", "MiDaS v2.1 Small Depth Preprocessor", "ONNX · 256px", "MIT", 66389153L,
                     "https://huggingface.co/Heliosoph/midas-small-onnx/resolve/main/midas_v21_small_256.onnx",
                     "a97c4f93e8066900cb3874048071c8bc2442ff28c844e4aee2b48bc8ecf2861d", AssetType.PREPROCESSOR)
+            ,new Spec("openpose-lite", "Lightweight OpenPose Body Preprocessor", "TFLite · 18-keypoint", "Apache-2.0", 8339040L,
+                    "https://huggingface.co/litert-community/lightweight-openpose/resolve/main/pose_256_fp16.tflite",
+                    "669e786bbc8add5f9153747d0d122a0468d86391b38813401e0bb2203210bb7d", AssetType.PREPROCESSOR)
     );
 
     private final Context context;
@@ -230,7 +233,7 @@ public final class ModelManager {
         if (modelId == null) return ids;
         if (modelId.equals("ip-adapter-sd15")) ids.add("clip-vision-h");
         else if (modelId.equals("controlnet-sd15-depth")) ids.add("midas-depth-small");
-        else if (modelId.equals("controlnet-sd15-openpose")) ids.add("openpose-body-pth");
+        else if (modelId.equals("controlnet-sd15-openpose")) ids.add("openpose-lite");
         return ids;
     }
 
@@ -675,4 +678,3 @@ public final class ModelManager {
         return s.toString();
     }
 }
-

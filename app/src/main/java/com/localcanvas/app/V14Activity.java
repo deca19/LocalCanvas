@@ -1204,10 +1204,12 @@ public final class V14Activity extends Activity {
             TaskRuntime.fileExecutor().submit(() -> {
                 try {
                     File depthModel = null;
-                    if ("depth".equalsIgnoreCase(editControlType)) {
-                        ModelManager.Model preprocessor = models.find("midas-depth-small");
+                    if ("depth".equalsIgnoreCase(editControlType) || "openpose".equalsIgnoreCase(editControlType)) {
+                        String preprocessorId = "depth".equalsIgnoreCase(editControlType) ? "midas-depth-small" : "openpose-lite";
+                        ModelManager.Model preprocessor = models.find(preprocessorId);
                         if (preprocessor == null || models.inspect(preprocessor) != ModelManager.ModelStatus.READY) {
-                            throw new UnsupportedOperationException("Depth 전처리 모델을 먼저 설치하고 무결성 검사를 통과시켜야 합니다");
+                            throw new UnsupportedOperationException(("depth".equalsIgnoreCase(editControlType) ? "Depth" : "OpenPose")
+                                    + " 전처리 모델을 먼저 설치하고 무결성 검사를 통과시켜야 합니다");
                         }
                         depthModel = preprocessor.file;
                     }
@@ -3680,4 +3682,3 @@ public final class V14Activity extends Activity {
     }
 
 }
-

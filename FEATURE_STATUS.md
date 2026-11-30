@@ -15,7 +15,13 @@
 - Added `onnxruntime-android:1.20.0` and `DepthPreprocessor`, which performs real MiDaS v2.1 Small ONNX CPU inference with NCHW normalization and returns a resized depth map for ControlNet.
 - Added ONNX ModelProto graph validation and a verified `midas-depth-small` preprocessor catalog entry.
 - Depth status is now `IMPLEMENTED / COMPILE VERIFIED / DEVICE RUNTIME PENDING`; the app blocks the feature when the preprocessor is absent or fails integrity inspection.
-- OpenPose remains separate and unsupported until a compatible Android pose runtime and post-processing path are added.
+- OpenPose now has a compile-verified lightweight TFLite path using the public Apache-2.0 `pose_256_fp16.tflite` model (256px, 18 body keypoints, CPU interpreter). It is limited to a single body skeleton; multi-person, hands, and face landmarks are not implemented. Device runtime remains pending.
+
+## 2026-11-30 OpenPose TFLite checkpoint
+
+- Added the verified `openpose-lite` preprocessor catalog item: 8,339,040 bytes, SHA-256 `669e786bbc8add5f9153747d0d122a0468d86391b38813401e0bb2203210bb7d`.
+- Added TensorFlow Lite Android runtime, bounded `TFL3` file validation, 256px NHWC normalization, heatmap argmax post-processing, and a 18-keypoint skeleton preview path.
+- Status: `IMPLEMENTED / COMPILE VERIFIED / DEVICE RUNTIME PENDING`; this is not a claim of full OpenPose parity or multi-person pose support.
 
 - 최신 커밋 `45014a8f0ecba25c52a78058844d8112beb6e430`의 GitHub Actions `46327975852`가 성공했다.
 - CI에서 Java/리소스/C++/JNI, 테스트, Lint, ARM64 ELF, Vulkan 링크, APK 업로드 검증이 완료됐다.
@@ -187,4 +193,3 @@
 - The pinned stable-diffusion.cpp source exposes DGL `controlnet::apply` and control-image kind syntax, but does not expose an Android C API for Depth/OpenPose preprocessing.
 - No ONNX Runtime, NCNN, or TFLite preprocessing runtime/model is bundled in this project. The app therefore rejects Depth/OpenPose requests without a real compatible preprocessor instead of treating luminance or edge filters as AI depth/pose output.
 - This is an engine/dependency limitation, not a completed Depth/OpenPose implementation.
-
