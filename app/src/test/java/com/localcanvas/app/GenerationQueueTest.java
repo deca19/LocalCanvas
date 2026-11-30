@@ -65,6 +65,7 @@ public class GenerationQueueTest {
         original.sourceControlImageFiles = new File[]{new File("/source/canny.png"), new File("/source/depth.png")};
         original.webtoonProjectPath = "/projects/storyboard";
         original.webtoonSceneId = "scene-stable-id";
+        original.scheduledAt = System.currentTimeMillis() + 120000L;
 
         GenerationQueue.Job restored = GenerationQueue.Job.fromPersistenceJson(
                 new org.json.JSONObject(original.toPersistenceJson().toString()));
@@ -92,6 +93,17 @@ public class GenerationQueueTest {
         assertEquals(original.hiresEnabled, restored.hiresEnabled);
         assertEquals(original.hiresDenoise, restored.hiresDenoise, 0.0001f);
         assertEquals(original.directConv, restored.directConv);
+        assertEquals(original.scheduledAt, restored.scheduledAt);
+    }
+
+    @Test
+    public void submitAtPersistsAndAllowsExplicitScheduleTime() throws Exception {
+        GenerationQueue.Job job = new GenerationQueue.Job(new File("/missing/scheduled.model"), "scheduled", "", 64, 64, 1, 1, 9, 1, "euler", "auto");
+        long at = System.currentTimeMillis() + 60000L;
+        job.scheduledAt = at;
+        GenerationQueue.Job restored = GenerationQueue.Job.fromPersistenceJson(
+                new org.json.JSONObject(job.toPersistenceJson().toString()));
+        assertEquals(at, restored.scheduledAt);
     }
 
     @Test

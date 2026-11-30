@@ -104,7 +104,8 @@ public final class V14Activity extends Activity {
     private TextView genStatusView;
     private ProgressBar genProgressBar;
     private ImageView genPreviewView;
-    private Button generateBtn, cancelBtn;
+    private Button generateBtn, cancelBtn, scheduleBtn;
+    private long nextGenerationAt;
 
     // Edit screen state
     private Bitmap editSourceBitmap;
@@ -816,6 +817,21 @@ public final class V14Activity extends Activity {
         generateBtn = ui.accentButton("실제 이미지 생성 / 대기열 추가");
         generateBtn.setOnClickListener(v -> enqueueCurrentGeneration());
         form.addView(generateBtn, ui.lp(-1, ui.dp(50)));
+        scheduleBtn = ui.button("예약: 즉시 실행");
+        scheduleBtn.setContentDescription("생성 예약 시간 설정");
+        scheduleBtn.setOnClickListener(v -> {
+            EditText minutes = numericInput("지연 시간(분, 0=즉시)", "0");
+            new AlertDialog.Builder(this).setTitle("생성 예약")
+                    .setMessage("예약된 작업은 앱을 닫아도 대기열에 보존됩니다. 실행 시점에는 모델 파일이 설치되어 있어야 합니다.")
+                    .setView(minutes)
+                    .setNegativeButton("취소", null)
+                    .setPositiveButton("적용", (d, w) -> {
+                        int delay = Math.max(0, integer(minutes, 0));
+                        nextGenerationAt = delay == 0 ? 0L : System.currentTimeMillis() + delay * 60000L;
+                        scheduleBtn.setText(delay == 0 ? "예약: 즉시 실행" : "예약: " + delay + "분 후");
+                    }).show();
+        });
+        form.addView(scheduleBtn, ui.lp(-1, ui.dp(44)));
 
         Button compareParamsBtn = ui.button("파라미터 비교 생성 (대기열)");
         compareParamsBtn.setOnClickListener(v -> showParameterComparisonDialog());
@@ -2881,6 +2897,8 @@ public final class V14Activity extends Activity {
                         initFile, maskFile, strength, ctrlFile, ctrlType, ctrlStrength,
                         ipReferenceFile, ipAdapterStrength, System.currentTimeMillis());
                 job.modelArchitecture = model.architecture;
+                job.scheduledAt = nextGenerationAt;
+                nextGenerationAt = 0L;
                 job.loraArchitectures = new String[active.size()];
                 for (int i = 0; i < active.size(); i++) job.loraArchitectures[i] = active.get(i).architecture;
                 job.webtoonProjectPath = targetProjectPath;

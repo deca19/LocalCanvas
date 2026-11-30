@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 생성 예약 대기열 checkpoint
+
+- 생성 화면에 지연 시간(분) 기반 예약 설정을 추가했다.
+- `GenerationQueue.Job.scheduledAt`을 JSON에 저장·복원하고, 예약 시각 전에는 작업을 시작하지 않는다.
+- 예약 작업이 앞에 있어도 실행 가능한 즉시 작업을 막지 않도록 due 작업을 선택한다.
+- `GenerationQueueTest`의 예약 시각 round-trip 검증, Lint, ARM64 native build, APK packaging이 로컬에서 성공했다.
+- 예약은 앱 내부 대기열 기능이며 OS 알람이나 기기 절전 중의 실기기 실행은 검증하지 않았다.
+
 ## 2026-11-30 GIF animation export checkpoint
 
 - Added a dependency-free GIF89a encoder and a gallery action that exports two or more selected images as a normal frame animation.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-30 — 생성 예약 대기열
+
+- 생성 화면에 지연 시간 기반 예약 버튼을 추가했다.
+- 예약 시각을 대기열 상태에 저장하고 복원한다.
+- 예약 작업이 즉시 실행 가능한 작업을 막지 않도록 큐 선택 로직을 개선했다.
+- 예약은 OS 알람이 아닌 앱 내부 생성 대기열 기능으로 명시했다.
+
 ## 2026-11-30 — GIF animation export
 
 - Added standard GIF89a export from two or more selected gallery images.

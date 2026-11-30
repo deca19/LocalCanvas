@@ -1,5 +1,11 @@
 # LocalCanvas V16.1 Test Report
 
+# 2026-11-30 생성 예약 대기열
+
+- `GenerationQueueTest`에서 예약 시각 JSON round-trip을 통과했다.
+- `:app:testDebugUnitTest --tests com.localcanvas.app.GenerationQueueTest :app:lintDebug :app:assembleDebug` — PASS.
+- 예약 기능은 앱 내부 대기열에서만 검증했으며 OS 절전·실기기 백그라운드 실행은 검증하지 않았다.
+
 # 2026-11-30 GIF animation export
 
 - `AnimatedGifEncoderTest` passed for GIF89a output, multi-frame block structure, 3-3-2 palette mapping, and trailer.

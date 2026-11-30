@@ -81,6 +81,8 @@ public final class GenerationQueue {
         public final float strength, controlStrength, ipAdapterStrength;
         public final String controlType;
         public final long createdAt;
+        /** Epoch milliseconds at which the job may start; zero means immediately. */
+        public long scheduledAt;
         /** Optional durable webtoon destination. A scene ID is used instead of a mutable index. */
         public String webtoonProjectPath;
         public String webtoonSceneId;
@@ -149,6 +151,7 @@ public final class GenerationQueue {
             this.controlStrengths = controlNet == null ? new float[0] : new float[]{controlStrength};
             this.ipAdapterStrength = ipAdapterStrength;
             this.createdAt = createdAt;
+            this.scheduledAt = 0L;
         }
 
         /** Serializes the complete restart-safe job configuration. Temporary image files are
@@ -172,6 +175,7 @@ public final class GenerationQueue {
                     .put("controlType", controlType).put("controlStrength", controlStrength)
                     .put("ipAdapterImage", path(ipAdapterImageFile))
                     .put("ipAdapterStrength", ipAdapterStrength).put("createdAt", createdAt)
+                    .put("scheduledAt", scheduledAt)
                     .put("modelArchitecture", modelArchitecture == null ? "" : modelArchitecture);
             o.put("webtoonProjectPath", webtoonProjectPath == null ? "" : webtoonProjectPath);
             o.put("webtoonSceneId", webtoonSceneId == null ? "" : webtoonSceneId);
@@ -238,6 +242,7 @@ public final class GenerationQueue {
             job.webtoonSceneId = o.optString("webtoonSceneId", "");
             String architecture = o.optString("modelArchitecture", "");
             job.modelArchitecture = architecture.isEmpty() ? null : architecture;
+            job.scheduledAt = Math.max(0L, o.optLong("scheduledAt", 0L));
             return job;
         }
 
@@ -325,19 +330,40 @@ public final class GenerationQueue {
         notifyQueueChanged();
     }
 
+    /** Adds a job that remains persisted in the queue until the requested time. */
+    public void submitAt(Job job, Listener listener, long epochMillis) {
+        if (job == null) throw new IllegalArgumentException("작업이 필요합니다");
+        job.scheduledAt = Math.max(0L, epochMillis);
+        submit(job, listener);
+    }
+
     private void consume() {
         while (!stopped.get()) {
             Work w;
             int total;
             synchronized (queueLock) {
-                while (!stopped.get() && (paused.get() || pending.isEmpty())) {
-                    try { queueLock.wait(500); } catch (InterruptedException e) {
+                int selectedIndex = -1;
+                while (!stopped.get() && selectedIndex < 0) {
+                    try {
+                        if (paused.get() || pending.isEmpty()) {
+                            queueLock.wait(500L);
+                            continue;
+                        }
+                        long now = System.currentTimeMillis();
+                        long nextAt = Long.MAX_VALUE;
+                        for (int i = 0; i < pending.size(); i++) {
+                            long scheduledAt = pending.get(i).job.scheduledAt;
+                            if (scheduledAt <= now) { selectedIndex = i; break; }
+                            nextAt = Math.min(nextAt, scheduledAt);
+                        }
+                        if (selectedIndex < 0) queueLock.wait(Math.min(500L, Math.max(1L, nextAt - now)));
+                    } catch (InterruptedException e) {
                         if (stopped.get()) return;
                         Thread.currentThread().interrupt();
                     }
                 }
                 if (stopped.get()) return;
-                w = pending.remove(0);
+                w = pending.remove(selectedIndex);
                 total = pending.size() + 1;
                 currentWork = w;
                 persistLocked();
