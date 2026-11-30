@@ -4,6 +4,14 @@ import java.io.File;
 
 /** Builds the fixed SD1.5 IP-Adapter graph; user text is escaped as DGL string data. */
 final class DglIpAdapterGraph {
+    /**
+     * The Android build supports Vulkan and CPU, not CUDA.  DGL's RNG is an
+     * independent algorithm selector, so keeping the seeded stream on CPU
+     * avoids accidentally requiring a CUDA backend while tensors execute on
+     * the selected diffusion backend.
+     */
+    private static final String RNG_ALGORITHM = "cpu";
+
     private DglIpAdapterGraph() {}
 
     static String build(File model, File encoder, File adapter, String prompt, String negative,
@@ -82,7 +90,7 @@ final class DglIpAdapterGraph {
                 .append(" base = tensor::zeros(latent_shape(vae, width = width, height = height))\n")
                 .append(" guided = cfg(pos, neg, scale = cfg_scale)\n")
                 .append(" sigmas = make_sigmas(guided, latent = base, scheduler = \"").append(q(scheduler)).append("\", steps = steps)\n")
-                .append(" rng = make_rng(\"cuda\", seed = seed)\n")
+                .append(" rng = make_rng(\"").append(RNG_ALGORITHM).append("\", seed = seed)\n")
                 .append(" start = add_noise(guided, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])\n")
                 .append(" latent = sample(start, sigmas, predict = guided, method = \"").append(q(method)).append("\", rng = rng)\n")
                 .append(" image = vae_decode(vae, unet_to_vae_latents(vae, latent))\n return { image = image }\n}\n");
@@ -142,7 +150,7 @@ final class DglIpAdapterGraph {
                 .append(" base = tensor::zeros(latent_shape(vae, width = width, height = height))\n")
                 .append(" guided = cfg(pos, neg, scale = cfg_scale)\n")
                 .append(" sigmas = make_sigmas(guided, latent = base, scheduler = \"").append(q(scheduler)).append("\", steps = steps)\n")
-                .append(" rng = make_rng(\"cuda\", seed = seed)\n start = add_noise(guided, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])\n")
+                .append(" rng = make_rng(\"").append(RNG_ALGORITHM).append("\", seed = seed)\n start = add_noise(guided, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])\n")
                 .append(" latent = sample(start, sigmas, predict = guided, method = \"").append(q(method)).append("\", rng = rng)\n")
                 .append(" image = vae_decode(vae, unet_to_vae_latents(vae, latent))\n return { image = image }\n}\n");
         return b.toString();
@@ -236,7 +244,7 @@ final class DglIpAdapterGraph {
                 .append(" guided = cfg(pos, neg, scale = cfg_scale)\n")
                 .append(" sigmas = make_sigmas(guided, latent = base, scheduler = \"")
                 .append(q(scheduler)).append("\", steps = steps)\n")
-                .append(" rng = make_rng(\"cuda\", seed = seed)\n")
+                .append(" rng = make_rng(\"").append(RNG_ALGORITHM).append("\", seed = seed)\n")
                 .append(" start = add_noise(guided, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])\n")
                 .append(" latent = sample(start, sigmas, predict = guided, method = \"")
                 .append(q(method)).append("\", rng = rng)\n")
@@ -282,7 +290,7 @@ final class DglIpAdapterGraph {
                 " base = tensor::zeros(latent_shape(vae, width = width, height = height))\n" +
                 " guided = cfg(pos, neg, scale = cfg_scale)\n" +
                 " sigmas = make_sigmas(guided, latent = base, scheduler = \"" + q(scheduler) + "\", steps = steps)\n" +
-                " rng = make_rng(\"cuda\", seed = seed)\n" +
+                " rng = make_rng(\"cpu\", seed = seed)\n" +
                 " start = add_noise(guided, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])\n" +
                 " latent = sample(start, sigmas, predict = guided, method = \"" + q(method) + "\", rng = rng)\n" +
                 " image = vae_decode(vae, unet_to_vae_latents(vae, latent))\n" +
@@ -346,7 +354,7 @@ final class DglIpAdapterGraph {
                 " base = tensor::zeros(latent_shape(vae, width = width, height = height))\n" +
                 " guided = cfg(pos, neg, scale = cfg_scale)\n" +
                 " sigmas = make_sigmas(guided, latent = base, scheduler = scheduler, steps = steps)\n" +
-                " rng = make_rng(\"cuda\", seed = seed)\n" +
+                " rng = make_rng(\"cpu\", seed = seed)\n" +
                 " start = add_noise(guided, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])\n" +
                 " latent = sample(start, sigmas, predict = guided, method = method, rng = rng)\n" +
                 " image = vae_decode(vae, unet_to_vae_latents(vae, latent))\n" +

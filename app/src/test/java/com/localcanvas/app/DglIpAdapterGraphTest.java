@@ -16,6 +16,8 @@ public class DglIpAdapterGraphTest {
         assertTrue(graph.contains("fn main(image)"));
         assertTrue(graph.contains("encode_vision(vision, image"));
         assertTrue(graph.contains("a\\\\b\\\"c\\nnext"));
+        assertTrue(graph.contains("make_rng(\"cpu\", seed = seed)"));
+        assertTrue(!graph.contains("make_rng(\"cuda\", seed = seed)"));
         String custom = DglIpAdapterGraph.build(model, encoder, adapter, "p", "n", 512, 512, 20, 7, 42, .8f, "euler", "discrete");
         assertTrue(custom.contains("method = \"euler\""));
         assertTrue(custom.contains("scheduler = \"discrete\""));
@@ -52,6 +54,7 @@ public class DglIpAdapterGraphTest {
         assertTrue(weighted.contains("strength = 0.2"));
         assertTrue(weighted.contains("strength = 0.8"));
         assertTrue(weighted.contains("strength = 1.4"));
+        assertTrue(weighted.contains("make_rng(\"cpu\", seed = seed)"));
         try {
             DglIpAdapterGraph.buildWithReferences(model, encoder, adapter, 3,
                     "scene", "bad", 512, 512, 20, 7, 42, new float[]{.2f},
@@ -79,6 +82,7 @@ public class DglIpAdapterGraphTest {
         assertTrue(graph.contains("control_image1"));
         assertTrue(graph.contains("type = \"canny\""));
         assertTrue(graph.contains("type = \"depth\""));
+        assertTrue(graph.contains("make_rng(\"cpu\", seed = seed)"));
         model.delete(); c0.delete(); c1.delete(); root.delete();
     }
 
