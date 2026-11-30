@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 LoRA restored-queue compatibility checkpoint
+
+- Source: `9c094d3cd49c8fdc99dd43e186e07f16d9515b58`.
+- Queued jobs now persist LoRA architecture metadata. Restored jobs reject a known incompatible LoRA before native submission, while legacy jobs without metadata remain readable.
+- GitHub Actions [46385676435](https://github.com/deca19/LocalCanvas/actions/runs/46385676435) passed Java/resources/C++/JNI compilation, unit tests, Lint, ARM64/Vulkan checks, and APK packaging.
+- APK SHA-256: `B3A3CC43DA23C40CAEA3D1EE4625624531C15D2FC453C20D75C940F78CCE7CBB`.
+- APK contains `liblocalcanvas_native.so`, `libonnxruntime.so`, and `libtensorflowlite_jni.so` for ARM64. This verifies persistence, compatibility guards, and packaging; real LoRA inference remains unverified.
+
 ## 2026-11-30 LoRA pre-JNI structure validation checkpoint
 
 - Source: `0d419ab47dd2630e8ff57adb95ae9d4dc0904041`.

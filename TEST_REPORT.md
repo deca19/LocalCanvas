@@ -1,5 +1,14 @@
 # LocalCanvas V16.1 Test Report
 
+# 2026-11-30 restored LoRA compatibility APK
+
+- LoRA architecture metadata persists with queued jobs and is checked after restore before the native boundary.
+- Local `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug` passed.
+- GitHub Actions `46385676435` passed Java/resources/C++/JNI compilation, Lint, ARM64/Vulkan checks, and APK packaging.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug`.
+- APK SHA-256: `B3A3CC43DA23C40CAEA3D1EE4625624531C15D2FC453C20D75C940F78CCE7CBB`.
+- This verifies queue persistence and compatibility rejection; real LoRA model inference is not claimed.
+
 # 2026-11-30 LoRA pre-JNI structure validation APK
 
 - Active LoRA files are structurally validated off the UI thread immediately before queue submission.

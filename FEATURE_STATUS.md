@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 LoRA 복원 큐 호환성 체크포인트
+
+- 소스 `9c094d3cd49c8fdc99dd43e186e07f16d9515b58`에서 큐 작업에 LoRA 아키텍처를 저장하고 복원 후 호환성을 검사한다.
+- Actions `46385676435` 성공, APK SHA-256: `B3A3CC43DA23C40CAEA3D1EE4625624531C15D2FC453C20D75C940F78CCE7CBB`.
+- 상태: `PARTIAL / BUILD VERIFIED`. 실제 LoRA 모델 로딩·이미지 추론과 LoRA 학습은 아직 검증 또는 구현되지 않았다.
+
 ## 2026-11-30 LoRA pre-JNI structure validation checkpoint
 
 - Active LoRA files now pass `DownloadValidator.isSupportedModel()` immediately before queue submission, off the UI thread.
