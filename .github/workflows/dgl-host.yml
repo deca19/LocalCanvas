@@ -10,6 +10,7 @@ on:
 
 jobs:
   dgl-host:
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +23,7 @@ jobs:
           timeout 12m git -C native/stable-diffusion.cpp submodule update --init --recursive --depth=1
       - name: Configure and build CPU DGL smoke test
         run: |
-          cmake -S tools -B build-dgl-host -G Ninja -DSD_SOURCE_DIR="$GITHUB_WORKSPACE/native/stable-diffusion.cpp"
-          cmake --build build-dgl-host --target dgl-host-smoke --parallel 2
+          timeout 15m cmake -S tools -B build-dgl-host -G Ninja -DSD_SOURCE_DIR="$GITHUB_WORKSPACE/native/stable-diffusion.cpp"
+          timeout 30m cmake --build build-dgl-host --target dgl-host-smoke --parallel 2
       - name: Run sd_dgl_check and sd_dgl_run tensor verification
-        run: build-dgl-host/dgl-host-smoke
+        run: timeout 5m build-dgl-host/dgl-host-smoke
