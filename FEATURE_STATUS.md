@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 IP-Adapter ControlNet sampler fix checkpoint
+
+- Corrected the single IP-Adapter + ControlNet DGL graph's sampler/scheduler literals.
+- Actions `46371744376` succeeded; APK SHA-256: `B25CE9B1DB7328D10812805B3DC5302901FF5F7902F5CD5E564E59E49B5BB66B`.
+- This removes a graph validation failure risk but does not claim real-model inference.
+
 ## 2026-11-30 DGL CPU RNG execution checkpoint
 
 - Host workflow `46370246110` passed the CPU RNG and `tensor::randn_like` execution check.

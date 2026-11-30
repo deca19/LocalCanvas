@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 IP-Adapter ControlNet sampler fix checkpoint
+
+- Source: `aa2d9a100fc1aa7b006d653e94c63a29a0a55fd8`.
+- Fixed the single IP-Adapter + ControlNet DGL graph so sampler and scheduler are emitted as validated string literals instead of undefined DGL variables.
+- Actions [46371744376](https://github.com/deca19/LocalCanvas/actions/runs/46371744376) passed compilation, unit tests, Lint, ARM64 native build, JNI/Vulkan checks, and APK packaging.
+- APK SHA-256: `B25CE9B1DB7328D10812805B3DC5302901FF5F7902F5CD5E564E59E49B5BB66B`.
+- Real model execution remains unverified; the fix is source/graph-contract verified.
+
 ## 2026-11-30 DGL CPU RNG execution checkpoint
 
 - Actions [46370246110](https://github.com/deca19/LocalCanvas/actions/runs/46370246110) passed on Ubuntu.

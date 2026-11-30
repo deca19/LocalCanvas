@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-11-30 IP-Adapter ControlNet sampler fix verification
+
+- Actions [46371744376](https://github.com/deca19/LocalCanvas/actions/runs/46371744376): PASS.
+- Source head: `aa2d9a100fc1aa7b006d653e94c63a29a0a55fd8`.
+- APK SHA-256: `B25CE9B1DB7328D10812805B3DC5302901FF5F7902F5CD5E564E59E49B5BB66B`.
+- ARM64 APK contains the native engine, ONNX Runtime, and TensorFlow Lite libraries.
+
 ## 2026-11-30 DGL CPU RNG execution verification
 
 - Actions [46370246110](https://github.com/deca19/LocalCanvas/actions/runs/46370246110): PASS.
