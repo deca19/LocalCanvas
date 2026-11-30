@@ -2811,6 +2811,11 @@ public final class V14Activity extends Activity {
                     failGenerationPreparation(integrityError);
                     return;
                 }
+                String loraError = inspectLoraAssets(loraPaths);
+                if (loraError != null) {
+                    failGenerationPreparation(loraError);
+                    return;
+                }
                 File initFile = saveTempBitmap(initBmp, "tmp_init_" + jobUid + ".png");
                 File maskFile = saveTempBitmap(maskBmp, "tmp_mask_" + jobUid + ".png");
                 File ctrlFile = saveTempBitmap(ctrlBmp, "tmp_ctrl_" + jobUid + ".png");
@@ -2906,6 +2911,22 @@ public final class V14Activity extends Activity {
         ModelManager.ModelStatus status = models.inspect(asset);
         if (status != ModelManager.ModelStatus.READY) {
             return label + " 검증 실패: " + ModelManager.statusLabel(status);
+        }
+        return null;
+    }
+
+    /** Performs structural validation off the UI thread immediately before JNI submission. */
+    private String inspectLoraAssets(String[] paths) {
+        if (paths == null) return null;
+        for (int i = 0; i < paths.length; i++) {
+            if (paths[i] == null || paths[i].trim().isEmpty()) return "LoRA 경로가 비어 있습니다: " + i;
+            try {
+                if (!DownloadValidator.isSupportedModel(new File(paths[i]))) {
+                    return "LoRA " + i + " 구조 검증 실패: 파일을 다시 가져오세요";
+                }
+            } catch (IOException e) {
+                return "LoRA " + i + " 검증 실패: " + e.getMessage();
+            }
         }
         return null;
     }
