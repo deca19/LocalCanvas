@@ -203,5 +203,5 @@
 ## Engine audit — Depth/OpenPose preprocessing
 
 - The pinned stable-diffusion.cpp source exposes DGL `controlnet::apply` and control-image kind syntax, but does not expose an Android C API for Depth/OpenPose preprocessing.
-- No ONNX Runtime, NCNN, or TFLite preprocessing runtime/model is bundled in this project. The app therefore rejects Depth/OpenPose requests without a real compatible preprocessor instead of treating luminance or edge filters as AI depth/pose output.
-- This is an engine/dependency limitation, not a completed Depth/OpenPose implementation.
+- The app now bundles ONNX Runtime Android and TensorFlow Lite Android, with catalog-managed MiDaS ONNX and lightweight OpenPose TFLite preprocessors. Missing or invalid preprocessor files still cause an explicit failure; luminance and edge filters are not presented as AI depth/pose output.
+- Depth is limited to MiDaS v2.1 Small CPU inference, and OpenPose is limited to a single 18-keypoint body model. Android device runtime and broader pose coverage remain unverified or incomplete.

@@ -12,8 +12,8 @@
 ## Current baseline
 
 - Branch: `fix/v16.1-core`
-- Latest local source commit: `a1eba4e` (`docs: record openpose verification count`)
-- Latest remote source commit: `526a1d1c808c7a78cae38616994dd1beb5b822a5`
+- Latest local source commit: `eba1a1a` (`docs: record preprocessor format fix`)
+- Latest remote source commit: `09e184f0fc547046a2213ca18e50e9afb06af80d`
 - Engine baseline: stable-diffusion.cpp `dee497f4df67786a24a30b46176ebc188f247192`
 - Working environment: project-local Android SDK, NDK `27.2.12479018`, CMake `3.22.1`, Gradle `8.9`
 
@@ -24,6 +24,7 @@
 - Latest APK SHA-256: `82D5AA62CD2EC39E6B8A9CFD818ECDC3C8CFC3DAB4943372085E5CD943EBDCCC`.
 - APK includes `liblocalcanvas_native.so`, ONNX Runtime, and `libtensorflowlite_jni.so` for ARM64.
 - OpenPose scope is single 18-keypoint body preprocessing only; multi-person, hand/face landmarks, and device runtime remain unverified or unimplemented.
+- The current catalog stores MiDaS as `midas-depth-small.onnx` and Lightweight OpenPose as `openpose-lite.tflite`; the mixed-format installation path is covered by `ModelStatusTest`.
 
 - LoRA dataset picker accepts images plus optional same-basename `.txt` sidecar captions.
 - Added the verified SD1.5 Depth ControlNet checkpoint to the model catalog (HTTP 200, 722,598,642 bytes, SHA-256 `dc7050b6b43d09158d076a3fefd0c8334aa94dabec009260850ad0bda31bdd69`). The Depth preprocessor runtime is still not bundled, so installing this checkpoint alone does not enable Depth generation.
