@@ -1,5 +1,14 @@
 # LocalCanvas V16.1 Test Report
 
+# 2026-11-30 generation-queue numeric validation APK
+
+- `GenerationQueue.validateInputFiles` now rejects invalid dimensions/Steps/CFG, denoise strength, ControlNet/IP-Adapter strengths, LoRA weights, and mismatched LoRA arrays before JNI.
+- Added regression coverage for a non-finite restored IP-Adapter strength.
+- Full `:app:testDebugUnitTest` passed: 80 tests, 0 failures, 0 errors.
+- GitHub Actions `46375175765` passed Java/resources/C++/JNI compilation, Lint, ARM64/Vulkan checks, and APK packaging.
+- APK: `.ci-artifacts-46375175765-apk/app-debug.apk`
+- APK SHA-256: `060DB48EFFFB022D8642F8F2BA678C3DD0F9EFE6B1CF1932BD13EDBB454FBFA5`.
+
 # 2026-11-30 IP-Adapter non-finite strength guard
 
 - `DglIpAdapterGraph.build(...)` now rejects `NaN` and infinite single-reference strengths before a DGL request is emitted.

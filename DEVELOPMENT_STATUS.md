@@ -401,6 +401,13 @@
 - Local verification: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1` — PASS; ARM64 CMake/native build included.
 - Latest local APK SHA-256: `FA52E9405A91E409C1E866C59472EFCB5865D361327EFD4D29670AB062C0AD44`.
 
+# 2026-11-30 generation-queue numeric validation
+
+- Restored or newly queued jobs now validate numeric generation settings before any native call, including model dimensions, Steps, CFG, denoise strength, LoRA weights, ControlNet strengths, and IP-Adapter strengths.
+- Full JVM suite passed with 80 tests and 0 failures/errors.
+- Actions `46375175765` produced an ARM64 APK with SHA-256 `060DB48EFFFB022D8642F8F2BA678C3DD0F9EFE6B1CF1932BD13EDBB454FBFA5`.
+- This improves input safety only; it does not claim physical-device or real-model inference.
+
 # 2026-11-30 IP-Adapter input-boundary fix
 
 - Single-reference IP-Adapter DGL graph generation now rejects non-finite (`NaN`/infinite) strength values before graph creation.
