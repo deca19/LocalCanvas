@@ -735,3 +735,11 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - Targeted verification: `PosePreprocessorLayoutTest` and `DownloadValidatorTest` passed (20 tests, 0 failures).
 - This verifies tensor decoding and error handling only; actual downloaded-model and Android-device inference remain unverified.
 
+## Latest CI verification — OpenPose compatibility APK
+
+- Remote commit: `a82ca9042c43f2fd7d2648b747faee248f231651`.
+- Actions `46417539696` passed: 194 tests, 0 failures, 0 errors, 0 skipped; Lint, ARM64 ELF, JNI symbols, Vulkan linkage, and APK ZIP integrity all passed.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug` (artifact ID `15377712648`).
+- APK SHA-256: `e31afa98af20e18d945c95c6570248ce9676b0d2267d3d672cd3b42822949094`.
+- Real downloaded-model inference and physical-device Vulkan/CPU fallback remain unverified by design.
+

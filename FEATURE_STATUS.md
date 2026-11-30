@@ -339,3 +339,9 @@
 - Added `PosePreprocessorLayoutTest` coverage for both layouts and invalid keypoint channels.
 - 상태: `IMPLEMENTED / TARGETED TEST VERIFIED`; 실제 TFLite 모델 다운로드·Android 런타임 추론은 별도 미검증이다.
 
+## 2026-11-30 OpenPose compatibility CI checkpoint
+
+- Actions `46417539696` verified the OpenPose tensor-layout change in the ARM64 APK build.
+- 194 tests passed; Lint, JNI symbols, Vulkan linkage, ELF architecture, and APK integrity passed.
+- APK SHA-256: `e31afa98af20e18d945c95c6570248ce9676b0d2267d3d672cd3b42822949094`.
+
