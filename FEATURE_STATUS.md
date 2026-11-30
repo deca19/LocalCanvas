@@ -1,5 +1,10 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 LoRA architecture selection
+
+- LoRA Studio now persists the selected base architecture (for example SD 1.5 or SDXL) into the training project and external trainer configuration.
+- 상태: `PARTIAL / BUILD VERIFIED` 예정. 실제 외부 트레이너 실행과 네이티브 LoRA 학습은 미구현이다.
+
 ## 2026-11-30 Actions 46409972995 checkpoint
 
 - LoRA 외부 학습 설정, ZIP·standalone 매니페스트 이미지 SHA-256 기록 및 관련 테스트가 원격 빌드에서 검증됐다.

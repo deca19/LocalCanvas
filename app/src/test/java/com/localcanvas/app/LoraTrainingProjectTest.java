@@ -98,6 +98,7 @@ public class LoraTrainingProjectTest {
     public void exportsTrainerConfigOnlyAfterValidation() throws Exception {
         File root = Files.createTempDirectory("lc-lora-config").toFile();
         LoraTrainingProject p = new LoraTrainingProject("config", "config");
+        p.architecture = "SDXL";
         p.triggerWords = "hero";
         for (int i = 0; i < 3; i++) {
             File image = new File(root, "hero" + i + ".png");
@@ -107,6 +108,7 @@ public class LoraTrainingProjectTest {
         File config = p.exportTrainerConfig(new File(root, "export"));
         String text = new String(Files.readAllBytes(config.toPath()), java.nio.charset.StandardCharsets.UTF_8);
         assertTrue(text.contains("localcanvas-external-lora-preflight"));
+        assertTrue(text.contains("\"baseArchitecture\": \"SDXL\""));
         assertTrue(text.contains("\"rank\": 16"));
         assertTrue(text.contains("\"steps\": 1200"));
         assertTrue(text.contains("\"requiresExternalTrainer\": true"));

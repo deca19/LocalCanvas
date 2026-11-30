@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 — LoRA architecture selection
+
+- LoRA 제작 프로젝트 화면 now stores the user-selected base architecture instead of silently retaining the SD 1.5 default.
+- The architecture is carried into project JSON, external trainer config, and ZIP package metadata.
+- This remains dataset/configuration preparation; Android-side LoRA training is not claimed.
+
 ## 2026-11-30 — Actions 46409972995 LoRA integrity APK
 
 - GitHub Actions `46409972995` passed Java/resources/C++/JNI, unit tests, Lint, ARM64 ELF, JNI symbol, Vulkan linkage, APK integrity, and artifact upload checks.

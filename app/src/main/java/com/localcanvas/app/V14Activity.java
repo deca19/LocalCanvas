@@ -1789,17 +1789,19 @@ public final class V14Activity extends Activity {
         LinearLayout box = ui.col();
         EditText idIn = ui.input("프로젝트 ID (영문/숫자)", "lora_" + System.currentTimeMillis());
         EditText nameIn = ui.input("LoRA 이름", "새 캐릭터 LoRA");
+        EditText architectureIn = ui.input("기본 모델 아키텍처 (예: SD 1.5, SDXL)", "SD 1.5");
         EditText triggerIn = ui.input("트리거 단어", "my_character");
         EditText rankIn = numericInput("Rank", "16");
         EditText stepsIn = numericInput("학습 Steps", "1200");
         EditText rateIn = numericInput("Learning rate", "0.0001");
-        box.addView(idIn); box.addView(nameIn); box.addView(triggerIn);
+        box.addView(idIn); box.addView(nameIn); box.addView(architectureIn); box.addView(triggerIn);
         box.addView(rankIn); box.addView(stepsIn); box.addView(rateIn);
         new AlertDialog.Builder(this).setTitle("LoRA 제작 프로젝트").setView(box)
                 .setMessage("이미지와 캡션을 준비한 뒤 학습을 실행합니다. 현재는 프로젝트 준비 단계이며 네이티브 학습 엔진은 별도 연결이 필요합니다.")
                 .setPositiveButton("프로젝트 생성", (d, w) -> {
                     try {
                         LoraTrainingProject project = loras.createTrainingProject(idIn.getText().toString().trim(), nameIn.getText().toString().trim());
+                        project.architecture = architectureIn.getText().toString().trim();
                         project.triggerWords = triggerIn.getText().toString().trim();
                         project.rank = integer(rankIn, 16);
                         project.steps = integer(stepsIn, 1200);
