@@ -2,6 +2,10 @@
 
 ## 2026-11-30 latest CI checkpoint
 
+- Remote branch head: `526a1d1c808c7a78cae38616994dd1beb5b822a5`.
+- Latest APK workflow is running at [Actions 46359396568](https://github.com/deca19/LocalCanvas/actions/runs/46359396568); no remote success is claimed until its terminal result and artifact are inspected.
+- DGL host smoke workflow is running at [Actions 46359253341](https://github.com/deca19/LocalCanvas/actions/runs/46359253341); no `sd_dgl_run` success is claimed until its log completes.
+
 ## 2026-11-30 Depth ControlNet catalog checkpoint
 
 - Added the verified SD1.5 Depth ControlNet checkpoint to the one-touch model catalog.

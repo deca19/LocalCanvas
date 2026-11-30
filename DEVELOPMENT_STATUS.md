@@ -3,8 +3,8 @@
 ## Current baseline
 
 - Branch: `fix/v16.1-core`
-- Latest local source commit: `c7e0f118f1954d30e3e253cb160350121432ee57`
-- Latest remote source commit: `ccb7ae56c9b15d1309a9323e02ac05fe615a8437`
+- Latest local source commit: `a1eba4e` (`docs: record openpose verification count`)
+- Latest remote source commit: `526a1d1c808c7a78cae38616994dd1beb5b822a5`
 - Engine baseline: stable-diffusion.cpp `dee497f4df67786a24a30b46176ebc188f247192`
 - Working environment: project-local Android SDK, NDK `27.2.12479018`, CMake `3.22.1`, Gradle `8.9`
 
