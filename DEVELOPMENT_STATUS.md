@@ -11,7 +11,7 @@
 ## 2026-11-30 latest verification
 
 - OpenPose preprocessing now has a TensorFlow Lite CPU path using the verified lightweight 18-keypoint body model. The path is compile/package verified; physical device inference is intentionally not run.
-- Latest local verification after this change: 20 Gradle test-related tasks completed successfully, Lint passed, ARM64 CMake/native build passed, and APK packaging passed.
+- Latest local verification after this change: 77 unit tests passed with 0 failures, Lint passed, ARM64 CMake/native build passed, and APK packaging passed.
 - Latest APK SHA-256: `82D5AA62CD2EC39E6B8A9CFD818ECDC3C8CFC3DAB4943372085E5CD943EBDCCC`.
 - APK includes `liblocalcanvas_native.so`, ONNX Runtime, and `libtensorflowlite_jni.so` for ARM64.
 - OpenPose scope is single 18-keypoint body preprocessing only; multi-person, hand/face landmarks, and device runtime remain unverified or unimplemented.

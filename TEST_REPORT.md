@@ -19,7 +19,7 @@
 
 ## 2026-11-30 OpenPose TFLite preprocessing refresh
 
-- `:app:testDebugUnitTest`: PASS after adding TFLite validation and OpenPose catalog/dependency coverage.
+- `:app:testDebugUnitTest`: PASS, 77 tests, 0 failures, 0 errors, after adding TFLite validation and OpenPose catalog/dependency coverage.
 - `:app:lintDebug`: PASS.
 - `:app:assembleDebug`: PASS with ARM64 CMake/native build.
 - APK contains `lib/arm64-v8a/liblocalcanvas_native.so`, `libonnxruntime.so`, `libonnxruntime4j_jni.so`, and `libtensorflowlite_jni.so`.
