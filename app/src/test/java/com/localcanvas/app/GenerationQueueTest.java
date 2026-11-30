@@ -57,6 +57,8 @@ public class GenerationQueueTest {
         original.controlImageFiles = new File[]{new File("/tmp/canny.png"), new File("/tmp/depth.png")};
         original.controlTypes = new String[]{"canny", "depth"};
         original.controlStrengths = new float[]{0.7f, 0.4f};
+        original.modelArchitecture = "SDXL";
+        original.loraArchitectures = new String[]{"SDXL"};
         original.ipAdapterImageFiles = new File[]{new File("/tmp/ref-a.png"), new File("/tmp/ref-b.png")};
         original.ipAdapterReferenceRoles = new String[]{"CHARACTER", "STYLE"};
         original.sourceIpAdapterImageFiles = new File[]{new File("/source/ref-a.png"), new File("/source/ref-b.png")};
@@ -75,6 +77,8 @@ public class GenerationQueueTest {
         assertEquals(original.sampler, restored.sampler);
         assertEquals(original.scheduler, restored.scheduler);
         assertArrayEquals(original.loraPaths, restored.loraPaths);
+        assertEquals(original.modelArchitecture, restored.modelArchitecture);
+        assertArrayEquals(original.loraArchitectures, restored.loraArchitectures);
         assertArrayEquals(original.controlTypes, restored.controlTypes);
         assertEquals(2, restored.controlNetFiles.length);
         assertEquals(2, restored.ipAdapterImageFiles.length);
