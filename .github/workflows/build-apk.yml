@@ -94,10 +94,13 @@ jobs:
           # Avoid transferring the entire engine history on every run. The
           # pinned commit and its submodules are all that the Android build
           # needs; blob filtering keeps the runner's checkout bounded.
-          if [ -d native/stable-diffusion.cpp/.git ]; then
-            echo "Using restored stable-diffusion.cpp cache"
-            test "$(git -C native/stable-diffusion.cpp rev-parse HEAD)" = "$ENGINE_COMMIT"
+          if [ -d native/stable-diffusion.cpp/.git ] && [ "$(git -C native/stable-diffusion.cpp rev-parse HEAD 2>/dev/null || true)" = "$ENGINE_COMMIT" ]; then
+            echo "Using restored stable-diffusion.cpp cache at $ENGINE_COMMIT"
           else
+            if [ -e native/stable-diffusion.cpp ]; then
+              echo "Discarding stale or incomplete stable-diffusion.cpp cache"
+              rm -rf native/stable-diffusion.cpp
+            fi
             timeout 12m git clone --filter=blob:none --no-checkout --no-tags https://github.com/leejet/stable-diffusion.cpp.git native/stable-diffusion.cpp
             timeout 12m git -C native/stable-diffusion.cpp fetch --depth=1 --no-tags origin "$ENGINE_COMMIT"
             git -C native/stable-diffusion.cpp checkout --detach "$ENGINE_COMMIT"
