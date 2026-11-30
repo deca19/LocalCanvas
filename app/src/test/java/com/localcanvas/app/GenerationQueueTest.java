@@ -21,6 +21,13 @@ public class GenerationQueueTest {
         assertFalse(GenerationQueue.shouldUseDglSingleIpAdapter(true, true, false, true, false));
         assertFalse(GenerationQueue.shouldUseDglSingleIpAdapter(true, true, false, false, true));
     }
+
+    @Test
+    public void singleIpAdapterWithLoraAndControlNetAlsoFallsThroughToNativeContract() {
+        // ControlNet is carried by the native ABI for this one-reference case;
+        // active LoRA must prevent the DGL-only branch from rejecting the job.
+        assertFalse(GenerationQueue.shouldUseDglSingleIpAdapter(true, true, true, false, false));
+    }
     @Test
     public void queuedJobsAreConsumedOneAtATimeAndBothFinish() throws Exception {
         GenerationQueue q = new GenerationQueue();
