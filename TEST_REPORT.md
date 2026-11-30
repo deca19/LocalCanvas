@@ -494,3 +494,11 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - Native contract change covered: single-reference IP-Adapter with active LoRA routes through `nativeGenerateEx` rather than the DGL-only path.
 - Real downloaded-model inference and physical-device runtime: NOT VERIFIED by design.
 
+## 2026-11-30 GitHub Actions regression verification — routing
+
+- Run: [46426876470](https://github.com/deca19/LocalCanvas/actions/runs/46426876470)
+- Result: PASS; 206 tests, 0 failures, 0 errors, 0 skipped.
+- New regression coverage: single-reference IP-Adapter with active LoRA and ControlNet falls through to the native generation contract instead of the DGL-only rejection branch.
+- Lint, ARM64 ELF architecture, JNI symbols, Vulkan linkage, APK ZIP integrity, and artifact upload: PASS.
+- Real downloaded-model inference and physical-device runtime: NOT VERIFIED by design.
+

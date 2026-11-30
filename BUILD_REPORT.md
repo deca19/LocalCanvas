@@ -225,3 +225,13 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - APK SHA-256: `b3f6e128736b3cf23233d44e68cdca316a6f6e5107e9ef65fdb246afd78b526c`.
 - Not performed: physical-device Vulkan/CPU fallback, thermal, battery, Adreno runtime validation, and real downloaded-model inference.
 
+## 2026-11-30 — IP-Adapter + LoRA + ControlNet regression APK
+
+- Actions [46426876470](https://github.com/deca19/LocalCanvas/actions/runs/46426876470): SUCCESS.
+- Tests: 206 passed, 0 failures, 0 errors, 0 skipped; Lint PASS.
+- ARM64 native build, JNI symbols, Vulkan linkage, APK ZIP integrity, and artifact upload: PASS.
+- Commit: `4ef7781caeaa7ab10d2d81731f870a17cc755fc0`.
+- Artifact: `localcanvas-v16.1-native-arm64-debug` (`15383795467`).
+- APK SHA-256: `84bb09b6462bd31dacae2c8bc476558e1333a885b574d2e8e098be1796415982`.
+- Not performed: physical-device Vulkan/CPU fallback, thermal, battery, Adreno runtime validation, and real downloaded-model inference.
+

@@ -789,3 +789,12 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - CI Vulkan tool installation now retries official Ubuntu package installation up to three times after transient mirror/network failures.
 - This verifies native routing and build contracts only; downloaded-model inference and physical-device Vulkan/CPU fallback remain unverified by design.
 
+## Latest CI verification — IP-Adapter + LoRA + ControlNet routing regression
+
+- Remote source: `4ef7781caeaa7ab10d2d81731f870a17cc755fc0`.
+- Actions [46426876470](https://github.com/deca19/LocalCanvas/actions/runs/46426876470) passed: 206 tests, 0 failures, 0 errors, 0 skipped; Lint, ARM64 ELF, JNI symbols, Vulkan linkage, APK ZIP integrity, and artifact upload passed.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug` (artifact ID `15383795467`).
+- APK SHA-256: `84bb09b6462bd31dacae2c8bc476558e1333a885b574d2e8e098be1796415982`.
+- The regression test confirms active LoRA prevents a single-reference IP-Adapter job from entering the DGL-only rejection path; the native ABI remains responsible for the one-ControlNet combination.
+- Real downloaded-model inference and physical-device Vulkan/CPU fallback remain unverified by design.
+

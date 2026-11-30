@@ -205,3 +205,9 @@
 - CI result: 204 tests passed, Lint/native/Vulkan/APK checks passed.
 - APK SHA-256: `b3f6e128736b3cf23233d44e68cdca316a6f6e5107e9ef65fdb246afd78b526c`.
 
+# 2026-11-30 — IP-Adapter + LoRA + ControlNet regression coverage
+
+- Added a regression test for the single-reference IP-Adapter, LoRA, and ControlNet native routing combination.
+- Actions `46426876470` verified 206 tests, Lint, ARM64/JNI/Vulkan checks, APK integrity, and artifact upload.
+- APK SHA-256: `84bb09b6462bd31dacae2c8bc476558e1333a885b574d2e8e098be1796415982`.
+
