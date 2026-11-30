@@ -345,3 +345,8 @@
 - 194 tests passed; Lint, JNI symbols, Vulkan linkage, ELF architecture, and APK integrity passed.
 - APK SHA-256: `e31afa98af20e18d945c95c6570248ce9676b0d2267d3d672cd3b42822949094`.
 
+## 2026-11-30 MiDaS output-grid compatibility
+
+- Depth preprocessing accepts validated square output grids from common MiDaS exports and rejects malformed tensor lengths.
+- 상태: `IMPLEMENTED / TARGETED TEST VERIFIED`; 실제 모델 파일 실행 및 Android 런타임은 별도 미검증이다.
+

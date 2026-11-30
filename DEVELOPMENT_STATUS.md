@@ -743,3 +743,10 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - APK SHA-256: `e31afa98af20e18d945c95c6570248ce9676b0d2267d3d672cd3b42822949094`.
 - Real downloaded-model inference and physical-device Vulkan/CPU fallback remain unverified by design.
 
+## Latest continuation — MiDaS output-grid compatibility
+
+- Depth preprocessing now validates the flattened MiDaS output as a single-channel square grid instead of assuming exactly 256×256.
+- Common 256×256 and 384×384 exports are accepted and resized to the source image; non-square or undersized tensors fail explicitly.
+- Targeted verification: `DepthPreprocessorTest` and `PosePreprocessorLayoutTest` passed (20 tests, 0 failures).
+- Real model-file execution and Android-device runtime remain unverified.
+

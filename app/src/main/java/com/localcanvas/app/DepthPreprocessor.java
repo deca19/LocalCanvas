@@ -73,17 +73,27 @@ public final class DepthPreprocessor {
         float min = Float.POSITIVE_INFINITY, max = Float.NEGATIVE_INFINITY;
         for (float v : values) if (Float.isFinite(v)) { min = Math.min(min, v); max = Math.max(max, v); }
         if (!Float.isFinite(min) || !Float.isFinite(max) || max <= min) throw new IllegalStateException("MiDaS 출력 범위가 유효하지 않습니다");
-        Bitmap low = Bitmap.createBitmap(INPUT, INPUT, Bitmap.Config.ARGB_8888);
-        int[] px = new int[INPUT * INPUT];
+        int side = gridSideFor(values.length);
+        Bitmap low = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+        int[] px = new int[side * side];
         for (int i = 0; i < px.length; i++) {
             float v = i < values.length ? (values[i] - min) / (max - min) : 0f;
             int g = Math.max(0, Math.min(255, Math.round(v * 255f)));
             px[i] = Color.rgb(g, g, g);
         }
-        low.setPixels(px, 0, INPUT, 0, 0, INPUT, INPUT);
+        low.setPixels(px, 0, side, 0, 0, side, side);
         Bitmap out = Bitmap.createScaledBitmap(low, width, height, true);
         low.recycle();
         return out;
     }
-}
 
+    /** Validates the single-channel square grid returned by common MiDaS exports. */
+    static int gridSideFor(int valueCount) {
+        if (valueCount < 4) throw new IllegalStateException("MiDaS 출력 텐서가 너무 작습니다");
+        int side = (int) Math.round(Math.sqrt(valueCount));
+        if (side * side != valueCount) {
+            throw new IllegalStateException("MiDaS 출력 텐서가 정사각 격자가 아닙니다");
+        }
+        return side;
+    }
+}
