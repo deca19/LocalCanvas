@@ -2116,7 +2116,10 @@ public final class V14Activity extends Activity {
         }
         for (GenerationQueue.Job j : generationQueue.pendingSnapshot()) {
             LinearLayout row = ui.row();
-            row.addView(ui.text("대기: " + j.prompt, 13, ui.text), ui.lp(0, -2, 1));
+            String priority = j.priority > 0 ? "높음" : j.priority < 0 ? "낮음" : "보통";
+            String timing = j.scheduledAt > System.currentTimeMillis()
+                    ? "예약 " + new Date(j.scheduledAt) : "즉시";
+            row.addView(ui.text("대기 · " + priority + " · " + timing + "\n" + j.prompt, 13, ui.text), ui.lp(0, -2, 1));
             Button up = ui.button("↑");
             up.setOnClickListener(v -> { generationQueue.moveUp(j.id); showQueueScreen(); });
             Button cancel = ui.button("✕");
