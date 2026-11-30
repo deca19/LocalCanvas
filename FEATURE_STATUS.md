@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 기능 구현 현황표
 
+## 2026-11-30 preprocessor import checkpoint
+
+- Model Store now exposes a dedicated `Depth/Pose 전처리` local-import action.
+- Imported ONNX and TFLite preprocessors keep their source suffix and are structurally validated before installation.
+- Local verification passed: unit tests, Lint, ARM64 native build, and APK packaging; APK SHA-256 `1EC5C3ACD574C014CEB2E8894F8A7295FAAD64B227A14987C880535728F5060A`.
+
 ## 2026-11-30 preprocessor format fix
 
 - `ModelManager` now preserves a catalog preprocessor's concrete file suffix: MiDaS is stored as `.onnx` and Lightweight OpenPose as `.tflite`.

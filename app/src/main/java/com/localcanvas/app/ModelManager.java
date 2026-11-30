@@ -176,9 +176,21 @@ public final class ModelManager {
         return new File(directoryFor(type), id + extensionFor(id, type));
     }
 
+    private File fileFor(String id, AssetType type, String sourceName) {
+        return new File(directoryFor(type), id + extensionFor(id, type, sourceName));
+    }
+
     /** Keep the concrete catalog suffix for mixed-format preprocessors (ONNX/TFLite). */
     private String extensionFor(String id, AssetType type) {
+        return extensionFor(id, type, null);
+    }
+
+    private String extensionFor(String id, AssetType type, String sourceName) {
         if (type == AssetType.PREPROCESSOR) {
+            if (sourceName != null) {
+                String sourceSuffix = urlExtension(sourceName);
+                if (".onnx".equals(sourceSuffix) || ".tflite".equals(sourceSuffix)) return sourceSuffix;
+            }
             for (Spec s : CATALOG) {
                 if (s.type == type && s.id.equals(id)) {
                     String suffix = urlExtension(s.url);
@@ -396,9 +408,14 @@ public final class ModelManager {
     }
 
     public File importFile(Uri uri, String id, AssetType type) throws IOException {
+        return importFile(uri, id, type, null);
+    }
+
+    /** Imports mixed-format preprocessors while preserving the selected file suffix. */
+    public File importFile(Uri uri, String id, AssetType type, String sourceName) throws IOException {
         if (context == null) throw new IOException("Android Context가 필요합니다");
         validId(id);
-        File dest = fileFor(id, type);
+        File dest = fileFor(id, type, sourceName);
         File part = new File(dest.getPath() + ".import.part");
         String path = dest.getAbsolutePath();
         if (!ModelLeaseManager.shared().tryAcquireWrite(path)) {

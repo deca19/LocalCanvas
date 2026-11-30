@@ -52,6 +52,7 @@ public final class V14Activity extends Activity {
     private static final int REQ_IMPORT_VAE = 83;
     private static final int REQ_PICK_EDIT_IMAGE = 84;
     private static final int REQ_IMPORT_UPSCALER = 85;
+    private static final int REQ_IMPORT_PREPROCESSOR = 93;
     private static final int REQ_PICK_IP_ADAPTER_REFERENCE = 86;
     private static final int REQ_PICK_WEBTOON_IMAGE = 87;
     private static final int REQ_PICK_LORA_DATASET = 88;
@@ -1617,9 +1618,12 @@ public final class V14Activity extends Activity {
         impVae.setOnClickListener(v -> openPicker(REQ_IMPORT_VAE));
         Button impUp = ui.button("업스케일러");
         impUp.setOnClickListener(v -> openPicker(REQ_IMPORT_UPSCALER));
+        Button impPre = ui.button("Depth/Pose 전처리");
+        impPre.setOnClickListener(v -> openPicker(REQ_IMPORT_PREPROCESSOR));
         impRow.addView(impModel, ui.lp(0, ui.dp(46), 1));
         impRow.addView(impVae, ui.lp(0, ui.dp(46), 1));
         impRow.addView(impUp, ui.lp(0, ui.dp(46), 1));
+        impRow.addView(impPre, ui.lp(0, ui.dp(46), 1));
         ui.card(content, impRow);
     }
 
@@ -3429,12 +3433,16 @@ public final class V14Activity extends Activity {
                     runOnUiThread(() -> Toast.makeText(this, "모델 내보내기 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
                 }
             });
-        } else if (req == REQ_IMPORT_MODEL || req == REQ_IMPORT_VAE || req == REQ_IMPORT_UPSCALER) {
+        } else if (req == REQ_IMPORT_MODEL || req == REQ_IMPORT_VAE
+                || req == REQ_IMPORT_UPSCALER || req == REQ_IMPORT_PREPROCESSOR) {
             ModelManager.AssetType type = (req == REQ_IMPORT_VAE) ? ModelManager.AssetType.VAE
-                    : (req == REQ_IMPORT_UPSCALER ? ModelManager.AssetType.UPSCALER : ModelManager.AssetType.CHECKPOINT);
+                    : (req == REQ_IMPORT_UPSCALER ? ModelManager.AssetType.UPSCALER
+                    : (req == REQ_IMPORT_PREPROCESSOR ? ModelManager.AssetType.PREPROCESSOR
+                    : ModelManager.AssetType.CHECKPOINT));
             TaskRuntime.fileExecutor().submit(() -> {
                 try {
-                    File f = models.importFile(uri, "custom_" + System.currentTimeMillis(), type);
+                    File f = models.importFile(uri, "custom_" + System.currentTimeMillis(), type,
+                            type == ModelManager.AssetType.PREPROCESSOR ? documentDisplayName(uri) : null);
                     runOnUiThread(() -> {
                         if (type == ModelManager.AssetType.CHECKPOINT) {
                             selectedModel = f.getName().replace(".model", "");

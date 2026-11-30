@@ -1,5 +1,12 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-11-30 preprocessor import checkpoint
+
+- Added a dedicated local import action for Depth/Pose preprocessors.
+- `.onnx` and `.tflite` source names are preserved during import and then passed through structural validation before atomic activation.
+- Local verification passed: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`.
+- Latest local APK SHA-256: `1EC5C3ACD574C014CEB2E8894F8A7295FAAD64B227A14987C880535728F5060A`.
+
 ## 2026-11-30 current local checkpoint
 
 - Commit: `a026245` (`fix: preserve preprocessor model file formats`).
