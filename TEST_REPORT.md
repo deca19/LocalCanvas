@@ -4,6 +4,8 @@
 
 - `GenerationQueueTest`에서 예약 시각 JSON round-trip을 통과했다.
 - `:app:testDebugUnitTest --tests com.localcanvas.app.GenerationQueueTest :app:lintDebug :app:assembleDebug` — PASS.
+- GitHub Actions `46402262025` passed the full Java/resources/C++/JNI, unit-test, Lint, ARM64/Vulkan, and APK verification workflow.
+- CI APK SHA-256: `27F599C60A272D84F8FEF5A80C85AA64D288671F1D1B5C98216FDF265681BB3B`.
 - 예약 기능은 앱 내부 대기열에서만 검증했으며 OS 절전·실기기 백그라운드 실행은 검증하지 않았다.
 
 # 2026-11-30 GIF animation export

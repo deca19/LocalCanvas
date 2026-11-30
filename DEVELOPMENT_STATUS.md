@@ -6,6 +6,8 @@
 - `GenerationQueue.Job.scheduledAt`을 JSON에 저장·복원하고, 예약 시각 전에는 작업을 시작하지 않는다.
 - 예약 작업이 앞에 있어도 실행 가능한 즉시 작업을 막지 않도록 due 작업을 선택한다.
 - `GenerationQueueTest`의 예약 시각 round-trip 검증, Lint, ARM64 native build, APK packaging이 로컬에서 성공했다.
+- GitHub Actions [46402262025](https://github.com/deca19/LocalCanvas/actions/runs/46402262025) passed Java/resources/C++/JNI compilation, unit tests, Lint, ARM64/Vulkan checks, and APK packaging.
+- CI APK SHA-256: `27F599C60A272D84F8FEF5A80C85AA64D288671F1D1B5C98216FDF265681BB3B`; artifact `localcanvas-v16.1-native-arm64-debug`.
 - 예약은 앱 내부 대기열 기능이며 OS 알람이나 기기 절전 중의 실기기 실행은 검증하지 않았다.
 
 ## 2026-11-30 GIF animation export checkpoint

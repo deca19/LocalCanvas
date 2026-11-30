@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-11-30 persisted scheduling APK
+
+- Source: remote commit `77ed82844d2a39d7c09787866bf83abc89c83f74`.
+- GitHub Actions [46402262025](https://github.com/deca19/LocalCanvas/actions/runs/46402262025): PASS.
+- APK artifact: `localcanvas-v16.1-native-arm64-debug`.
+- APK SHA-256: `27F599C60A272D84F8FEF5A80C85AA64D288671F1D1B5C98216FDF265681BB3B`.
+- ARM64 native libraries, Vulkan linkage, JNI symbols, Java compilation, unit tests, and Lint passed.
+
 ## 2026-11-30 GIF export and cache-recovery APK
 
 - Source: remote commit `70e42fb112864fa71797ae38af821446f5521b5e`.
