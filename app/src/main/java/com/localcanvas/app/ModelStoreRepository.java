@@ -27,6 +27,7 @@ public final class ModelStoreRepository {
         public final String kind; // "Checkpoint", "LoRA", "VAE", "ControlNet"
         public final String license;
         public final String downloadUrl;
+        public String sha256;
         public String version;
         public String fileName;
         public final long sizeBytes;
@@ -42,6 +43,7 @@ public final class ModelStoreRepository {
             this.kind = kind;
             this.license = lic;
             this.downloadUrl = url;
+            this.sha256 = "";
             this.version = "";
             this.fileName = "";
             this.sizeBytes = size;
@@ -55,6 +57,13 @@ public final class ModelStoreRepository {
             this(src, id, name, arch, kind, lic, url, size, ram, desc);
             this.version = version != null ? version : "";
             this.fileName = fileName != null ? fileName : "";
+        }
+
+        public StoreItem(String src, String id, String name, String arch, String kind,
+                         String lic, String url, long size, long ram, String desc,
+                         String version, String fileName, String hash) {
+            this(src, id, name, arch, kind, lic, url, size, ram, desc, version, fileName);
+            this.sha256 = isSha256(hash) ? hash.toLowerCase(Locale.US) : "";
         }
     }
 
@@ -80,7 +89,7 @@ public final class ModelStoreRepository {
                 out.add(new StoreItem("HuggingFace", id.replace("/", "_") + "_" + file.name.hashCode(),
                         id + " · " + file.name, arch, kind, license, file.url, file.size, estRam,
                         "Downloads: " + o.optLong("downloads", 0) + " · Likes: " + o.optLong("likes", 0),
-                        "main", file.name));
+                        "main", file.name, file.sha256));
             }
         }
         return out;
@@ -107,8 +116,10 @@ public final class ModelStoreRepository {
                 if (name.contains("/") || !(lower.endsWith(".safetensors") || lower.endsWith(".gguf") || lower.endsWith(".ckpt"))) continue;
                 long size = s.optLong("size", 0L);
                 if (size < 100L * 1024L * 1024L) continue;
+                JSONObject lfs = s.optJSONObject("lfs");
+                String sha256 = lfs != null ? lfs.optString("oid", "") : "";
                 candidates.add(new HfFile(name, size,
-                        "https://huggingface.co/" + repoId + "/resolve/main/" + name + "?download=true"));
+                        "https://huggingface.co/" + repoId + "/resolve/main/" + name + "?download=true", sha256));
             }
             candidates.sort(Comparator.comparingLong((HfFile f) -> f.size).reversed());
             return candidates;
@@ -118,8 +129,8 @@ public final class ModelStoreRepository {
     }
 
     private static final class HfFile {
-        final String name, url; final long size;
-        HfFile(String n, long s, String u) { name = n; size = s; url = u; }
+        final String name, url, sha256; final long size;
+        HfFile(String n, long s, String u, String h) { name = n; size = s; url = u; sha256 = isSha256(h) ? h.toLowerCase(Locale.US) : ""; }
     }
 
     public List<StoreItem> searchCivitaiSfw(String query, String kindFilter) throws Exception {
@@ -154,13 +165,15 @@ public final class ModelStoreRepository {
                     String dlUrl = file.optString("downloadUrl", null);
                     String fileName = file.optString("name", "file-" + fi);
                     if (dlUrl == null || !dlUrl.startsWith("https://")) continue;
+                    JSONObject hashes = file.optJSONObject("hashes");
+                    String sha256 = hashes != null ? hashes.optString("SHA256", "") : "";
                     long sizeBytes = (long) file.optDouble("sizeKB", 0) * 1024L;
                     long estRam = baseModel.toUpperCase(Locale.US).contains("XL") ? 6500L * 1024 * 1024 : 3800L * 1024 * 1024;
                     String versionName = version.optString("name", "v" + (vi + 1));
                     out.add(new StoreItem("Civitai", "civitai_" + item.optLong("id") + "_" + vi + "_" + fi,
                             name + " · " + versionName + " · " + fileName, baseModel, type,
                             "Civitai License", dlUrl, sizeBytes, estRam,
-                            "Version: " + versionName, versionName, fileName));
+                            "Version: " + versionName, versionName, fileName, sha256));
                 }
             }
         }
@@ -175,6 +188,10 @@ public final class ModelStoreRepository {
         if (s.contains("sd15") || s.contains("sd-1.5") || s.contains("stable-diffusion-v1-5")) return "SD 1.5";
         if (s.contains("sd2") || s.contains("stable-diffusion-2")) return "SD 2.x";
         return "Unknown";
+    }
+
+    private static boolean isSha256(String value) {
+        return value != null && value.matches("(?i)[0-9a-f]{64}");
     }
 
     private static String httpGet(String urlStr) throws Exception {

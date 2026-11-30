@@ -1479,7 +1479,7 @@ public final class V14Activity extends Activity {
                 ModelManager.AssetType asset = storeAssetType(item.kind);
                 if (asset != null && item.downloadUrl != null && item.downloadUrl.startsWith("https://")) {
                     Button dl = ui.button("다운로드 (ON)");
-                    dl.setOnClickListener(v -> showDownloadDialog(item.id, asset, item.name, item.downloadUrl, null));
+                    dl.setOnClickListener(v -> showDownloadDialog(item.id, asset, item.name, item.downloadUrl, item.sha256));
                     card.addView(dl);
                 } else {
                     card.addView(ui.text("자동 설치 불가 · 호환 파일을 직접 가져오세요", 12, ui.muted));
@@ -3266,7 +3266,7 @@ public final class V14Activity extends Activity {
             TaskRuntime.networkExecutor().submit(() -> {
                 try {
                     String id = "civitai_" + item.id.replaceAll("[^A-Za-z0-9._-]", "_");
-                    File out = loras.download(id, item.downloadUrl, null, (done, total, elapsed) -> runOnUiThread(() -> {
+                    File out = loras.download(id, item.downloadUrl, item.sha256, (done, total, elapsed) -> runOnUiThread(() -> {
                         int percent = total > 0 ? (int) Math.min(100L, done * 100L / total) : 0;
                         bar.setProgress(percent);
                         double speed = elapsed > 0 ? done * 1000.0 / elapsed / (1024.0 * 1024.0) : 0;
