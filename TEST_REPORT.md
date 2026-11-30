@@ -4,6 +4,8 @@
 
 - `GenerationQueueTest`에서 우선순위 범위 보정과 JSON round-trip을 통과했다.
 - `:app:testDebugUnitTest --tests com.localcanvas.app.GenerationQueueTest :app:lintDebug :app:assembleDebug` — PASS.
+- GitHub Actions `46404237314` passed full Java/resources/C++/JNI, unit-test, Lint, ARM64/Vulkan, and APK verification.
+- CI APK SHA-256: `C96FE48DEF95468C3FB36C42126027C966108B95C4A9C5BCB1C4B1FCF7C3A7E0`.
 
 # 2026-11-30 생성 예약 대기열
 

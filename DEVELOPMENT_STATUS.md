@@ -5,6 +5,8 @@
 - 생성 화면에 낮음·보통·높음 우선순위 설정을 추가했다.
 - 예약 시각에 도달한 작업 중 우선순위가 높은 작업을 먼저 처리하며, 우선순위는 대기열 JSON에 저장·복원된다.
 - 우선순위 범위(-1~1) 보정과 JSON round-trip 회귀 테스트, Lint, ARM64 native build, APK packaging이 로컬에서 성공했다.
+- GitHub Actions [46404237314](https://github.com/deca19/LocalCanvas/actions/runs/46404237314) passed Java/resources/C++/JNI compilation, unit tests, Lint, ARM64/Vulkan checks, and APK packaging.
+- CI APK SHA-256: `C96FE48DEF95468C3FB36C42126027C966108B95C4A9C5BCB1C4B1FCF7C3A7E0`; artifact `localcanvas-v16.1-native-arm64-debug`.
 
 ## 2026-11-30 생성 예약 대기열 checkpoint
 
