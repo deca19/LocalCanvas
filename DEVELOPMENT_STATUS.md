@@ -457,7 +457,7 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 
 - Added verified public SD1.5 ControlNet fp16 catalog entries for Canny, Lineart, OpenPose, SoftEdge, and Scribble.
 - Catalog entries include the exact HTTPS source, expected byte size, and LFS SHA-256; no fabricated download URL was added.
-- The OpenPose checkpoint is installable, but the Android pose-preprocessor runtime is still unavailable and remains explicitly unsupported for generation.
+- Historical note: at the earlier catalog checkpoint the OpenPose Android preprocessor was unavailable. The current branch now has a compile-verified lightweight TFLite 18-keypoint body path; physical runtime and broader pose coverage remain pending.
 - Local verification passed: 70 JVM tests, 0 failures/errors, Android Lint, ARM64 CMake/native build, and debug APK packaging.
 - APK SHA-256: `C95A3A924B71691D683363991857A96E018028130CA4386C0E62F1B878676DF6`.
 
