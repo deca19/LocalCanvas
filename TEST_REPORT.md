@@ -293,6 +293,8 @@ Final queue-wiring CI `46273290480` passed all configured checks. APK SHA-256: `
 - Local command: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`.
 - Result: 78 tests passed, 0 failures; Lint passed; ARM64 CMake/native build and APK packaging passed.
 - Local APK SHA-256: `96459F884FF808AAF9EB2F13FE6EF5A968EEE87C154B7D4BEAF296BFB1B40E27`.
-- GitHub Actions manual run `46364261329` is queued for remote verification; no remote artifact or remote SHA is claimed yet.
+- GitHub Actions manual run `46364261329` completed successfully for remote verification.
+- Remote artifact: `localcanvas-v16.1-native-arm64-debug` (artifact ID `15351832049`).
+- Remote APK SHA-256: `82645876F0458A3C84F4331EECA87462FCB57CC9AFF3EFD8B1575B680CEF5182`.
 - Real-model DGL execution and physical-device inference remain unverified by design.
 

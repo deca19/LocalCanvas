@@ -532,3 +532,11 @@ Final queue-wiring CI: [Actions 46273290480](https://github.com/deca19/LocalCanv
 - CI APK SHA-256: `FC8099EDA95B6DB85C2DD5614B9ED4F3DC16E26BCBC467BAEF7F23E22BC4DC6F`.
 - Run: https://github.com/deca19/LocalCanvas/actions/runs/46353386562
 
+## Latest combined-conditioning CI verification — run 46364261329
+
+- Remote head: `4a2003e88e561757c3ea5187b32c1ff9d4e42ace`.
+- Java/resources, C++/JNI, unit tests, Lint, ARM64 ELF, Vulkan linkage, APK packaging, and artifact upload passed.
+- Artifact: `localcanvas-v16.1-native-arm64-debug` (artifact ID `15351832049`).
+- Remote APK SHA-256: `82645876F0458A3C84F4331EECA87462FCB57CC9AFF3EFD8B1575B680CEF5182`.
+- Real-model DGL execution and physical-device inference remain unverified by design.
+
