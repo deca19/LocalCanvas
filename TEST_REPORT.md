@@ -6,6 +6,9 @@
 - `:app:lintDebug` passed.
 - `:app:assembleDebug` passed with ARM64 native libraries.
 - Local APK SHA-256: `B0D45AF8A9A62D3442CB7476F176EE34EF8113DB70E6D0D17F8647F9F7F38C82`.
+- GitHub Actions `46400057465` passed Java/resources/C++/JNI compilation, unit tests, Lint, ARM64 ELF/Vulkan checks, and APK packaging.
+- CI APK SHA-256: `691F56D28AF1BFD2D5D0A6EF4046CD331E1E454DC88CF2102C7CDE683665941B`.
+- CI artifact: `localcanvas-v16.1-native-arm64-debug`.
 - No AI video, audio, speech, or physical-device verification is claimed.
 
 # 2026-11-30 ControlNet/IP-Adapter restore-state guard APK

@@ -7,7 +7,8 @@
 - Added JVM regression coverage for GIF89a headers, multiple frame blocks, trailer bytes, and RGB palette quantization.
 - Local verification: `:app:testDebugUnitTest --tests com.localcanvas.app.AnimatedGifEncoderTest :app:lintDebug :app:assembleDebug` — PASS.
 - Local APK SHA-256: `B0D45AF8A9A62D3442CB7476F176EE34EF8113DB70E6D0D17F8647F9F7F38C82`.
-- Actions cache-validation run `46396061389` passed before this source change; its APK SHA-256 was `B0B575815AB17AF1DF238D0A9CED01FDA2A6804F380C2F4E9D5ED0DA510FED43`.
+- GitHub Actions [46400057465](https://github.com/deca19/LocalCanvas/actions/runs/46400057465) passed after the remote file mapping and engine-cache fixes. APK SHA-256: `691F56D28AF1BFD2D5D0A6EF4046CD331E1E454DC88CF2102C7CDE683665941B`.
+- Artifact: `localcanvas-v16.1-native-arm64-debug`; APK includes `liblocalcanvas_native.so`, `libonnxruntime.so`, and `libtensorflowlite_jni.so` under `lib/arm64-v8a/`.
 - AI video, audio, and speech generation remain unimplemented.
 
 ## 2026-11-30 ControlNet/IP-Adapter restore-state guard APK

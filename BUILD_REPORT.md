@@ -1,5 +1,15 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-11-30 GIF export and cache-recovery APK
+
+- Source: remote commit `70e42fb112864fa71797ae38af821446f5521b5e`.
+- GitHub Actions [46400057465](https://github.com/deca19/LocalCanvas/actions/runs/46400057465): PASS.
+- Java/resources/C++/JNI compilation, unit tests, Lint, ARM64 ELF/JNI/Vulkan checks, and APK packaging: PASS.
+- Artifact: `localcanvas-v16.1-native-arm64-debug`.
+- APK SHA-256: `691F56D28AF1BFD2D5D0A6EF4046CD331E1E454DC88CF2102C7CDE683665941B`.
+- APK contains `liblocalcanvas_native.so`, `libonnxruntime.so`, and `libtensorflowlite_jni.so` for ARM64.
+- Physical-device Vulkan/CPU fallback and real model inference remain unverified by design.
+
 ## 2026-11-28 local verification
 
 - `testDebugUnitTest lintDebug assembleDebug`: PASS.
@@ -160,5 +170,4 @@ The V15.4 workflow runs Java/resource compilation, lint, JUnit, ARM64 native com
 - SDK installation, pinned engine and Vulkan headers, Java/resources, C++/JNI, Lint, ARM64 ELF, Vulkan linkage, APK integrity, and artifact upload passed.
 - CI APK artifact ID: `15347313715` (`localcanvas-v16.1-native-arm64-debug`).
 - CI APK SHA-256: `FC8099EDA95B6DB85C2DD5614B9ED4F3DC16E26BCBC467BAEF7F23E22BC4DC6F`.
-
 
