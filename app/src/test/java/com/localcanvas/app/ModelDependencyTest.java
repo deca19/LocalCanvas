@@ -22,6 +22,19 @@ public class ModelDependencyTest {
         assertTrue(unknown.isEmpty());
         root.delete();
     }
+
+    @Test
+    public void installationPlanPlacesMissingDependenciesBeforeParent() {
+        File root = new File(System.getProperty("java.io.tmpdir"), "lc-install-plan-" + System.nanoTime());
+        ModelManager manager = new ModelManager(root, false);
+        ModelManager.Model parent = manager.find("ip-adapter-sd15");
+        List<ModelManager.Model> plan = manager.installationPlan(parent.id, parent.type,
+                parent.downloadUrl, parent.sha256);
+        assertEquals(2, plan.size());
+        assertEquals("clip-vision-h", plan.get(0).id);
+        assertEquals(parent.id, plan.get(1).id);
+        root.delete();
+    }
 }
 
 

@@ -3280,7 +3280,8 @@ public final class V14Activity extends Activity {
 
         DownloadCoordinator.Observer dlgObs = new DownloadCoordinator.Observer() {
             @Override public void onDownloadUpdated(DownloadCoordinator.DownloadStatus st) {
-                if (!st.modelId.equals(id)) return;
+                List<String> dependencyIds = models.requiredDependencyIds(id);
+                if (!st.modelId.equals(id) && !dependencyIds.contains(st.modelId)) return;
                 runOnUiThread(() -> {
                     if (st.error != null) {
                         msg.setText("오류: " + st.error);
@@ -3289,7 +3290,8 @@ public final class V14Activity extends Activity {
                         bar.setProgress(st.percent());
                         double mbps = st.speedBytesPerSec() / (1024.0 * 1024.0);
                         long eta = st.etaSeconds();
-                        msg.setText(String.format(Locale.US, "%d%% · %.1f MB/s%s",
+                        String prefix = st.modelId.equals(id) ? "모델 " : "의존성 " + st.modelId + " ";
+                        msg.setText(String.format(Locale.US, prefix + "%d%% · %.1f MB/s%s",
                                 st.percent(), mbps, eta >= 0 ? " · 남은 시간 " + eta + "s" : ""));
                     }
                 });
@@ -3303,7 +3305,7 @@ public final class V14Activity extends Activity {
             DownloadCoordinator.shared().addObserver(dlgObs);
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
-                DownloadCoordinator.shared().startDownload(models, id, type, url, sha256);
+                DownloadCoordinator.shared().startDownloadWithDependencies(models, id, type, url, sha256);
             });
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
                 DownloadCoordinator.shared().cancel(id);

@@ -307,6 +307,28 @@ public final class ModelManager {
         return ids;
     }
 
+    /** Returns missing dependencies followed by the requested asset for one-tap installation. */
+    public List<Model> installationPlan(String id, AssetType type, String url, String sha256) {
+        List<Model> plan = new ArrayList<>();
+        for (String dependencyId : requiredDependencyIds(id)) {
+            Model dependency = findCompatible(dependencyId);
+            if (dependency == null || !dependency.isInstalled()) {
+                if (dependency == null || dependency.downloadUrl == null || dependency.downloadUrl.isEmpty()) {
+                    throw new IllegalArgumentException("필수 의존성의 검증된 다운로드 URL이 없습니다: " + dependencyId);
+                }
+                plan.add(dependency);
+            }
+        }
+        Model requested = find(id);
+        if (requested == null || requested.type != type || !url.equals(requested.downloadUrl)
+                || (sha256 != null && requested.sha256 != null && !sha256.equalsIgnoreCase(requested.sha256))) {
+            requested = new Model(id, id, "사용자 선택", "라이선스 확인 필요", 0L, url, sha256,
+                    fileFor(id, type), type);
+        }
+        if (!requested.isInstalled()) plan.add(requested);
+        return plan;
+    }
+
     /** Maps IDs used by older installs to the current catalog ID without deleting files. */
     public String canonicalId(String id) {
         if ("clip-vit-h14".equals(id)) return "clip-vision-h";

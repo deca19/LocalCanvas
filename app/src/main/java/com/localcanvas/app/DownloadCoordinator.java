@@ -1,6 +1,7 @@
 package com.localcanvas.app;
 
 import java.io.File;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -105,6 +106,58 @@ public final class DownloadCoordinator {
                 cancelTokens.remove(id);
             }
         });
+    }
+
+    /** Installs missing auxiliary models before the requested model, preserving resume and cancellation. */
+    public void startDownloadWithDependencies(ModelManager manager, String id, ModelManager.AssetType type,
+                                              String url, String sha256) {
+        AtomicBoolean parentCancel = new AtomicBoolean(false);
+        if (cancelTokens.putIfAbsent(id, parentCancel) != null) return;
+        statuses.put(id, new DownloadStatus(id, 0, -1, 0, true, null));
+        notifyUpdated(statuses.get(id));
+        TaskRuntime.networkExecutor().submit(() -> {
+            try {
+                List<ModelManager.Model> plan = manager.installationPlan(id, type, url, sha256);
+                File finalFile = null;
+                for (ModelManager.Model item : plan) {
+                    if (parentCancel.get()) throw new java.util.concurrent.CancellationException("취소됨");
+                    finalFile = publishDownload(manager, item.id, item.type, item.downloadUrl, item.sha256, parentCancel);
+                }
+                DownloadStatus done = new DownloadStatus(id, 1, 1, 1, false, null);
+                statuses.put(id, done);
+                notifyCompleted(id, finalFile);
+            } catch (Exception e) {
+                DownloadStatus error = new DownloadStatus(id, 0, -1, 0, false,
+                        e.getMessage() != null ? e.getMessage() : "다운로드 실패");
+                statuses.put(id, error);
+                notifyUpdated(error);
+            } finally {
+                cancelTokens.remove(id);
+            }
+        });
+    }
+
+    private File publishDownload(ModelManager manager, String id, ModelManager.AssetType type,
+                                 String url, String sha256, AtomicBoolean cancel) throws Exception {
+        if (url == null || url.isEmpty()) throw new IllegalArgumentException("다운로드 URL이 없습니다: " + id);
+        AtomicBoolean token = cancelTokens.putIfAbsent(id, cancel);
+        if (token != null && token != cancel) throw new IllegalStateException("이미 다운로드 중입니다: " + id);
+        try {
+            DownloadStatus initial = new DownloadStatus(id, 0, -1, 0, true, null);
+            statuses.put(id, initial);
+            notifyUpdated(initial);
+            File out = manager.download(id, type, url, sha256, (done, total, elapsed) -> {
+                DownloadStatus st = new DownloadStatus(id, done, total, elapsed, true, null);
+                statuses.put(id, st);
+                notifyUpdated(st);
+            }, cancel);
+            DownloadStatus done = new DownloadStatus(id, out.length(), out.length(), 1, false, null);
+            statuses.put(id, done);
+            notifyCompleted(id, out);
+            return out;
+        } finally {
+            if (token == null) cancelTokens.remove(id, cancel);
+        }
     }
 
     private void notifyUpdated(DownloadStatus st) {
