@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-12-03 — Installed model favorite filter
+
+- Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`: `PASS`.
+- 106 tests passed; Java, Lint, ARM64 native CMake, and APK packaging passed.
+- Local APK SHA-256: `7975DBE1D9AF7A438966CC78D9DBD12F7882A44691CE4A18658AC3E826074866`.
+- GitHub Actions [46910426056](https://github.com/deca19/LocalCanvas/actions/runs/46910426056): `PASS`; artifact ID `15623050667`.
+- CI APK SHA-256: `645BB5606113FAB5E8B269166F86D57C662062D5DEF918E323EEB8BD77AF6625`.
+
 ## 2026-12-03 — Installed asset favorites
 
 - Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`: `PASS`.

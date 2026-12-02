@@ -1,5 +1,14 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-12-03 — Installed model favorite filter
+
+- The local model-store screen now filters installed assets by the persisted stable-ID favorite state.
+- The filter is limited to the local model tab and does not affect online search, LoRA management, activation, or deletion.
+- Local verification: 106 unit tests, Lint, ARM64 native CMake, and APK packaging passed.
+- Local APK SHA-256: `7975DBE1D9AF7A438966CC78D9DBD12F7882A44691CE4A18658AC3E826074866`.
+- Actions [46910426056](https://github.com/deca19/LocalCanvas/actions/runs/46910426056) passed on `6c180692ab773789290da26f5579cbe9e8977caf`: 212 tests and ARM64/JNI/Vulkan/APK checks.
+- CI APK artifact ID: `15623050667`; SHA-256: `645BB5606113FAB5E8B269166F86D57C662062D5DEF918E323EEB8BD77AF6625`.
+
 ## 2026-12-03 — Installed asset favorites
 
 - Installed checkpoint, VAE, ControlNet, IP-Adapter, image-encoder, preprocessor, and upscaler entries now have persistent favorite toggles keyed by stable asset ID.

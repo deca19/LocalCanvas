@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — Installed model favorite filter
+
+- Added a local model-store filter that shows only installed assets marked as favorites.
+- Verified in Actions `46910426056` with the ARM64 APK and Vulkan-linkage checks.
+
 ## 2026-12-03 — Installed asset favorites
 
 - Added persistent favorite toggles for installed model-store assets without changing activation or deletion behavior.
