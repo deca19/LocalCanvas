@@ -2,7 +2,9 @@ package com.localcanvas.app;
 
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
+import androidx.core.content.FileProvider;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -67,12 +69,12 @@ public final class DiagnosticsCenter {
     /** Shares the saved privacy-safe report through the platform chooser. */
     public static void shareSanitizedReport(Context c, File report) throws Exception {
         if (report == null || !report.isFile()) throw new java.io.FileNotFoundException("진단 리포트 파일이 없습니다");
-        String body = new String(Files.readAllBytes(report.toPath()), StandardCharsets.UTF_8);
+        Uri uri = FileProvider.getUriForFile(c, c.getPackageName() + ".fileprovider", report);
         Intent send = new Intent(Intent.ACTION_SEND);
         send.setType("text/plain");
         send.putExtra(Intent.EXTRA_SUBJECT, "LocalCanvas 진단 리포트");
-        send.putExtra(Intent.EXTRA_TEXT, body);
+        send.putExtra(Intent.EXTRA_STREAM, uri);
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         c.startActivity(Intent.createChooser(send, "진단 리포트 공유"));
     }
 }
-
