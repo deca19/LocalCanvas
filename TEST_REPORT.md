@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-12-03 — File-based diagnostic report sharing
+
+- `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.
+- Lint, ARM64 native build, FileProvider manifest/resource processing, and APK packaging passed locally.
+- Actions [46923972444](https://github.com/deca19/LocalCanvas/actions/runs/46923972444): `PASS` — 214 tests, 0 failures, 0 errors, 0 skipped.
+- Official CI APK SHA-256: `5f7f7f47efdd90a1c0e9376af7dc41066a8aa69c8e32e0cfe4b538d09b594d6e`.
+
 ## 2026-12-03 — One-tap dependency installation and integrity revalidation
 
 - `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.

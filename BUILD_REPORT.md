@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-12-03 — File-based diagnostic report sharing
+
+- Local `:app:assembleDebug`: `PASS`; ARM64 native CMake and APK packaging passed.
+- Local APK SHA-256: `504AD64A35B6AA755546C630374A6EC410FC7B347563243956B30F6FBDC7C90E`.
+- GitHub Actions [46923972444](https://github.com/deca19/LocalCanvas/actions/runs/46923972444): `PASS`; artifact ID `15630207738`.
+- Official CI APK SHA-256: `5f7f7f47efdd90a1c0e9376af7dc41066a8aa69c8e32e0cfe4b538d09b594d6e`.
+
 ## 2026-12-03 — One-tap dependency installation and integrity revalidation
 
 - Local `:app:testDebugUnitTest`: `PASS` — 106 tests; `:app:lintDebug` and `:app:assembleDebug`: `PASS`.

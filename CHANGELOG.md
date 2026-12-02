@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — File-based diagnostic report sharing
+
+- Diagnostic reports are now shared as actual sanitized text files through `FileProvider`.
+- Verified in Actions `46923972444` with the ARM64 APK and Vulkan-linkage checks.
+
 ## 2026-12-03 — One-tap dependency installation and integrity revalidation
 
 - Added sequential installation of required IP-Adapter, Depth, and OpenPose auxiliary models.

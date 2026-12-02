@@ -1,5 +1,12 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-12-03 — File-based diagnostic report sharing
+
+- Diagnostic export now shares the saved sanitized `.txt` report as an Android `FileProvider` attachment instead of only copying its text into the share intent.
+- Local verification: Java, 106 unit tests, Lint, ARM64 native CMake, and APK packaging passed.
+- Actions [46923972444](https://github.com/deca19/LocalCanvas/actions/runs/46923972444) passed on `77910a9b577f20b004295e689b32b716a0a80c65`: 214 tests and ARM64/JNI/Vulkan/APK checks.
+- CI APK artifact ID: `15630207738`; official report SHA-256: `5f7f7f47efdd90a1c0e9376af7dc41066a8aa69c8e32e0cfe4b538d09b594d6e`.
+
 ## 2026-12-03 — One-tap dependency installation and integrity revalidation
 
 - Model-store installation now downloads missing IP-Adapter, Depth, and OpenPose auxiliary assets before the selected parent model.
