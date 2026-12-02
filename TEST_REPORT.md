@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-12-03 — Installed asset favorites
+
+- `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.
+- `:app:lintDebug` and `:app:assembleDebug`: `PASS` with ARM64 native CMake.
+- Actions [46907634881](https://github.com/deca19/LocalCanvas/actions/runs/46907634881): `PASS` — 212 tests, ARM64/JNI/Vulkan/APK checks, and artifact upload.
+- CI APK SHA-256: `D5956C773B184EAC0506369D7A51BA8C411BE094B4FD390CB604708908BC7CE4`.
+- Physical-device UI and real model inference were not claimed.
+
 ## 2026-12-02 — Persistent model-store favorites
 
 - `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.

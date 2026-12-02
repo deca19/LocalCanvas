@@ -1,5 +1,14 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-12-03 — Installed asset favorites
+
+- Installed checkpoint, VAE, ControlNet, IP-Adapter, image-encoder, preprocessor, and upscaler entries now have persistent favorite toggles keyed by stable asset ID.
+- Favorite state is independent of ON/OFF activation and deletion, so favoriting never changes model files.
+- Local verification: Java, 106 unit tests, Lint, ARM64 native CMake, and APK packaging passed.
+- Local APK SHA-256: `9510F98786E067D09AA6F3132D81A4ABD0C6E1E7B7CE3E8F3AF98915185C8836`.
+- Actions [46907634881](https://github.com/deca19/LocalCanvas/actions/runs/46907634881) passed on `e9f77ccadd70d7a0e51ada8f7b38d7f75e5de365`: 212 tests, Lint, ARM64/JNI/Vulkan/APK checks.
+- CI APK artifact ID: `15620020903`; SHA-256: `D5956C773B184EAC0506369D7A51BA8C411BE094B4FD390CB604708908BC7CE4`.
+
 ## 2026-12-02 — Persistent model-store favorites
 
 - Online checkpoint and LoRA results now have a persisted favorite toggle in app preferences.

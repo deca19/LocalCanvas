@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-12-03 — Installed asset favorites
+
+- Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`: `PASS`.
+- 106 tests passed; Java, Lint, ARM64 native CMake, and APK packaging passed.
+- Local APK SHA-256: `9510F98786E067D09AA6F3132D81A4ABD0C6E1E7B7CE3E8F3AF98915185C8836`.
+- GitHub Actions [46907634881](https://github.com/deca19/LocalCanvas/actions/runs/46907634881): `PASS` on `e9f77ccadd70d7a0e51ada8f7b38d7f75e5de365`.
+- CI test count: 212; artifact ID `15620020903`; APK SHA-256: `D5956C773B184EAC0506369D7A51BA8C411BE094B4FD390CB604708908BC7CE4`.
+
 ## 2026-12-02 — Persistent model-store favorites
 
 - Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`: `PASS`.

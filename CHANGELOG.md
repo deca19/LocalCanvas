@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — Installed asset favorites
+
+- Added persistent favorite toggles for installed model-store assets without changing activation or deletion behavior.
+- Verified locally and in Actions `46907634881` with the ARM64 APK and Vulkan-linkage checks.
+
 ## 2026-12-02 — Model-store favorites
 
 - Added persistent favorite toggles for online checkpoints and LoRA results.
