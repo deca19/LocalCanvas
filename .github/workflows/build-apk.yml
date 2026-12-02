@@ -107,6 +107,7 @@ jobs:
           command -v glslc >/dev/null 2>&1 || test -x "$SDK_ROOT/ndk/27.2.12479018/shader-tools/linux-x86_64/glslc"
 
       - name: Cache pinned stable-diffusion.cpp engine
+        timeout-minutes: 5
         uses: actions/cache@v4
         with:
           path: native/stable-diffusion.cpp
