@@ -74,6 +74,7 @@ public class GenerationQueueTest {
         original.modelArchitecture = "SDXL";
         original.loraArchitectures = new String[]{"SDXL"};
         original.ipAdapterImageFiles = new File[]{new File("/tmp/ref-a.png"), new File("/tmp/ref-b.png")};
+        original.ipAdapterReferenceStrengths = new float[]{0.63f, 0.91f};
         original.ipAdapterReferenceRoles = new String[]{"CHARACTER", "STYLE"};
         original.sourceIpAdapterImageFiles = new File[]{new File("/source/ref-a.png"), new File("/source/ref-b.png")};
         original.sourceControlImageFiles = new File[]{new File("/source/canny.png"), new File("/source/depth.png")};
@@ -93,11 +94,14 @@ public class GenerationQueueTest {
         assertEquals(original.sampler, restored.sampler);
         assertEquals(original.scheduler, restored.scheduler);
         assertArrayEquals(original.loraPaths, restored.loraPaths);
+        assertArrayEquals(original.loraWeights, restored.loraWeights, 0.0001f);
         assertEquals(original.modelArchitecture, restored.modelArchitecture);
         assertArrayEquals(original.loraArchitectures, restored.loraArchitectures);
         assertArrayEquals(original.controlTypes, restored.controlTypes);
+        assertArrayEquals(original.controlStrengths, restored.controlStrengths, 0.0001f);
         assertEquals(2, restored.controlNetFiles.length);
         assertEquals(2, restored.ipAdapterImageFiles.length);
+        assertArrayEquals(original.ipAdapterReferenceStrengths, restored.ipAdapterReferenceStrengths, 0.0001f);
         assertArrayEquals(original.ipAdapterReferenceRoles, restored.ipAdapterReferenceRoles);
         assertEquals(2, restored.sourceIpAdapterImageFiles.length);
         assertTrue(restored.sourceIpAdapterImageFiles[0].getPath().replace('\\', '/').endsWith("/source/ref-a.png"));

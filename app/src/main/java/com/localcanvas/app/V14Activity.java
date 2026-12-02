@@ -2991,7 +2991,12 @@ public final class V14Activity extends Activity {
                     job.controlImageFiles = controlInputs;
                     job.controlTypes = requestedMultiControl.types.clone();
                     job.controlStrengths = new float[controlInputs.length];
-                    for (int i = 0; i < controlInputs.length; i++) job.controlStrengths[i] = 0.8f;
+                    for (int i = 0; i < controlInputs.length; i++) {
+                        float configured = requestedMultiControl.strengths != null
+                                && i < requestedMultiControl.strengths.length
+                                ? requestedMultiControl.strengths[i] : 0.8f;
+                        job.controlStrengths[i] = Math.max(0f, Math.min(2f, configured));
+                    }
                 }
                 if (finalIpReferences.size() > 1) {
                     java.util.ArrayList<File> copied = new java.util.ArrayList<>();
