@@ -1647,8 +1647,10 @@ public final class V14Activity extends Activity {
         for (ModelManager.Model m : models.list()) {
             if ("local".equals(storeFilter) && storeFavoritesOnly && !storeRepo.isFavoriteId(m.id)) continue;
             LinearLayout box = ui.col();
+            final String dependencyLabel = modelDependencyLabel(m);
             TextView modelDetails = ui.text(m.name + "\n" + m.type.name() + " · " + m.architecture
                     + (m.expectedBytes > 0 ? " · ~" + (m.expectedBytes / 1024 / 1024) + " MB" : "")
+                    + dependencyLabel
                     + "\n상태: 검사 중 · " + m.license, 13, ui.text);
             box.addView(modelDetails);
             if (m.isInstalled()) {
@@ -1656,11 +1658,13 @@ public final class V14Activity extends Activity {
                     ModelManager.ModelStatus status = models.inspect(m);
                     runOnUiThread(() -> modelDetails.setText(m.name + "\n" + m.type.name() + " · " + m.architecture
                             + (m.expectedBytes > 0 ? " · ~" + (m.expectedBytes / 1024 / 1024) + " MB" : "")
+                            + dependencyLabel
                             + "\n상태: " + ModelManager.statusLabel(status) + " · " + m.license));
                 });
             } else {
                 modelDetails.setText(m.name + "\n" + m.type.name() + " · " + m.architecture
                         + (m.expectedBytes > 0 ? " · ~" + (m.expectedBytes / 1024 / 1024) + " MB" : "")
+                        + dependencyLabel
                         + "\n상태: " + ModelManager.statusLabel(ModelManager.ModelStatus.UNINSTALLED) + " · " + m.license);
             }
             LinearLayout actions = ui.row();
@@ -1710,6 +1714,18 @@ public final class V14Activity extends Activity {
         impRow.addView(impUp, ui.lp(0, ui.dp(46), 1));
         impRow.addView(impPre, ui.lp(0, ui.dp(46), 1));
         ui.card(content, impRow);
+    }
+
+    private String modelDependencyLabel(ModelManager.Model model) {
+        List<String> ids = models.requiredDependencyIds(model.id);
+        if (ids == null || ids.isEmpty()) return "";
+        StringBuilder out = new StringBuilder("\n필수 의존성: ");
+        for (int i = 0; i < ids.size(); i++) {
+            if (i > 0) out.append(", ");
+            ModelManager.Model dependency = models.findCompatible(ids.get(i));
+            out.append(ids.get(i)).append(dependency != null && dependency.isInstalled() ? "(설치됨)" : "(미설치)");
+        }
+        return out.toString();
     }
 
     private static ModelManager.AssetType storeAssetType(String kind) {
