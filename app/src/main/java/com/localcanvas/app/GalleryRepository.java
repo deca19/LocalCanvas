@@ -270,10 +270,16 @@ public final class GalleryRepository {
     }
 
     public Uri exportToMediaStore(File pngFile) throws Exception {
+        if (pngFile == null || !pngFile.isFile() || pngFile.length() == 0) {
+            throw new java.io.FileNotFoundException("내보낼 이미지 파일이 없습니다");
+        }
         ContentValues values = new ContentValues();
         values.put(MediaStore.Images.Media.DISPLAY_NAME, pngFile.getName());
         values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
         values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/LocalCanvas");
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            values.put(MediaStore.Images.Media.IS_PENDING, 1);
+        }
         Uri uri = context.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
         if (uri == null) throw new IllegalStateException("MediaStore 항목을 생성할 수 없습니다");
         try (FileInputStream in = new FileInputStream(pngFile);
@@ -282,8 +288,19 @@ public final class GalleryRepository {
             byte[] buf = new byte[64 * 1024];
             int n;
             while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+            out.flush();
+        } catch (Exception e) {
+            context.getContentResolver().delete(uri, null, null);
+            throw e;
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            ContentValues ready = new ContentValues();
+            ready.put(MediaStore.Images.Media.IS_PENDING, 0);
+            if (context.getContentResolver().update(uri, ready, null, null) != 1) {
+                context.getContentResolver().delete(uri, null, null);
+                throw new IllegalStateException("MediaStore 항목을 공개 상태로 전환할 수 없습니다");
+            }
         }
         return uri;
     }
 }
-
