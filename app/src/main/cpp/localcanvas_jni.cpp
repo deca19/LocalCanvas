@@ -591,6 +591,21 @@ Java_com_localcanvas_app_NativeEngine_nativeGenerateEx(
         return nullptr;
     }
 
+    // Do not let restored queue data bypass the UI's range checks at the JNI
+    // boundary. These values are consumed directly by the native engine.
+    if (!std::isfinite(controlStrength) || controlStrength < 0.0f || controlStrength > 2.0f) {
+        throwJava(env, "java/lang/IllegalArgumentException", "ControlNet strength must be finite and within 0..2");
+        return nullptr;
+    }
+    if (!std::isfinite(ipAdapterStrength) || ipAdapterStrength < 0.0f || ipAdapterStrength > 1.0f) {
+        throwJava(env, "java/lang/IllegalArgumentException", "IP-Adapter strength must be finite and within 0..1");
+        return nullptr;
+    }
+    if (!std::isfinite(strength) || strength < 0.0f || strength > 1.0f) {
+        throwJava(env, "java/lang/IllegalArgumentException", "Img2Img strength must be finite and within 0..1");
+        return nullptr;
+    }
+
     if ((jLoraPaths == nullptr) != (jLoraWeights == nullptr)) {
         throwJava(env, "java/lang/IllegalArgumentException", "LoRA paths and weights must be provided together");
         return nullptr;
