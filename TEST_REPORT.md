@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-12-03 — Preserve multi-ControlNet strengths
+
+- `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.
+- New assertions cover LoRA weights, multi-ControlNet strengths, and IP-Adapter reference strengths after JSON persistence restore.
+- Actions [46912774000](https://github.com/deca19/LocalCanvas/actions/runs/46912774000): `PASS` — 212 tests and ARM64/JNI/Vulkan/APK checks.
+- CI APK SHA-256: `45D1C9BE54D41EF5E8B9FB1715F9F63CB39CBF9BD7FB3DB2A9C8257B8A01DFBB`.
+
 ## 2026-12-03 — Installed model favorite filter
 
 - `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.

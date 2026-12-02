@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 — Preserve multi-ControlNet strengths
+
+- Fixed per-input multi-ControlNet strength loss during generation queue construction.
+- Added persistence regression assertions for LoRA, ControlNet, and IP-Adapter weights.
+- Verified in Actions `46912774000` with the ARM64 APK and Vulkan-linkage checks.
+
 ## 2026-12-03 — Installed model favorite filter
 
 - Added a local model-store filter that shows only installed assets marked as favorites.

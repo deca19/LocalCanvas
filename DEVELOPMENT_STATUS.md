@@ -1,5 +1,15 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-12-03 — Preserve multi-ControlNet strengths
+
+- Fixed a real queue-construction bug where every multi-ControlNet binding was replaced with `0.8`, ignoring the user's per-input strength.
+- The configured values are now clamped and preserved through the queue, DGL/native dispatch, persistence, and gallery metadata.
+- Regression coverage now round-trips LoRA weights, multi-ControlNet strengths, and multi-reference IP-Adapter strengths.
+- Local verification: 106 unit tests, Lint, ARM64 native CMake, and APK packaging passed.
+- Local APK SHA-256: `F63712BF0DBB7761233D64A4DBEC6BA34912C2DE53A4190FAF0D80833D32685D`.
+- Actions [46912774000](https://github.com/deca19/LocalCanvas/actions/runs/46912774000) passed on `ffe69f653960f81bdbe5209374f5488a1816a59a`: 212 tests and ARM64/JNI/Vulkan/APK checks.
+- CI APK artifact ID: `15624901633`; SHA-256: `45D1C9BE54D41EF5E8B9FB1715F9F63CB39CBF9BD7FB3DB2A9C8257B8A01DFBB`.
+
 ## 2026-12-03 — Installed model favorite filter
 
 - The local model-store screen now filters installed assets by the persisted stable-ID favorite state.

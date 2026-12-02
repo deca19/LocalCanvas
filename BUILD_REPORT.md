@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-12-03 — Preserve multi-ControlNet strengths
+
+- Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`: `PASS`.
+- 106 tests passed; ARM64 native CMake and APK packaging passed.
+- Local APK SHA-256: `F63712BF0DBB7761233D64A4DBEC6BA34912C2DE53A4190FAF0D80833D32685D`.
+- GitHub Actions [46912774000](https://github.com/deca19/LocalCanvas/actions/runs/46912774000): `PASS`; artifact ID `15624901633`.
+- CI APK SHA-256: `45D1C9BE54D41EF5E8B9FB1715F9F63CB39CBF9BD7FB3DB2A9C8257B8A01DFBB`.
+
 ## 2026-12-03 — Installed model favorite filter
 
 - Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`: `PASS`.
