@@ -51,6 +51,7 @@ jobs:
           ./gradlew --version
 
       - name: 4. Install Android SDK NDK CMake and Vulkan tools
+        timeout-minutes: 25
         run: |
           set -euo pipefail
           SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
