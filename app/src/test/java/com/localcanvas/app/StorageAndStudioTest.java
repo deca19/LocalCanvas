@@ -41,6 +41,15 @@ public class StorageAndStudioTest {
     }
 
     @Test
+    public void backupSha256IsDeterministicAndDetectsTampering() throws Exception {
+        byte[] original = "{\"schema\":15}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        String hash = StorageCenter.sha256(original);
+        assertEquals(hash, StorageCenter.sha256(original));
+        byte[] changed = "{\"schema\":16}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        assertFalse(hash.equals(StorageCenter.sha256(changed)));
+    }
+
+    @Test
     public void galleryFolderNamesAreSafeAndBounded() {
         String normalized = GalleryRepository.normalizeFolder("  scenes\\episode/01\n  ");
         assertEquals("scenes_episode_01", normalized);

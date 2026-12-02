@@ -7,6 +7,7 @@ import org.json.JSONObject;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -111,7 +112,10 @@ public final class StorageCenter {
         File backupDir = new File(c.getFilesDir(), "backups");
         backupDir.mkdirs();
         File out = new File(backupDir, "localcanvas_backup_" + System.currentTimeMillis() + ".json");
-        writeAtomically(out, root.toString(2).getBytes(StandardCharsets.UTF_8));
+        byte[] payload = root.toString(2).getBytes(StandardCharsets.UTF_8);
+        writeAtomically(out, payload);
+        writeAtomically(new File(out.getPath() + ".sha256"),
+                (sha256(payload) + "  " + out.getName() + "\n").getBytes(StandardCharsets.UTF_8));
         return out;
     }
 
@@ -122,7 +126,16 @@ public final class StorageCenter {
         java.util.Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
         for (File backup : files) {
             try {
-                String raw = new String(Files.readAllBytes(backup.toPath()), StandardCharsets.UTF_8);
+                byte[] payload = Files.readAllBytes(backup.toPath());
+                File checksum = new File(backup.getPath() + ".sha256");
+                if (checksum.isFile()) {
+                    String expected = new String(Files.readAllBytes(checksum.toPath()), StandardCharsets.UTF_8).trim();
+                    String actual = sha256(payload);
+                    if (!expected.startsWith(actual + " ") && !expected.equals(actual)) {
+                        throw new java.io.IOException("백업 SHA-256이 일치하지 않습니다");
+                    }
+                }
+                String raw = new String(payload, StandardCharsets.UTF_8);
                 JSONObject root = new JSONObject(raw);
                 if (root.has("settings")) {
                     restorePrefs(c.getSharedPreferences("v14_settings", Context.MODE_PRIVATE), root.getJSONObject("settings"));
@@ -169,6 +182,13 @@ public final class StorageCenter {
         }
     }
 
+    static String sha256(byte[] data) throws Exception {
+        byte[] digest = MessageDigest.getInstance("SHA-256").digest(data);
+        StringBuilder out = new StringBuilder(64);
+        for (byte b : digest) out.append(String.format(java.util.Locale.US, "%02x", b & 0xff));
+        return out.toString();
+    }
+
     private static void restorePrefs(SharedPreferences prefs, JSONObject obj) {
         SharedPreferences.Editor ed = prefs.edit();
         Iterator<String> keys = obj.keys();
@@ -196,4 +216,3 @@ public final class StorageCenter {
                 + "사용 가능: " + freeMb + " MB" + warn;
     }
 }
-
