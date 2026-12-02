@@ -61,7 +61,11 @@ public final class DiagnosticsCenter {
         for (String line : recentLogs()) {
             sb.append(line).append("\n");
         }
-        File out = new File(c.getCacheDir(), "localcanvas_diag_" + System.currentTimeMillis() + ".txt");
+        File reportDir = new File(c.getFilesDir(), "diagnostics");
+        if (!reportDir.isDirectory() && !reportDir.mkdirs()) {
+            throw new java.io.IOException("진단 리포트 저장 폴더를 만들 수 없습니다");
+        }
+        File out = new File(reportDir, "localcanvas_diag_" + System.currentTimeMillis() + ".txt");
         Files.write(out.toPath(), sb.toString().getBytes(StandardCharsets.UTF_8));
         return out;
     }
