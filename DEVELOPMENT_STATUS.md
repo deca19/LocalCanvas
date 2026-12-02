@@ -6,7 +6,8 @@
 - Favorite state is keyed by source, result ID, and exact download URL, so files are not modified or duplicated.
 - Local verification: 106 tests, Lint, ARM64 native CMake, and APK packaging passed.
 - Local APK SHA-256: `78B2CD7172189C0B0AD1005DF40515B7559781E6A9BCF61B394A754C98F5C5E5`.
-- Actions `46904081869` is still running at this checkpoint.
+- Actions [46904081869](https://github.com/deca19/LocalCanvas/actions/runs/46904081869) passed after a controlled rerun: 212 tests, 0 failures/errors/skips, Lint, ARM64/JNI/Vulkan/APK checks.
+- CI APK artifact ID: `15619111846`; SHA-256: `70d141b919a6ce05f9cc8af85266cc2941f6c432747e62bb5ad91bc7dad370a`.
 
 ## 2026-12-02 — Model-store file selection and display
 

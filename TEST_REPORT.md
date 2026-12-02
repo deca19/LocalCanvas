@@ -5,6 +5,8 @@
 - `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.
 - `:app:lintDebug` and `:app:assembleDebug`: `PASS` with ARM64 native CMake.
 - Favorite persistence is implemented in app preferences; no physical-device UI test was claimed.
+- Actions `46904081869` passed the full CI suite after the stale run was cancelled and rerun.
+- CI APK SHA-256: `70d141b919a6ce05f9cc8af85266cc2941f6c432747e62bb5ad91bc7dad370a`.
 
 ## 2026-12-02 — Model-store display and filter regression
 

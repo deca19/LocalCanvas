@@ -3,6 +3,7 @@
 ## 2026-12-02 — Model-store favorites
 
 - Added persistent favorite toggles for online checkpoints and LoRA results.
+- Verified the feature in Actions `46904081869` with a 212-test ARM64 APK build.
 
 ## 2026-12-02 — Model-store file selection
 

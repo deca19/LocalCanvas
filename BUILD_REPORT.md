@@ -5,7 +5,9 @@
 - Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`: `PASS`.
 - 106 tests passed; ARM64 native CMake and APK packaging passed.
 - Local APK SHA-256: `78B2CD7172189C0B0AD1005DF40515B7559781E6A9BCF61B394A754C98F5C5E5`.
-- Remote Actions `46904081869` remains in progress; no remote APK result claimed yet.
+- GitHub Actions `46904081869`: `PASS` after controlled rerun — 212 tests, Lint, ARM64/JNI/Vulkan checks, and APK packaging.
+- CI APK artifact ID: `15619111846`.
+- CI APK SHA-256: `70d141b919a6ce05f9cc8af85266cc2941f6c432747e62bb5ad91bc7dad370a`.
 
 ## 2026-12-02 — Model-store display and filter build
 
