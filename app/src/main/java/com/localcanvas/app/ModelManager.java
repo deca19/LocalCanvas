@@ -312,7 +312,9 @@ public final class ModelManager {
         List<Model> plan = new ArrayList<>();
         for (String dependencyId : requiredDependencyIds(id)) {
             Model dependency = findCompatible(dependencyId);
-            if (dependency == null || !dependency.isInstalled()) {
+            boolean usable = dependency != null && dependency.isInstalled()
+                    && inspect(dependency) == ModelStatus.READY;
+            if (!usable) {
                 if (dependency == null || dependency.downloadUrl == null || dependency.downloadUrl.isEmpty()) {
                     throw new IllegalArgumentException("필수 의존성의 검증된 다운로드 URL이 없습니다: " + dependencyId);
                 }
