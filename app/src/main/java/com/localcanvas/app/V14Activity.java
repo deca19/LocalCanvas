@@ -1475,6 +1475,9 @@ public final class V14Activity extends Activity {
             for (ModelStoreRepository.StoreItem item : lastStoreResults) {
                 LinearLayout card = ui.col();
                 card.addView(ui.text(item.name + "\n" + item.source + " · " + item.architecture + " · " + item.kind
+                        + (item.version.isEmpty() ? "" : "\n버전: " + item.version)
+                        + (item.fileName.isEmpty() ? "" : "\n파일: " + item.fileName)
+                        + "\n파일 크기: " + (item.sizeBytes > 0 ? (item.sizeBytes / 1024 / 1024) + " MB" : "확인 중")
                         + "\n예상 RAM: " + (item.estimatedRamBytes / 1024 / 1024) + " MB · " + item.license
                         + "\n무결성: " + (item.sha256.isEmpty() ? "해시 미제공" : "SHA-256 다운로드 검증"), 13, ui.text));
                 ModelManager.AssetType asset = storeAssetType(item.kind);
