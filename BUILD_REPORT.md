@@ -1,5 +1,15 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-12-02 — Model-store display and filter build
+
+- Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`: `PASS`.
+- Unit tests: 106 passed, 0 failures/errors/skips.
+- ARM64 native CMake and APK packaging: `PASS`.
+- Local APK SHA-256: `6AAB419DF904100D1D596045C889734CD5091C7AA372759E8334F64CF1F57CAB`.
+- GitHub Actions `46901434140`: `PASS` — 212 tests, Lint, ARM64/JNI/Vulkan checks, and APK packaging.
+- CI APK artifact ID: `15617825083`.
+- CI APK SHA-256: `b1b5f80838b31936244f599b7fbb0cc46693629221e4a2c5153fb340fb082508`.
+
 ## 2026-11-30 — Actions 46435897631
 
 - GitHub Actions: `PASS` — [46435897631](https://github.com/deca19/LocalCanvas/actions/runs/46435897631).

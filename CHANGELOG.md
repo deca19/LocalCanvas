@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-02 — Model-store file selection
+
+- Added version, exact file name, and size details to online model cards.
+- Filtered online results by asset type before offering automatic installation.
+- Added regression coverage for unsupported model file formats.
+- Verified the change in Actions run `46901434140` with 212 passing tests and an ARM64 APK artifact.
+
 ## 2026-11-30 — Model integrity status APK
 
 - Model-store cards now show whether the catalog SHA-256 is available for download verification.

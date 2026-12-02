@@ -1,5 +1,15 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-12-02 — Model-store display and filter regression
+
+- `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.
+- `:app:lintDebug`: `PASS`.
+- `:app:assembleDebug`: `PASS` with ARM64 native CMake.
+- New coverage verifies kind-compatible model file extensions and rejects preview/archive/config assets.
+- Real model inference and physical-device behavior remain unverified.
+- Actions `46901434140` independently passed the full 212-test CI suite and ARM64/JNI/Vulkan/APK checks.
+- CI APK SHA-256: `b1b5f80838b31936244f599b7fbb0cc46693629221e4a2c5153fb340fb082508`.
+
 ## 2026-11-30 — Actions 46435897631
 
 - Result: `PASS` — Java/resources, unit tests, Lint, ARM64 ELF, JNI symbols, Vulkan linkage, APK ZIP integrity, and artifact upload.

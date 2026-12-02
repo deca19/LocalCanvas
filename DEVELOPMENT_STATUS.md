@@ -1,5 +1,14 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-12-02 — Model-store file selection and display
+
+- Online model results now expose version, exact file name, and reported file size before download.
+- Search results reject non-model assets by kind: previews, archives, config files, and incompatible extensions are not offered as one-tap installs.
+- Local verification: 106 unit tests, Lint, ARM64 native CMake, and APK packaging passed.
+- Local APK SHA-256: `6AAB419DF904100D1D596045C889734CD5091C7AA372759E8334F64CF1F57CAB`.
+- Actions [46901434140](https://github.com/deca19/LocalCanvas/actions/runs/46901434140) passed: 212 tests, 0 failures/errors/skips, Lint, ARM64/JNI/Vulkan/APK checks.
+- CI APK artifact ID: `15617825083`; SHA-256: `b1b5f80838b31936244f599b7fbb0cc46693629221e4a2c5153fb340fb082508`.
+
 ## 2026-11-30 — Actions 46435897631 integrity-status APK
 
 - GitHub Actions [46435897631](https://github.com/deca19/LocalCanvas/actions/runs/46435897631) passed on source `4dc14b13ae1b10213f60b2a116a56c8286065612`.
