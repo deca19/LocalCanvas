@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-12-03 — CI hosted-runner timeout safeguards
+
+- Added step-level timeouts to Android tool setup and stable-diffusion.cpp cache restoration.
+- Three post-change hosted runs stopped updating during setup/compile and were cancelled; none is counted as a successful CI build for the latest workflow commit.
+- The previously successful ARM64/JNI/Vulkan/APK Actions run remains the authoritative CI baseline.
+
 ## 2026-12-03 — Backup checksum verification
 
 - Project/settings backups now write an atomic SHA-256 sidecar and verify it before restoring; tampered backups are skipped.

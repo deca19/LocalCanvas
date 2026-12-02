@@ -1,5 +1,10 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-12-03 — CI hosted-runner timeout safeguards
+
+- Workflow now bounds Android tool setup to 25 minutes and engine cache restoration to 5 minutes.
+- Latest run `46932163958` was cancelled while the hosted runner stopped updating during native compilation; no APK artifact was produced.
+
 ## 2026-12-03 — Backup checksum verification
 
 - Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug`: `PASS`.

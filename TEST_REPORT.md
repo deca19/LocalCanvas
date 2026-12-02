@@ -1,5 +1,10 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-12-03 — CI hosted-runner timeout safeguards
+
+- The latest hosted run did not reach APK verification; its cancelled state is recorded explicitly rather than counted as a pass.
+- Local regression tests remain the verification source for the backup checksum change.
+
 ## 2026-12-03 — Backup checksum verification
 
 - `:app:testDebugUnitTest`: `PASS`; backup checksum determinism and tamper detection regression coverage passed.

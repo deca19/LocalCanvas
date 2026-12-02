@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03 — CI hosted-runner timeout safeguards
+
+- Added bounded setup/cache steps and documented the cancelled hosted-runner attempts without misreporting them as successful builds.
+
 ## 2026-12-03 — Backup checksum verification
 
 - Added atomic SHA-256 sidecars for project/settings backups.
