@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-12-03 — JNI conditioning range validation
+
+- `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.
+- `:app:lintDebug` and `:app:assembleDebug`: `PASS` with ARM64 native CMake.
+- Actions [46915179889](https://github.com/deca19/LocalCanvas/actions/runs/46915179889): `PASS` — 212 tests and ARM64/JNI/Vulkan/APK checks.
+- Official CI APK SHA-256: `b2ff0884eca25868590f1b2a5615129f71000ac87062f43db5832ca5b9f190cc`.
+
 ## 2026-12-03 — Preserve multi-ControlNet strengths
 
 - `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.

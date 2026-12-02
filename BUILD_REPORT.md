@@ -1,5 +1,13 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-12-03 — JNI conditioning range validation
+
+- Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`: `PASS`.
+- 106 tests passed; Java, ARM64 native CMake, and APK packaging passed.
+- Local APK SHA-256: `4DF9772F4281EAA96A7CF3CA85527BE9BEF1836C4F5B09BA49F8864D134B8814`.
+- GitHub Actions [46915179889](https://github.com/deca19/LocalCanvas/actions/runs/46915179889): `PASS`; artifact ID `15624723478`.
+- Official CI APK SHA-256: `b2ff0884eca25868590f1b2a5615129f71000ac87062f43db5832ca5b9f190cc`.
+
 ## 2026-12-03 — Preserve multi-ControlNet strengths
 
 - Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`: `PASS`.

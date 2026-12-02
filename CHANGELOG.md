@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — JNI conditioning range validation
+
+- Added native-boundary validation for ControlNet, IP-Adapter, and Img2Img strengths.
+- Verified in Actions `46915179889` with the ARM64 APK and Vulkan-linkage checks.
+
 ## 2026-12-03 — Preserve multi-ControlNet strengths
 
 - Fixed per-input multi-ControlNet strength loss during generation queue construction.

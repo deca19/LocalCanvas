@@ -1,5 +1,14 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-12-03 — JNI conditioning range validation
+
+- JNI now rejects non-finite or out-of-range single ControlNet, IP-Adapter, and Img2Img strengths before calling the native engine.
+- This protects restored queue jobs from bypassing the UI range checks.
+- Local verification: 106 unit tests, Lint, Java, ARM64 native CMake, and APK packaging passed.
+- Local APK SHA-256: `4DF9772F4281EAA96A7CF3CA85527BE9BEF1836C4F5B09BA49F8864D134B8814`.
+- Actions [46915179889](https://github.com/deca19/LocalCanvas/actions/runs/46915179889) passed on `0c88552bee52e5f5dded13b998bca0f4ec4ce01b`: 212 tests and ARM64/JNI/Vulkan/APK checks.
+- CI APK artifact ID: `15624723478`; official report SHA-256: `b2ff0884eca25868590f1b2a5615129f71000ac87062f43db5832ca5b9f190cc`.
+
 ## 2026-12-03 — Preserve multi-ControlNet strengths
 
 - Fixed a real queue-construction bug where every multi-ControlNet binding was replaced with `0.8`, ignoring the user's per-input strength.
