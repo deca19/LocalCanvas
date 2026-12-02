@@ -151,6 +151,7 @@ public final class V14Activity extends Activity {
     // Store search results cache
     private List<ModelStoreRepository.StoreItem> lastStoreResults = new ArrayList<>();
     private String storeFilter = "local";
+    private boolean storeFavoritesOnly;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Runnable progressPoller = new Runnable() {
@@ -1631,7 +1632,20 @@ public final class V14Activity extends Activity {
             return;
         }
 
+        if ("local".equals(storeFilter)) {
+            Button favoritesOnly = storeFavoritesOnly
+                    ? ui.accentButton("★ 즐겨찾기 모델만")
+                    : ui.button("☆ 즐겨찾기 모델만");
+            favoritesOnly.setContentDescription("설치 모델 즐겨찾기 필터");
+            favoritesOnly.setOnClickListener(v -> {
+                storeFavoritesOnly = !storeFavoritesOnly;
+                showModelStore();
+            });
+            ui.card(content, favoritesOnly);
+        }
+
         for (ModelManager.Model m : models.list()) {
+            if ("local".equals(storeFilter) && storeFavoritesOnly && !storeRepo.isFavoriteId(m.id)) continue;
             LinearLayout box = ui.col();
             TextView modelDetails = ui.text(m.name + "\n" + m.type.name() + " · " + m.architecture
                     + (m.expectedBytes > 0 ? " · ~" + (m.expectedBytes / 1024 / 1024) + " MB" : "")
