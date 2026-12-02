@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-12-03 — Backup checksum verification
+
+- Project/settings backups now write an atomic SHA-256 sidecar and verify it before restoring; tampered backups are skipped.
+- Local verification: unit tests, Lint, ARM64 native CMake, and APK packaging passed; local APK SHA-256 `1BB8606C8A899BC66F996F9C04E5E3CD55142A7EF600C018DF71BA0985C0E23A`.
+- GitHub Actions reruns were interrupted by a stale hosted-runner setup/cache state; the prior successful CI build remains the authoritative engine/APK verification baseline.
+
 ## 2026-12-03 — Persistent diagnostic report storage
 
 - Sanitized diagnostic reports are now written under the app's persistent private `files/diagnostics/` directory before sharing through `FileProvider`.

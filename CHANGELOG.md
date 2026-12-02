@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — Backup checksum verification
+
+- Added atomic SHA-256 sidecars for project/settings backups.
+- Restore now rejects tampered backups while preserving compatibility with older backups without sidecars.
+
 ## 2026-12-03 — Persistent diagnostic report storage
 
 - Diagnostic exports now persist under the app-private diagnostics directory before file sharing, preventing cache eviction from removing the shared report.

@@ -1,5 +1,11 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-12-03 — Backup checksum verification
+
+- Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug`: `PASS`.
+- Local APK SHA-256: `1BB8606C8A899BC66F996F9C04E5E3CD55142A7EF600C018DF71BA0985C0E23A`.
+- The post-change Actions attempts were cancelled after the hosted runner stopped updating during setup; no code compilation failure was reported.
+
 ## 2026-12-03 — Persistent diagnostic report storage
 
 - Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug`: `PASS`; 106 tests and ARM64 native CMake passed.

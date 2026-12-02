@@ -1,5 +1,11 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-12-03 — Backup checksum verification
+
+- `:app:testDebugUnitTest`: `PASS`; backup checksum determinism and tamper detection regression coverage passed.
+- Lint and ARM64 APK packaging passed locally.
+- Hosted Actions reruns did not reach the compile step because the runner stopped updating during setup; this is not reported as a passing CI verification for this commit.
+
 ## 2026-12-03 — Persistent diagnostic report storage
 
 - `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.
