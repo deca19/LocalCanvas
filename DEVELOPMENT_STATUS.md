@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-12-03 — Atomic Gallery MediaStore export
+
+- Gallery exports now use Android `IS_PENDING`, publish only after the image stream closes successfully, and delete the MediaStore row on failure.
+- Empty or missing source files are rejected before export.
+- Local verification: 106 unit tests, Lint, ARM64 native CMake, and APK packaging passed.
+- Actions [46926472358](https://github.com/deca19/LocalCanvas/actions/runs/46926472358) passed on `2485d1f3954464fc5f113d8d818b9142c16cff5d`: 214 tests and ARM64/JNI/Vulkan/APK checks.
+- CI APK artifact ID: `15630284958`; official report SHA-256: `44dba0106e2eb7e0cc8c935b648c4d50c4e2260b3d423c8ab70dd3d010704be3`.
+
 ## 2026-12-03 — File-based diagnostic report sharing
 
 - Diagnostic export now shares the saved sanitized `.txt` report as an Android `FileProvider` attachment instead of only copying its text into the share intent.

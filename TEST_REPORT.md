@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-12-03 — Atomic Gallery MediaStore export
+
+- `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.
+- Lint, ARM64 native build, MediaStore export code, and APK packaging passed locally.
+- Actions [46926472358](https://github.com/deca19/LocalCanvas/actions/runs/46926472358): `PASS` — 214 tests, 0 failures, 0 errors, 0 skipped.
+- Official CI APK SHA-256: `44dba0106e2eb7e0cc8c935b648c4d50c4e2260b3d423c8ab70dd3d010704be3`.
+
 ## 2026-12-03 — File-based diagnostic report sharing
 
 - `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.

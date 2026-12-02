@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — Atomic Gallery MediaStore export
+
+- Made gallery image export atomic with `IS_PENDING` and failure cleanup.
+- Verified in Actions `46926472358` with the ARM64 APK and Vulkan-linkage checks.
+
 ## 2026-12-03 — File-based diagnostic report sharing
 
 - Diagnostic reports are now shared as actual sanitized text files through `FileProvider`.
