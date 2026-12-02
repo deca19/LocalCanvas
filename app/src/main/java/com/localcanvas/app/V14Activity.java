@@ -258,7 +258,7 @@ public final class V14Activity extends Activity {
         projects = new ProjectManager(this);
         storage = new StorageCenter(this);
         galleryRepo = new GalleryRepository(this);
-        storeRepo = new ModelStoreRepository();
+        storeRepo = new ModelStoreRepository(this);
         generationQueue = GenerationQueue.shared();
         generationQueue.attachPersistence(new File(getFilesDir(), "queue_pending.json"));
         generationQueue.restoreFromDisk(new GenerationQueue.Listener() {
@@ -1488,6 +1488,12 @@ public final class V14Activity extends Activity {
                 } else {
                     card.addView(ui.text("자동 설치 불가 · 호환 파일을 직접 가져오세요", 12, ui.muted));
                 }
+                Button favorite = ui.button(storeRepo.isFavorite(item) ? "★ 즐겨찾기 해제" : "☆ 즐겨찾기");
+                favorite.setOnClickListener(v -> {
+                    storeRepo.setFavorite(item, !storeRepo.isFavorite(item));
+                    showModelStore();
+                });
+                card.addView(favorite);
                 ui.card(content, card);
             }
             return;
@@ -1523,6 +1529,12 @@ public final class V14Activity extends Activity {
                 Button install = ui.accentButton("LoRA 자동 설치");
                 install.setOnClickListener(v -> showLoraDownloadDialog(item));
                 onlineCard.addView(install);
+                Button favorite = ui.button(storeRepo.isFavorite(item) ? "★ 즐겨찾기 해제" : "☆ 즐겨찾기");
+                favorite.setOnClickListener(v -> {
+                    storeRepo.setFavorite(item, !storeRepo.isFavorite(item));
+                    showModelStore();
+                });
+                onlineCard.addView(favorite);
                 ui.card(content, onlineCard);
             }
             Button importLora = ui.accentButton("로컬 LoRA (.safetensors) 가져오기");

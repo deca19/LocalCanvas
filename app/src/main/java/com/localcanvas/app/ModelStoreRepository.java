@@ -1,5 +1,7 @@
 package com.localcanvas.app;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.BufferedReader;
@@ -19,6 +21,17 @@ import java.util.Comparator;
  * Never fabricates results when offline; returns explicit error messages instead.
  */
 public final class ModelStoreRepository {
+    private final SharedPreferences favorites;
+
+    public ModelStoreRepository() {
+        favorites = null;
+    }
+
+    public ModelStoreRepository(Context context) {
+        favorites = context == null ? null : context.getApplicationContext()
+                .getSharedPreferences("model_store_favorites", Context.MODE_PRIVATE);
+    }
+
     public static final class StoreItem {
         public final String source; // "HuggingFace" or "Civitai"
         public final String id;
@@ -65,6 +78,25 @@ public final class ModelStoreRepository {
             this(src, id, name, arch, kind, lic, url, size, ram, desc, version, fileName);
             this.sha256 = isSha256(hash) ? hash.toLowerCase(Locale.US) : "";
         }
+    }
+
+    /** Returns whether this exact source/file result is saved as a favorite. */
+    public boolean isFavorite(StoreItem item) {
+        return favorites != null && item != null && favorites.getBoolean(favoriteKey(item), false);
+    }
+
+    /** Persists the favorite state without affecting installed model files. */
+    public void setFavorite(StoreItem item, boolean enabled) {
+        if (favorites == null || item == null) return;
+        favorites.edit().putBoolean(favoriteKey(item), enabled).apply();
+    }
+
+    private static String favoriteKey(StoreItem item) {
+        return "item:" + safe(item.source) + ":" + safe(item.id) + ":" + safe(item.downloadUrl);
+    }
+
+    private static String safe(String value) {
+        return value == null ? "" : value;
     }
 
     public List<StoreItem> searchHuggingFace(String query, String kindFilter) throws Exception {
