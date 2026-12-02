@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-12-02 — Persistent model-store favorites
+
+- Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`: `PASS`.
+- 106 tests passed; ARM64 native CMake and APK packaging passed.
+- Local APK SHA-256: `78B2CD7172189C0B0AD1005DF40515B7559781E6A9BCF61B394A754C98F5C5E5`.
+- Remote Actions `46904081869` remains in progress; no remote APK result claimed yet.
+
 ## 2026-12-02 — Model-store display and filter build
 
 - Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`: `PASS`.

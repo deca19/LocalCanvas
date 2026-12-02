@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02 — Model-store favorites
+
+- Added persistent favorite toggles for online checkpoints and LoRA results.
+
 ## 2026-12-02 — Model-store file selection
 
 - Added version, exact file name, and size details to online model cards.

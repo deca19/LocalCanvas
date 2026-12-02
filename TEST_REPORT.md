@@ -1,5 +1,11 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-12-02 — Persistent model-store favorites
+
+- `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.
+- `:app:lintDebug` and `:app:assembleDebug`: `PASS` with ARM64 native CMake.
+- Favorite persistence is implemented in app preferences; no physical-device UI test was claimed.
+
 ## 2026-12-02 — Model-store display and filter regression
 
 - `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.

@@ -1,5 +1,13 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-12-02 — Persistent model-store favorites
+
+- Online checkpoint and LoRA results now have a persisted favorite toggle in app preferences.
+- Favorite state is keyed by source, result ID, and exact download URL, so files are not modified or duplicated.
+- Local verification: 106 tests, Lint, ARM64 native CMake, and APK packaging passed.
+- Local APK SHA-256: `78B2CD7172189C0B0AD1005DF40515B7559781E6A9BCF61B394A754C98F5C5E5`.
+- Actions `46904081869` is still running at this checkpoint.
+
 ## 2026-12-02 — Model-store file selection and display
 
 - Online model results now expose version, exact file name, and reported file size before download.
