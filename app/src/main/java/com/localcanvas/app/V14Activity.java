@@ -1606,9 +1606,13 @@ public final class V14Activity extends Activity {
                 LinearLayout row = ui.row();
                 Button toggle = e.enabled ? ui.accentButton("ON") : ui.button("OFF");
                 toggle.setOnClickListener(v -> { loras.updateState(e.id, !e.enabled, e.weight, e.favorite); showModelStore(); });
+                Button favorite = ui.button(e.favorite ? "★" : "☆");
+                favorite.setContentDescription(e.favorite ? "LoRA 즐겨찾기 해제" : "LoRA 즐겨찾기");
+                favorite.setOnClickListener(v -> { loras.updateState(e.id, e.enabled, e.weight, !e.favorite); showModelStore(); });
                 Button del = ui.button("삭제");
                 del.setOnClickListener(v -> { loras.delete(e.id); showModelStore(); });
                 row.addView(toggle, ui.lp(0, ui.dp(42), 1));
+                row.addView(favorite, ui.lp(0, ui.dp(42), 1));
                 row.addView(del, ui.lp(0, ui.dp(42), 1));
                 box.addView(row);
                 SeekBar weightBar = new SeekBar(this);
@@ -1660,8 +1664,15 @@ public final class V14Activity extends Activity {
                 else if (m.downloadUrl == null) Toast.makeText(this, "검증된 자동 다운로드 파일이 없습니다. 라이선스와 모델 구조를 확인한 뒤 로컬 가져오기를 이용하세요.", Toast.LENGTH_LONG).show();
                 else showDownloadDialog(m.id, m.type, m.name, m.downloadUrl, m.sha256);
             });
+            Button favorite = ui.button(storeRepo.isFavoriteId(m.id) ? "★" : "☆");
+            favorite.setContentDescription(storeRepo.isFavoriteId(m.id) ? "모델 즐겨찾기 해제" : "모델 즐겨찾기");
+            favorite.setOnClickListener(v -> {
+                storeRepo.setFavoriteId(m.id, !storeRepo.isFavoriteId(m.id));
+                showModelStore();
+            });
             actions.addView(select, ui.lp(0, ui.dp(44), 1));
             actions.addView(toggle, ui.lp(ui.dp(76), ui.dp(44)));
+            actions.addView(favorite, ui.lp(0, ui.dp(44), 1));
             box.addView(actions);
             if (m.isInstalled()) {
                 Button export = ui.button("파일 내보내기");

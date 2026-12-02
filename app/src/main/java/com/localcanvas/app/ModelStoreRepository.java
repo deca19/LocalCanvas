@@ -91,6 +91,17 @@ public final class ModelStoreRepository {
         favorites.edit().putBoolean(favoriteKey(item), enabled).apply();
     }
 
+    /** Favorite state for an installed catalog asset identified by its stable model ID. */
+    public boolean isFavoriteId(String id) {
+        return favorites != null && favorites.getBoolean("local:" + safe(id), false);
+    }
+
+    /** Persists an installed asset favorite without touching its file or activation state. */
+    public void setFavoriteId(String id, boolean enabled) {
+        if (favorites == null || id == null) return;
+        favorites.edit().putBoolean("local:" + safe(id), enabled).apply();
+    }
+
     private static String favoriteKey(StoreItem item) {
         return "item:" + safe(item.source) + ":" + safe(item.id) + ":" + safe(item.downloadUrl);
     }
