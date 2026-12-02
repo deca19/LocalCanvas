@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-12-03 — Persistent diagnostic report storage
+
+- Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug`: `PASS`; 106 tests and ARM64 native CMake passed.
+- Local APK SHA-256: `B9BE89C02B743D7C4E944ADFE198D711DA344E7C459238D291BA529DEE23B8A6`.
+- GitHub Actions [46928554949](https://github.com/deca19/LocalCanvas/actions/runs/46928554949): `PASS`; artifact ID `15633621320`.
+- Official CI APK SHA-256: `f11603f4b8e2f27992b8367f093b90eeda4ba65292db0a9c697ac3ca036cb16a`.
+
 ## 2026-12-03 — Atomic Gallery MediaStore export
 
 - Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug`: `PASS`.

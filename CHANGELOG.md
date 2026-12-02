@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — Persistent diagnostic report storage
+
+- Diagnostic exports now persist under the app-private diagnostics directory before file sharing, preventing cache eviction from removing the shared report.
+- Verified by Actions `46928554949`; CI APK artifact `15633621320`.
+
 ## 2026-12-03 — Atomic Gallery MediaStore export
 
 - Made gallery image export atomic with `IS_PENDING` and failure cleanup.

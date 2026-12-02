@@ -1,5 +1,11 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-12-03 — Persistent diagnostic report storage
+
+- `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.
+- Lint, FileProvider resource processing, ARM64 native build, and APK packaging passed locally.
+- Actions [46928554949](https://github.com/deca19/LocalCanvas/actions/runs/46928554949): `PASS`; APK artifact `15633621320` and official SHA-256 `f11603f4b8e2f27992b8367f093b90eeda4ba65292db0a9c697ac3ca036cb16a`.
+
 ## 2026-12-03 — Atomic Gallery MediaStore export
 
 - `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.

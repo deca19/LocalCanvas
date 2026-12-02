@@ -1,5 +1,11 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-12-03 — Persistent diagnostic report storage
+
+- Sanitized diagnostic reports are now written under the app's persistent private `files/diagnostics/` directory before sharing through `FileProvider`.
+- Local verification: `:app:testDebugUnitTest`, Lint, ARM64 native CMake, and APK packaging passed; local APK SHA-256 `B9BE89C02B743D7C4E944ADFE198D711DA344E7C459238D291BA529DEE23B8A6`.
+- Actions [46928554949](https://github.com/deca19/LocalCanvas/actions/runs/46928554949) passed on `1ee2df7d967a26fc04ea85cdf7fda4376aacb309`; CI APK artifact ID `15633621320`; official CI SHA-256 `f11603f4b8e2f27992b8367f093b90eeda4ba65292db0a9c697ac3ca036cb16a`.
+
 ## 2026-12-03 — Atomic Gallery MediaStore export
 
 - Gallery exports now use Android `IS_PENDING`, publish only after the image stream closes successfully, and delete the MediaStore row on failure.
