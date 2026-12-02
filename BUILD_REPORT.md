@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Build Report
 
+## 2026-12-03 — One-tap dependency installation and integrity revalidation
+
+- Local `:app:testDebugUnitTest`: `PASS` — 106 tests; `:app:lintDebug` and `:app:assembleDebug`: `PASS`.
+- ARM64 native CMake and APK packaging passed. Local APK SHA-256: `C45F23FE314C8101F233807B7588A181B5090020CBA2E04B2DE33B61E872F1BB`.
+- GitHub Actions [46921300622](https://github.com/deca19/LocalCanvas/actions/runs/46921300622): `PASS`; 214 tests; artifact ID `15631155120`.
+- Official CI APK SHA-256: `d91eed83f3504e5f0b1b571246ebcddc563bc4fe0189491484640429cc0a52ca`.
+
 ## 2026-12-03 — JNI conditioning range validation
 
 - Local `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --max-workers=1`: `PASS`.

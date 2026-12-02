@@ -1,5 +1,14 @@
 # LocalCanvas V19.0 Development Status
 
+## 2026-12-03 — One-tap dependency installation and integrity revalidation
+
+- Model-store installation now downloads missing IP-Adapter, Depth, and OpenPose auxiliary assets before the selected parent model.
+- Existing dependencies are revalidated for supported format and SHA-256 before reuse; invalid files are eligible for replacement.
+- The installation plan is covered by a regression test and preserves resumable download/cancel behavior.
+- Local verification: 106 unit tests, Lint, ARM64 native CMake, and APK packaging passed.
+- Actions [46921300622](https://github.com/deca19/LocalCanvas/actions/runs/46921300622) passed on `6fc594bd7be004157c1e642a9034ea3d9214f180`: 214 tests, ARM64/JNI/Vulkan/APK checks.
+- CI APK artifact ID: `15631155120`; official report SHA-256: `d91eed83f3504e5f0b1b571246ebcddc563bc4fe0189491484640429cc0a52ca`.
+
 ## 2026-12-03 — JNI conditioning range validation
 
 - JNI now rejects non-finite or out-of-range single ControlNet, IP-Adapter, and Img2Img strengths before calling the native engine.

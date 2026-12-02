@@ -1,5 +1,12 @@
 # LocalCanvas V16.1 Test Report
 
+## 2026-12-03 — One-tap dependency installation and integrity revalidation
+
+- `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.
+- New coverage verifies that missing model dependencies are ordered before the parent model in the installation plan.
+- Actions [46921300622](https://github.com/deca19/LocalCanvas/actions/runs/46921300622): `PASS` — 214 tests, 0 failures, 0 errors, 0 skipped; ARM64/JNI/Vulkan/APK checks passed.
+- Official CI APK SHA-256: `d91eed83f3504e5f0b1b571246ebcddc563bc4fe0189491484640429cc0a52ca`.
+
 ## 2026-12-03 — JNI conditioning range validation
 
 - `:app:testDebugUnitTest`: `PASS` — 106 tests, 0 failures, 0 errors, 0 skipped.

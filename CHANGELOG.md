@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 — One-tap dependency installation and integrity revalidation
+
+- Added sequential installation of required IP-Adapter, Depth, and OpenPose auxiliary models.
+- Added format and SHA-256 revalidation before reusing an installed dependency.
+- Verified in Actions `46921300622`; CI APK artifact `15631155120`.
+
 ## 2026-12-03 — JNI conditioning range validation
 
 - Added native-boundary validation for ControlNet, IP-Adapter, and Img2Img strengths.
