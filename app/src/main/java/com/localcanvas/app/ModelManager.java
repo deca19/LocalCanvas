@@ -141,8 +141,11 @@ public final class ModelManager {
 
     private static final class CachedStatus {
         final long length, modified;
+        final String dependencySignature;
         final ModelStatus status;
-        CachedStatus(long l, long m, ModelStatus s) { length = l; modified = m; status = s; }
+        CachedStatus(long l, long m, String d, ModelStatus s) {
+            length = l; modified = m; dependencySignature = d; status = s;
+        }
     }
 
     public ModelManager(Context c) {
@@ -338,27 +341,44 @@ public final class ModelManager {
         File part = new File(model.file.getPath() + ".part");
         if (!model.file.isFile()) return part.isFile() ? ModelStatus.DOWNLOADING : ModelStatus.UNINSTALLED;
         String cacheKey = model.file.getAbsolutePath();
+        String dependencySignature = dependencySignature(model.id);
         CachedStatus cached = statusCache.get(cacheKey);
-        if (cached != null && cached.length == model.file.length() && cached.modified == model.file.lastModified()) {
+        if (cached != null && cached.length == model.file.length() && cached.modified == model.file.lastModified()
+                && cached.dependencySignature.equals(dependencySignature)) {
             return cached.status;
         }
         try {
-            if (!DownloadValidator.isSupportedModel(model.file)) return rememberStatus(cacheKey, model.file, ModelStatus.CORRUPT);
+            if (!DownloadValidator.isSupportedModel(model.file)) return rememberStatus(cacheKey, model.file, dependencySignature, ModelStatus.CORRUPT);
             if (model.sha256 != null && !model.sha256.isEmpty()
-                    && !model.sha256.equalsIgnoreCase(hash(model.file))) return rememberStatus(cacheKey, model.file, ModelStatus.HASH_MISMATCH);
+                    && !model.sha256.equalsIgnoreCase(hash(model.file))) return rememberStatus(cacheKey, model.file, dependencySignature, ModelStatus.HASH_MISMATCH);
             for (String dependency : requiredDependencyIds(model.id)) {
                 Model dep = findCompatible(dependency);
-                if (dep == null || !dep.isInstalled()) return rememberStatus(cacheKey, model.file, ModelStatus.DEPENDENCY_MISSING);
+                if (dep == null || !dep.isInstalled()) return rememberStatus(cacheKey, model.file, dependencySignature, ModelStatus.DEPENDENCY_MISSING);
             }
-            return rememberStatus(cacheKey, model.file, ModelStatus.READY);
+            return rememberStatus(cacheKey, model.file, dependencySignature, ModelStatus.READY);
         } catch (Exception e) {
             DiagnosticsCenter.log("MODEL_INSPECT", model.id + ": " + e.getMessage());
-            return rememberStatus(cacheKey, model.file, ModelStatus.CORRUPT);
+            return rememberStatus(cacheKey, model.file, dependencySignature, ModelStatus.CORRUPT);
         }
     }
 
-    private ModelStatus rememberStatus(String key, File file, ModelStatus status) {
-        statusCache.put(key, new CachedStatus(file.length(), file.lastModified(), status));
+    private String dependencySignature(String modelId) {
+        StringBuilder out = new StringBuilder();
+        for (String id : requiredDependencyIds(modelId)) {
+            Model dependency = findCompatible(id);
+            File file = dependency == null ? null : dependency.file;
+            out.append(id).append('=');
+            if (file == null || !file.isFile()) {
+                out.append("missing;");
+            } else {
+                out.append(file.length()).append(':').append(file.lastModified()).append(';');
+            }
+        }
+        return out.toString();
+    }
+
+    private ModelStatus rememberStatus(String key, File file, String dependencySignature, ModelStatus status) {
+        statusCache.put(key, new CachedStatus(file.length(), file.lastModified(), dependencySignature, status));
         return status;
     }
 
